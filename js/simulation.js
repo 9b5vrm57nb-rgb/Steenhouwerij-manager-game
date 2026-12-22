@@ -104,13 +104,13 @@ function endDay(){
  if(has('preventie')&&!weekend(S.day+1))for(const w of S.workers)if(w.off<=0&&w.fat>85){w.off=1;w.why='Rustdag (preventie)';w.fat=Math.max(0,w.fat-30)}
  for(const w of [...S.workers]){if(w.morale<(w.loyal?5:15)&&Math.random()<(w.loyal?0.03:0.1)){S.workers=S.workers.filter(x=>x!==w);log(`${w.name} heeft ontslag genomen (lage moraal).`,'bad')}}
  for(const r of S.ready.filter(r=>S.day-r.d>=2)){collect(r,true);log(`${r.n}: de klant heeft zelf betaald (${eur(r.pay)}).`,'')}
- if(!we){quarryDay();rivalDay()}
+ if(!we){quarryDay();rivalDay();storyDay()}
  S.day++;S.hour=0;
  const arr=S.incoming.filter(i=>i.arr<=S.day);for(const i of arr){S.stock[i.mat]=r1(S.stock[i.mat]+i.m2);log(`Levering: ${num(i.m2)} m² ${MATS[i.mat].s} is binnen.`,'')}
  S.incoming=S.incoming.filter(i=>i.arr>S.day);
  for(const k in S.prices)S.prices[k]=clamp(S.prices[k]*(1+R(-0.015,0.015))+(1-S.prices[k])*0.02,0.75,1.45);
  S.offers=S.offers.filter(o=>o.exp>S.day);
- let rate=(1.2+S.rep/40+Object.values(S.clients).filter(c=>c.rel>=50).length*0.15)*(S.up.website?1.2:1)*(S.up.showroom?1.3:1)*(S.up.vestiging?1.2:1)*(S.boost.premie?1.3:1)*(S.boost.beurs?1.4:1)*(S.boost.stroom?2:1)*(has('marketing')?1+0.25*ef('marketing'):1)*(weekend(S.day)?0.3:1);
+ let rate=(1.2+S.rep/40+Object.values(S.clients).filter(c=>c.rel>=50).length*0.15)*(S.up.website?1.2:1)*(S.up.showroom?1.3:1)*(S.up.vestiging?1.2:1)*(S.story.end==='vrede'?1.15:1)*(S.boost.premie?1.3:1)*(S.boost.beurs?1.4:1)*(S.boost.stroom?2:1)*(has('marketing')?1+0.25*ef('marketing'):1)*(weekend(S.day)?0.3:1);
  if(!S.crate&&Math.random()<0.06){S.crate=true;log('Er staat een verrassingspakket voor je klaar!','ok')}
  while(rate>0&&S.offers.length<(S.boost.stroom?14:10)){if(Math.random()<Math.min(1,rate))genOffer();rate-=1}
  for(const j of S.jobs){if(S.day===j.deadline+1)log(`Deadline gemist: ${j.n} voor ${j.client}.`,'bad');if(S.day>j.deadline)addRep(-0.3)}
@@ -120,10 +120,10 @@ function endDay(){
  syncEvent();projectDay();
  if(S.day%7===0)weekly();
  if(dateOf(S.day).d===1)monthly();
- if(!weekend(S.day)&&Math.random()<0.07)randomEvent();
+ if(!weekend(S.day)&&Math.random()<0.09)randomEvent();
  S.hist.push(Math.round(S.cash));if(S.hist.length>180)S.hist.shift();
  for(const a of ACH){if(!S.ach[a.id]&&a.c()){S.ach[a.id]=S.day;if(a.r)earn(a.r,'Bonus doel: '+a.n);log(`Doel behaald: ${a.n}${a.r?' (+'+eur(a.r)+')':''}`,'ok');showModal('Doel behaald!',`<p><b>${a.n}</b></p>${a.r?`<p>Je krijgt een bonus van ${eur(a.r)}.</p>`:'<p>Je bent een echte meester-steenhouwer. Speel gerust verder!</p>'}`,[{l:'Verder',p:1}])}}
- if(S.cash<-15000&&!S.over){S.over=true;showBankrupt()}
+ bustCheck();
 }
 function weekly(){
  spend('rent',rentCost(),'Huur werkplaats');
@@ -156,9 +156,9 @@ const DEC=[
 ];
 function randomEvent(){
  const r=Math.random();
- if(r<0.55){const pool=DEC.filter(d=>d.c());if(!pool.length)return;const d=pick(pool);const e=d.mk?d.mk():d;showModal(e.t,`<p>${e.d}</p>`,e.o.map((o,i)=>({l:o.l,p:i===0,f:o.f})))}
- else if(r<0.7){const m=pick(Object.keys(MATS));S.prices[m]=clamp(S.prices[m]*1.2,0.75,1.45);log(`Prijsstijging: ${MATS[m].s} wordt duurder op de markt.`,'warn')}
- else if(r<0.85){S.boost.premie=30;log('De overheid verhoogt de renovatiepremie: de komende maand meer aanvragen.','ok')}
+ if(r<0.65){const e=pickEvent();if(e)showModal(e.t,`<p>${e.d}</p>`,e.o.map((o,i)=>({l:o.l,p:i===0,f:o.f})))}
+ else if(r<0.77){const m=pick(Object.keys(MATS));S.prices[m]=clamp(S.prices[m]*1.2,0.75,1.45);log(`Prijsstijging: ${MATS[m].s} wordt duurder op de markt.`,'warn')}
+ else if(r<0.885){S.boost.premie=30;log('De overheid verhoogt de renovatiepremie: de komende maand meer aanvragen.','ok')}
  else{S.boost.vip=10;log('Een bekende architect beveelt je aan: 10 dagen lang betere prijzen.','ok')}
 }
 function tick(){

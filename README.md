@@ -36,10 +36,16 @@ js/actions.js       Acties van de speler
 js/modal.js         Pop-ups
 js/render.js        Tekenen van de interface
 js/projects.js      Grote projecten in fases, tekeningen en galerij
-js/minigame.js      Minispel: zelf frijnen en graveren
+js/minigame.js      Minispel: zelf frijnen, graveren en polijsten
 js/apprentice.js    Leerling-meestertraject en meesterproef
 js/quarry.js        Eigen groeve met meerdere steensoorten
 js/staff.js         Scherm Personeel
+js/season.js        Seizoenen in de tekening van de werkplaats
+js/rival.js         Verhaal rond Van Rompaey en aanbestedingen
+js/events.js        Gebeurtenissen en noodkrediet
+js/app.js           Installeren als app en nieuwe versies
+sw.js               Service worker: spelen zonder internet
+manifest.webmanifest, icons/, fonts/  Voor de app
 js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien

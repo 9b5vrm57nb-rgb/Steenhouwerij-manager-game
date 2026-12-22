@@ -26,22 +26,52 @@ function officeDeal(o){
 function stoneNeeds(){
  const n={};S.jobs.forEach(j=>{const q=(j.mt?0:r1(j.m2*waste()))+(j.extra||0);if(q>0)n[j.mat]=r1((n[j.mat]||0)+q)});return n;
 }
-/* Besteladvies: wat is er te kort (na voorraad en leveringen onderweg), bij wie en voor hoeveel? q=0 betekent: geen plaats in de opslag. */
+const jobStone=j=>r1((j.mt?0:r1(j.m2*waste()))+(j.extra||0));
+const onWay=mat=>S.incoming.filter(i=>i.mat===mat).reduce((a,b)=>a+b.m2,0);
+/* Besteladvies: wat is er te kort (na voorraad en leveringen onderweg), bij wie en voor hoeveel?
+ * We bestellen enkel als een opdracht daarmee volledig rond is: halve voorraden zouden de opslag vullen en alles stilleggen.
+ * q=0 betekent: geen plaats in de opslag. */
 function orderPlan(){
- const need=stoneNeeds(),plan=[];let room=Math.floor(r1(cap()-stockTot()));
- for(const mat in need){
-  const inc=S.incoming.filter(i=>i.mat===mat).reduce((a,b)=>a+b.m2,0),short=r1(need[mat]-S.stock[mat]-inc);if(short<=0)continue;
-  let sup=mat==='arduin'?'groeve':'groothandel';if(room<SUP[sup].min)sup='groothandel';
-  const q=Math.max(0,Math.min(room,Math.max(Math.ceil(short),SUP[sup].min)));room-=q;
-  plan.push({mat,short,sup,q,cost:matPrice(mat,sup)*q,days:SUP[sup].days});
+ const by={};let room=Math.floor(r1(cap()-stockTot()));
+ for(const j of S.jobs){
+  const n=jobStone(j);if(n<=0)continue;
+  const p=by[j.mat]??={mat:j.mat,have:S.stock[j.mat]+onWay(j.mat),raw:0,q:0,short:0},d=r1(n-p.have);
+  if(d<=0){p.have-=n;continue}
+  p.short=r1(p.short+d);
+  const q=Math.ceil(r1(p.raw+d));
+  if(q-p.q<=room){room-=q-p.q;p.q=q;p.raw=r1(p.raw+d);p.have=0}
  }
- return plan;
+ return Object.values(by).filter(p=>p.short>0).map(({mat,short,q})=>{
+  let sup='groothandel';
+  if(mat==='arduin'&&q>0){const min=SUP.groeve.min;if(q>=min)sup='groeve';else if(min-q<=room){room-=min-q;q=min;sup='groeve'}}
+  return{mat,short,sup,q,cost:matPrice(mat,sup)*q,days:SUP[sup].days};
+ });
 }
 function placeOrder(mat,sup,q,desc){
  spend('mat',matPrice(mat,sup)*q,desc||`${q} m² ${MATS[mat].s} (${SUP[sup].n})`);S.incoming.push({mat,m2:q,arr:S.day+SUP[sup].days});cnt('buy_'+mat,q);
 }
+/* Zit alles vast? Dat is zo als er niets onderweg is, geen enkele wachtende opdracht genoeg steen heeft en er voor geen enkele plaats is.
+ * Geeft wat er dan weg mag voor de eerste in de rij: eerst restjes die niemand nodig heeft, daarna steen voor latere opdrachten. */
+function roomPlan(){
+ const wait=S.jobs.filter(j=>jobStone(j)>0);
+ if(!wait.length||S.incoming.length||wait.some(j=>S.stock[j.mat]>=jobStone(j))||orderPlan().some(p=>p.q>0))return[];
+ const j=wait[0],need=stoneNeeds();
+ let want=r1(Math.ceil(r1(jobStone(j)-S.stock[j.mat]))-(cap()-stockTot()));if(want<=0)return[];
+ const out={},take=(k,max)=>{const q=r1(Math.min(max,want));if(q>0){out[k]=r1((out[k]||0)+q);want=r1(want-q)}};
+ const other=Object.keys(S.stock).filter(k=>k!==j.mat&&S.stock[k]>0);
+ for(const k of other)take(k,S.stock[k]-(need[k]||0));
+ for(const k of other)take(k,S.stock[k]-(out[k]||0));
+ return want>0?[]:Object.entries(out).map(([k,q])=>({k,q,v:Math.round(q*MATS[k].p*S.prices[k]*0.7)}));
+}
+function makeRoom(who){
+ const p=roomPlan();if(!p.length)return false;
+ const v=p.reduce((a,x)=>a+x.v,0),txt=p.map(x=>`${num(x.q)} m² ${MATS[x.k].s}`).join(', ');
+ p.forEach(x=>{S.stock[x.k]=r1(S.stock[x.k]-x.q)});earn(v,'Plaats gemaakt: '+txt);
+ log(`${who||'Je'} verkocht ${txt} om plaats te maken in de opslag.`,'');return true;
+}
 const autoBuy=()=>has('aankoper')||(S.office.hired&&S.office.on&&S.office.buy);
 function officeBuy(){
+ makeRoom(has('aankoper')?S.staff.aankoper.name:S.office.name);
  for(const p of orderPlan()){
   if(!p.q||S.cash-p.cost<2000)continue;
   const who=has('aankoper')?S.staff.aankoper.name:S.office.name;placeOrder(p.mat,p.sup,p.q,`${p.q} m² ${MATS[p.mat].s} (besteld door ${who})`);log(`${who} bestelde ${p.q} m² ${MATS[p.mat].s}.`,'');
@@ -87,6 +117,7 @@ function officeHour(){
  }
 }
 function rivalDay(){
+ if(S.story.end)return;/* overgenomen of vrede: geen last meer */
  const r=S.rival;r.rep=clamp(r.rep+R(-0.3,0.6)+(r.rep<25+S.lvl*5?0.2:-0.3),5,95);
  if(r.cd>0)r.cd--;
  if(sopt('marketing')&&r.cd<=0&&r.rep>S.rep-15&&S.cash>campCost()*3){spend('other',campCost(),'Reclamecampagne (marketeer)');r.rep=clamp(r.rep-8,5,95);r.cd=14;addRep(2);log(`${S.staff.marketing.name} lanceerde een reclamecampagne tegen ${r.name}.`,'ok')}

@@ -1,11 +1,12 @@
 /* Steenhouwerij Manager – minigame.js
- * Zelf aan het werk: frijnen (ritme) en graveren (lijn volgen). Levert enkel extra kwaliteit op, nooit een straf.
+ * Zelf aan het werk: frijnen (ritme), graveren (lijn volgen) en polijsten (gelijkmatig wrijven). Levert enkel extra kwaliteit op, nooit een straf.
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
 const HAND_MAX=10,STROKES=10;
 const HANDS={
  frijnen:{b:'Zelf frijnen',t:'Zelf frijnen',u:`Tik op <b>Slag!</b> als de beitel in het groene vlak zit. Je maakt ${STROKES} groeven, en het gaat steeds sneller.`},
- graveren:{b:'Zelf graveren',t:'Zelf graveren',u:'Volg de stippellijn met je vinger. Hoe nauwkeuriger, hoe mooier. Loslaten en verdergaan mag.'}
+ graveren:{b:'Zelf graveren',t:'Zelf graveren',u:'Volg de stippellijn met je vinger. Hoe nauwkeuriger, hoe mooier. Loslaten en verdergaan mag.'},
+ polijsten:{b:'Zelf polijsten',t:'Zelf polijsten',u:'Wrijf met je vinger over de steen tot hij overal blinkt. Niet te lang op één plek, want dan brandt hij aan!'}
 };
 /* Per opdracht en per bewerking mag je één keer zelf aan de slag, zolang die stap nog niet klaar is. */
 const handSteps=j=>[...new Set(j.steps.slice(j.si))].filter(s=>HANDS[s]&&(j.hand||{})[s]===undefined);
@@ -29,11 +30,19 @@ const MOTIF={
  ster:()=>line(Array.from({length:11},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?40:92;return[160+r*Math.cos(a),116+r*Math.sin(a)]}),11),
  golf:()=>curve(110,t=>[36+248*t,110-52*Math.sin(t*4*Math.PI)]),
  blad:()=>curve(110,t=>{const a=t*2*Math.PI;return[160+118*Math.cos(a),110-70*Math.sin(a)*Math.abs(Math.sin(a/2))]}),
- krul:()=>curve(110,t=>{const a=t*4.4*Math.PI,r=14+74*t;return[160+r*Math.cos(a)*1.2,110+r*Math.sin(a)]})
+ krul:()=>curve(110,t=>{const a=t*4.4*Math.PI,r=14+74*t;return[160+r*Math.cos(a)*1.2,110+r*Math.sin(a)]}),
+ bloem:()=>curve(180,t=>{const a=t*2*Math.PI,r=64+30*Math.cos(5*a);return[160+r*Math.cos(a-Math.PI/2)*1.1,112+r*Math.sin(a-Math.PI/2)]}),
+ kroon:()=>line([[70,180],[56,62],[108,118],[160,40],[212,118],[264,62],[250,180],[70,180]],20),
+ knoop:()=>curve(200,t=>{const a=t*2*Math.PI;return[160+31*(Math.sin(a)+2*Math.sin(2*a))*1.1,104-31*(Math.cos(a)-2*Math.cos(2*a))]}),
+ vlinder:()=>curve(220,t=>{const a=t*2*Math.PI,r=Math.exp(Math.sin(a))-2*Math.cos(4*a);return[160+29*r*Math.cos(a),116-26*r*Math.sin(a)]})
 };
-function finishHand(j,step,score){
+/* l = vanaf welk niveau, xp = extra XP voor een moeilijk motief. */
+const MOTIF_INFO={hart:{n:'Hart',l:1,xp:0},ster:{n:'Ster',l:1,xp:0},golf:{n:'Golf',l:1,xp:0},blad:{n:'Blad',l:1,xp:0},krul:{n:'Krul',l:1,xp:0},bloem:{n:'Bloem',l:5,xp:4},kroon:{n:'Kroon',l:8,xp:6},knoop:{n:'Vlechtknoop',l:12,xp:10},vlinder:{n:'Vlinder',l:16,xp:14}};
+/* Meestal een van de moeilijkste drie die je al kent, soms een gewoon motief. */
+function pickMotif(lvl){const l=Object.keys(MOTIF_INFO).filter(k=>MOTIF_INFO[k].l<=lvl).sort((a,b)=>MOTIF_INFO[b].l-MOTIF_INFO[a].l),h=l.filter(k=>MOTIF_INFO[k].l>1).slice(0,3);return pick(h.length&&Math.random()<0.65?h:l)}
+function finishHand(j,step,score,extra){
  j.hand=Object.assign({},j.hand,{[step]:score});
- const q=Math.round(score/100*HAND_MAX),xp=Math.round(score/10);
+ const q=Math.round(score/100*HAND_MAX),xp=Math.round(score/100*(10+(extra||0)));
  cnt('hand');if(score>=95)cnt('handtop');if(xp)gainXP(xp);
  log(`Jij deed zelf het ${OPS[step].n.toLowerCase().replace(' (hand)','')} voor ${j.client}: score ${score}, +${q} kwaliteit.`,'ok');
  return{q,xp};
@@ -45,9 +54,14 @@ function openHand(jid,step){
  mini={j,step,started:false,over:false,pts:[],dpr:Math.min(3,window.devicePixelRatio||1)};
  const h=HANDS[step];
  $('#modal').innerHTML=`<div class="modalbg"><div class="modal mini" role="dialog" aria-modal="true" aria-label="${h.t}"><h2>${h.t}</h2><p class="mut" id="mnTxt" style="text-align:center;margin:0 0 8px">${h.u}</p><canvas id="mnC"></canvas><div class="row" id="mnBtns" style="margin-top:12px"></div></div></div>`;
- const c=$('#mnC');c.width=320*mini.dpr;c.height=(step==='frijnen'?250:220)*mini.dpr;mini.c=c;mini.x=c.getContext('2d');mini.x.scale(mini.dpr,mini.dpr);
- step==='frijnen'?startFrijnen():startGraveren();
+ const c=$('#mnC');c.width=320*mini.dpr;c.height=(step==='graveren'?220:250)*mini.dpr;mini.c=c;mini.x=c.getContext('2d');mini.x.scale(mini.dpr,mini.dpr);
+ GAME[step].start();
 }
+const GAME={
+ frijnen:{start:()=>startFrijnen(),draw:()=>drawFrijnen(0),score:()=>Math.round(mini.pts.reduce((a,p)=>a+p.v,0)/STROKES)},
+ graveren:{start:()=>startGraveren(),draw:()=>drawGraveren(),score:()=>traceScore(mini.guide,mini.pts).score},
+ polijsten:{start:()=>startPolijsten(),draw:()=>drawPolijsten(),score:()=>polishScore(mini.cells)}
+};
 function miniButtons(list){
  const b=$('#mnBtns');b.innerHTML=list.map((x,i)=>`<button class="${x.p?'p':''}" data-n="${i}">${x.l}</button>`).join('');
  b.querySelectorAll('button').forEach(el=>{const x=list[+el.dataset.n];
@@ -59,9 +73,9 @@ function closeHand(){if(mini&&mini.over&&Date.now()-mini.end<600)return;/* geen 
 function stopHand(){if(!mini)return;if(!mini.started)return closeHand();endHand()}
 function endHand(){
  if(!mini||mini.over)return;mini.over=true;mini.end=Date.now();
- const {j,step}=mini,score=step==='frijnen'?Math.round(mini.pts.reduce((a,p)=>a+p.v,0)/STROKES):traceScore(mini.guide,mini.pts).score;
- const r=finishHand(j,step,score),st=score>=85?3:score>=60?2:1;
- step==='frijnen'?drawFrijnen(0):drawGraveren();
+ const {j,step}=mini,score=GAME[step].score();
+ const r=finishHand(j,step,score,mini.xp||0),st=score>=85?3:score>=60?2:1;
+ GAME[step].draw();
  $('#mnTxt').innerHTML=`<span class="stars" style="font-size:30px">${STAR(st)}</span><br><b style="color:var(--ink);font-size:18px">Score ${score}: ${r.q?`+${r.q} kwaliteit`:'geen extra kwaliteit'}${r.xp?` en +${r.xp} XP`:''}</b><br>${score>=95?'Meesterwerk!':score>=85?'Prachtig werk!':score>=60?'Mooi gedaan.':'Oefening baart kunst. Je team maakt het netjes af.'}`;
  miniButtons([{l:'Klaar',p:1,f:closeHand}]);$('#mnBtns button').focus();
  sound(st===3?'lvl':'done');if(score>=95)confetti();
@@ -104,7 +118,8 @@ function drawFrijnen(now){
 
 /* ---- Graveren ---- */
 function startGraveren(){
- mini.guide=MOTIF[pick(Object.keys(MOTIF))]();mini.lines=[];
+ const mk=pickMotif(S.lvl),mi=MOTIF_INFO[mk];mini.guide=MOTIF[mk]();mini.lines=[];mini.xp=mi.xp;
+ $('#mnTxt').innerHTML+=`<br><b style="color:var(--ink)">Motief: ${mi.n}${mi.xp?` · tot +${mi.xp} XP extra`:''}</b>`;
  miniButtons([{l:'Stoppen',f:stopHand}]);drawGraveren();
  const c=mini.c,at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*320,(e.clientY-b.top)/b.height*220]};
  let on=false;
@@ -125,4 +140,43 @@ function drawGraveren(){
  x.strokeStyle=dark?'#00000040':'#ffffff55';x.lineWidth=18;path(mini.guide);
  x.strokeStyle=dark?'#2b2140':'#ffffff';x.lineWidth=2;x.setLineDash([2,8]);path(mini.guide);x.setLineDash([]);
  mini.lines.forEach(l=>{x.strokeStyle='#00000066';x.lineWidth=8;path(l);x.strokeStyle='#fcc419';x.lineWidth=4;path(l)});
+}
+
+/* ---- Polijsten ---- */
+const PX=16,PY=9,PCELL=20,PTIME=16;/* raster van vakjes op een tegel van 320 × 180, en de tijd in seconden */
+/* 1 = blinkt, tot 2,6 is goed, daarboven brandt de steen aan. */
+const cellPts=v=>v<1?v*100:v<=2.6?100:Math.max(30,100-(v-2.6)*45);
+const polishScore=cells=>Math.round(cells.reduce((a,v)=>a+cellPts(v),0)/cells.length);
+/* Eén streek van p naar q: wat dichter bij je vinger ligt, wordt sneller glad. */
+function rub(cells,p,q){
+ const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(d/8));
+ for(let i=1;i<=n;i++){const x=p[0]+(q[0]-p[0])*i/n,y=p[1]+(q[1]-p[1])*i/n;
+  for(let c=0;c<cells.length;c++){const e=Math.hypot((c%PX+0.5)*PCELL-x,(Math.floor(c/PX)+0.5)*PCELL-y);if(e<34)cells[c]+=(d/n)/8*0.13*(1-e/34*0.6)}}
+}
+function startPolijsten(){
+ mini.cells=new Array(PX*PY).fill(0);mini.left=PTIME;
+ miniButtons([{l:'Stoppen',f:stopHand}]);drawPolijsten();
+ const c=mini.c,g=mini,at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*320,(e.clientY-b.top)/b.height*250]};
+ let last=null,t0=0;
+ const run=now=>{if(mini!==g||g.over)return;g.left=Math.max(0,PTIME-(now-t0)/1000);drawPolijsten();if(g.left<=0)return endHand();requestAnimationFrame(run)};
+ c.addEventListener('pointerdown',e=>{if(mini!==g||g.over)return;e.preventDefault();c.setPointerCapture?.(e.pointerId);last=at(e);if(!g.started){g.started=true;miniButtons([{l:'Klaar',p:1,f:stopHand}]);t0=performance.now();requestAnimationFrame(run)}});
+ c.addEventListener('pointermove',e=>{if(!last||mini!==g||g.over)return;for(const v of(e.getCoalescedEvents?.()||[]).concat(e)){const p=at(v);rub(g.cells,last,p);last=p}if(g.cells.every(v=>v>=1))endHand()});
+ const up=()=>{last=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
+function drawPolijsten(){
+ const x=mini.x,H=PY*PCELL;slab(x,H,mini.j.mat);
+ /* glans- en mistlaag: klein tekenen en zacht vergroten */
+ const o=mini.off??=document.createElement('canvas');o.width=PX;o.height=PY;const y=o.getContext('2d'),im=y.createImageData(PX,PY);
+ mini.cells.forEach((v,i)=>{const hot=clamp((v-2.6)/1.5,0,1),dull=1-clamp(v,0,1),k=i*4;
+  const [r,g,b,a]=hot>0?[224,49,49,0.15+hot*0.55]:v>=1?[255,255,255,0.10]:[150,140,125,dull*0.75];
+  im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=a*255});
+ y.putImageData(im,0,0);
+ x.save();x.beginPath();x.roundRect?x.roundRect(0,0,320,H,16):x.rect(0,0,320,H);x.clip();x.imageSmoothingEnabled=true;x.drawImage(o,0,0,320,H);
+ /* blinkende strepen waar de steen glad is */
+ mini.cells.forEach((v,i)=>{if(v<1||v>2.6||(i*7)%5)return;const cx=(i%PX+0.5)*PCELL,cy=(Math.floor(i/PX)+0.5)*PCELL;x.strokeStyle='#ffffffcc';x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(cx-5,cy+5);x.lineTo(cx+5,cy-5);x.stroke()});
+ x.restore();
+ x.clearRect(0,H,320,70);
+ const done=mini.cells.filter(v=>v>=1).length/mini.cells.length;
+ const bar=(t,yy,v,c)=>{x.fillStyle='#2b2140';x.font='700 12px Nunito,sans-serif';x.fillText(t,2,yy+10);x.fillStyle='#f3e6c8';x.fillRect(60,yy,258,13);x.fillStyle=c;x.fillRect(60,yy,258*v,13)};
+ bar('Glans',H+16,done,'#12b886');bar('Tijd',H+42,mini.left/PTIME,mini.left<4?'#e03131':'#4dabf7');
 }

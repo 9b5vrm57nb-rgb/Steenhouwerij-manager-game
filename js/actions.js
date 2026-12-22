@@ -40,7 +40,7 @@ function act(a,ds){
   case 'decline':{const o=S.offers.find(x=>x.id===n);if(o&&S.clients[o.client])S.clients[o.client].rel=clamp(S.clients[o.client].rel-1,0,100);S.offers=S.offers.filter(x=>x.id!==n);break}
   case 'up':{const i=S.jobs.findIndex(j=>j.id===n);if(i>0)[S.jobs[i-1],S.jobs[i]]=[S.jobs[i],S.jobs[i-1]];break}
   case 'down':{const i=S.jobs.findIndex(j=>j.id===n);if(i>=0&&i<S.jobs.length-1)[S.jobs[i+1],S.jobs[i]]=[S.jobs[i],S.jobs[i+1]];break}
-  case 'cancel':{const j=S.jobs.find(x=>x.id===n);if(!j)break;if(j.proj&&S.project){askStopProject();break}showModal('Opdracht annuleren?',`<p>Je annuleert <b>${esc(j.n)}</b> voor ${esc(j.client)}. Dat kost een schadevergoeding van ${eur(j.pay*0.15)} en reputatie.</p>`,[{l:'Annuleren',p:1,f:()=>{spend('other',j.pay*0.15,'Schadevergoeding '+j.client);addRep(-4);S.jobs=S.jobs.filter(x=>x!==j);log(`Opdracht geannuleerd: ${j.n}.`,'bad');render()}},{l:'Toch niet'}]);break}
+  case 'cancel':{const j=S.jobs.find(x=>x.id===n);if(!j)break;if(j.proj&&S.project){askStopProject();break}showModal('Opdracht annuleren?',`<p>Je annuleert <b>${esc(j.n)}</b> voor ${esc(j.client)}. Dat kost een schadevergoeding van ${eur((j.pay+(j.adv||0))*0.15)}${j.adv?`, je voorschot van ${eur(j.adv)}`:''} en reputatie.</p>`,[{l:'Annuleren',p:1,f:()=>{spend('other',(j.pay+(j.adv||0))*0.15+(j.adv||0),(j.adv?'Voorschot en schadevergoeding ':'Schadevergoeding ')+j.client);addRep(-4);S.jobs=S.jobs.filter(x=>x!==j);log(`Opdracht geannuleerd: ${j.n}.`,'bad');render()}},{l:'Toch niet'}]);break}
   case 'buy':{const b=S.buy,sp=SUP[b.sup],q=+b.qty;if(!unl('mats',b.mat))return toast('Vanaf niveau '+needLvl('mats',b.mat));if(sp.mats&&!sp.mats.includes(b.mat))return toast('Deze leverancier heeft geen '+MATS[b.mat].s);if(q<sp.min)return toast(`Minimum ${sp.min} m² bij deze leverancier`);if(stockTot()+q>cap())return toast('Niet genoeg opslagruimte');const c=matPrice(b.mat,b.sup)*q;if(S.cash<c)return toast('Niet genoeg geld');placeOrder(b.mat,b.sup,q);toast(`Besteld: ${q} m² ${MATS[b.mat].s}, levering over ${sp.days} dagen`);break}
   case 'pjStart':startProject();break;
   case 'pjNo':S.projOffer=null;S.projNext=S.day+15;break;
@@ -49,6 +49,13 @@ function act(a,ds){
   case 'mentor':startMentor(n,+ds.m,ds.k);break;
   case 'mentorStop':stopMentor(n);break;
   case 'proof':startProof(n);break;
+  case 'okan':S.okan=!S.okan;break;
+  case 'bid':askBid();return;
+  case 'stOver':endStory('over');return;
+  case 'stVrede':endStory('vrede');return;
+  case 'app':menu(false);showInstall();return;
+  case 'reload':save();location.reload();return;
+  case 'room':if(makeRoom()){toast('Er is weer plaats in je opslag');quickOrder()}break;
   case 'quick':quickOrder(ds.k);break;
   case 'maint':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.02*(1+(100-m.cond)/50));if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Onderhoud '+MT[m.type].n);m.cond=100;cnt('maint');toast('Onderhoud uitgevoerd');break}
   case 'repair':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.08);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;cnt('maint');m.cond=Math.max(m.cond,60);toast('Machine hersteld');break}
@@ -73,7 +80,7 @@ function act(a,ds){
   case 'qUp':upVein(+ds.i);break;
   case 'qSwap':askSwap(+ds.i);return;
   case 'pOpen':openP=openP===ds.k?'':ds.k;break;
-  case 'campaign':{const c=campCost();if(S.rival.cd>0||S.cash<c)break;spend('other',c,'Reclamecampagne');S.rival.rep=clamp(S.rival.rep-8,5,95);S.rival.cd=14;addRep(2);fxText('Campagne!','#e03131');log(`Reclamecampagne gelanceerd: ${S.rival.name} verliest terrein.`,'ok');break}
+  case 'campaign':{const c=campCost();if(S.rival.cd>0||S.cash<c||S.story.end)break;spend('other',c,'Reclamecampagne');S.rival.rep=clamp(S.rival.rep-8,5,95);S.rival.cd=14;addRep(2);fxText('Campagne!','#e03131');log(`Reclamecampagne gelanceerd: ${S.rival.name} verliest terrein.`,'ok');break}
   case 'evClaim':{const e=S.ev&&EVENTS.find(x=>x.id===S.ev.id);if(!e||evProg()<e.goal)break;const c=dc(e.cash);earn(c,'Beloning '+e.n);addItem(e.item);S.evDone[e.id+S.ev.y]=1;S.ev=null;confetti();sound('lvl');coins();log(`${e.n} voltooid: ${eur(c)} en de bonus ${ITEMS[e.item].n}!`,'ok');break}
   case 'snd':S.sound=!S.sound;toast(S.sound?'Geluid aan':'Geluid uit');break;
   case 'tutSkip':S.tut=99;break;

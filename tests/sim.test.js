@@ -40,7 +40,7 @@ test('nieuw spel start correct', () => {
 
 test('bot speelt 300 dagen zonder fouten, alle aanvragen zijn maakbaar', () => {
   // Drie spellen: de regels moeten altijd kloppen. De groei beoordelen we op het middelste spel,
-  // want de bot kan door pech failliet gaan (in 1 à 2% van de spellen).
+  // want de bot kan door pech failliet gaan.
   const done = [], lvl = [];
   for (let i = 0; i < 3; i++) {
     const g = loadGame();
@@ -96,7 +96,7 @@ test('groeve: meerdere steensoorten, elk € 75.000', () => {
 test('grijze knop zegt hoeveel je te kort komt; personeel klapt open', () => {
   const g = loadGame();
   g.run('S.lvl=15;S.cash=1000');
-  for (const t of ['groeve', 'werkplaats', 'machines', 'klanten']) assert.ok(g.run(`V.${t}()`).includes('te kort'), t);
+  for (const t of ['groeve', 'werkplaats', 'machines', 'rivaal']) assert.ok(g.run(`V.${t}()`).includes('te kort'), t);
   const id = g.run('S.workers[0].id');
   assert.ok(!g.run('V.personeel()').includes('data-a="fire"'));
   g.run(`act('pOpen',{k:'w${id}'})`);
@@ -200,8 +200,11 @@ test('snel bestellen: precies genoeg, geen dubbele bestelling, binnen de opslag'
   assert.strictEqual(g.run('orderPlan().length'), 0, 'niets meer te kort');
   g.run("act('quick',{})");
   assert.strictEqual(g.S.incoming.length, 2, 'niet dubbel besteld');
-  // bijna volle opslag: nooit over de limiet, klein restje bij de groothandel
-  g.run('S.incoming=[];S.stock.arduin=0;S.stock.graniet=cap()-3;act("quick",{k:"arduin"})');
+  // bijna volle opslag: een halve bestelling helpt niet, dus enkel wat een opdracht rondmaakt
+  g.run('S.incoming=[];S.stock.arduin=0;S.stock.marmer=0;S.stock.graniet=cap()-3;act("quick",{})');
+  assert.strictEqual(g.S.incoming.map((i) => i.mat + i.m2).join(), 'marmer3');
+  // klein beetje arduin met weinig plaats: bij de groothandel, want de groeve levert minstens 5 m²
+  g.run('S.incoming=[];S.stock.marmer=3;S.stock.arduin=9;S.stock.graniet=cap()-15;act("quick",{})');
   assert.strictEqual(g.S.incoming.map((i) => i.mat + i.m2).join(), 'arduin3');
   assert.ok(g.run('stockTot()<=cap()'));
   // te weinig geld: er gebeurt niets
@@ -323,10 +326,11 @@ test('minispel: scores kloppen', () => {
   assert.strictEqual(g.run('strokePts(0.03)'), 100);
   assert.ok(g.run('strokePts(0.1)') < 90 && g.run('strokePts(-0.1)') > 60);
   assert.strictEqual(g.run('strokePts(0.5)'), 0);
+  assert.strictEqual(g.run('Object.keys(MOTIF).join()'), g.run('Object.keys(MOTIF_INFO).join()'));
   for (const m of g.run('Object.keys(MOTIF)')) {
     assert.ok(g.run(`MOTIF.${m}().every(p=>p[0]>=8&&p[0]<=312&&p[1]>=8&&p[1]<=212)`), m + ' past op de tegel');
     assert.strictEqual(g.run(`traceScore(MOTIF.${m}(),MOTIF.${m}()).score`), 100, m);
-    const half = g.run(`(q=>traceScore(q,q.slice(0,55)).score)(MOTIF.${m}())`);
+    const half = g.run(`(q=>traceScore(q,q.slice(0,Math.floor(q.length/2))).score)(MOTIF.${m}())`);
     assert.ok(half > 30 && half < 80, m + ' half: ' + half);
     // alles volkrassen mag geen goede score geven
     const kras = g.run(`(q=>{const d=[];for(let x=10;x<310;x+=8)for(let y=10;y<210;y+=8)d.push([x,y]);return traceScore(q,d).score})(MOTIF.${m}())`);
@@ -387,6 +391,183 @@ test('leerling-meester: ontslagen meester breekt niets, reservekopie werkt', () 
   g.run("S.day=1;V.personeel();endDay();V.personeel()");
   assert.strictEqual(g.run('A.master'), 0);
   assert.ok(g.run(`readBackup(${JSON.stringify(g.run('backupText()'))})`));
+});
+
+test('polijsten: gelijkmatig wrijven loont, op één plek blijven niet', () => {
+  const g = loadGame();
+  g.run("var zig=(n)=>{const c=new Array(PX*PY).fill(0);for(let k=0;k<n;k++)for(let y=12;y<180;y+=30)rub(c,[0,y],[320,y]);return polishScore(c)}");
+  assert.strictEqual(g.run('polishScore(new Array(144).fill(0))'), 0);
+  assert.ok(g.run('zig(2)') >= 90, 'twee keer netjes: ' + g.run('zig(2)'));
+  assert.ok(g.run('zig(1)') < g.run('zig(2)'));
+  assert.ok(g.run('zig(8)') < 60, 'veel te lang: ' + g.run('zig(8)'));
+  assert.ok(g.run("(()=>{const c=new Array(144).fill(0);for(let i=0;i<60;i++)rub(c,[140,90],[180,90]);return polishScore(c)})()") < 25, 'één plek');
+  for (let i = 0; i < 40; i++) assert.ok(g.run('MOTIF_INFO[pickMotif(1)].l') === 1);
+  assert.ok(g.run("Array.from({length:60},()=>pickMotif(16)).includes('vlinder')"));
+});
+
+test('aanvragen: sorteren en alleen wat meteen kan', () => {
+  const g = loadGame();
+  g.run("S.lvl=6;S.rep=60;for(let i=0;i<8;i++)genOffer()");
+  const order = (k) => g.run(`S.osort='${k}';(h=>[...h.matchAll(/data-a="accept" data-id="(\\d+)"/g)].map(m=>S.offers.find(o=>o.id===+m[1])))(V.orders())`);
+  const up = (a) => a.every((v, i) => !i || v >= a[i - 1]);
+  assert.ok(up(order('prijs').map((o) => -o.pay)));
+  assert.ok(up(order('klaar').map((o) => o.days)));
+  assert.ok(up(order('verval').map((o) => o.exp)));
+  assert.ok(up(order('uur').map((o) => -o.pay / Math.max(1, o.hours))));
+  assert.strictEqual(order('bestaatniet').length, g.S.offers.length);
+  const voor = g.run('S.offers.map(o=>o.id).join()');
+  g.run("act('okan',{})");
+  assert.strictEqual(order('nieuw').length, g.run('S.offers.filter(canNow).length'));
+  assert.strictEqual(g.run('S.offers.map(o=>o.id).join()'), voor, 'sorteren verandert de lijst zelf niet');
+});
+
+test('noodkrediet: één keer, daarna failliet', () => {
+  const g = loadGame();
+  const klik = (t) => g.run(`(()=>{const m=LAST;const b=m.btns.find(b=>b.l.includes('${t}'));b.f&&b.f()})()`);
+  g.run("var LAST=null;const _sm=showModal;showModal=(t,h,b)=>{LAST={t,h,btns:b}}");
+  g.run('S.cash=-16000;bustCheck()');
+  assert.strictEqual(g.run('LAST.t'), 'Laatste kans');
+  assert.strictEqual(g.S.over, false);
+  klik('nemen');
+  assert.ok(g.S.cash >= 12000 && g.S.cash < 13001);
+  assert.ok(!g.run('loanOffer(5000,52).ok'), 'geen andere leningen');
+  g.run('V.bank();V.overzicht()');
+  g.run('for(let i=0;i<52;i++)weekly()');
+  assert.strictEqual(g.S.loans.length, 0, 'na een jaar afbetaald');
+  g.run('S.cash=-16000;bustCheck()');
+  assert.strictEqual(g.S.over, true);
+  const h = loadGame();
+  h.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.cash=-16000;bustCheck();LAST.btns[1].f()");
+  assert.strictEqual(h.S.over, true, 'weigeren is failliet');
+});
+
+test('volle opslag legt een opdracht nooit voorgoed stil', () => {
+  const job = (mat, m2) => `S.jobs.push({id:id(),n:'x',client:'y',cl:'aann',tpl:'gevel',pay:900,mat:'${mat}',m2:${m2},steps:['zagen'],need:[1],si:0,prog:0,mt:0,extra:0,qa:0,qw:0,status:'',deadline:99});`;
+  const vol = "S.jobs=[];S.offers=[];S.incoming=[];S.cash=30000;for(const k in S.stock)S.stock[k]=0;";
+  // (zonder toevallige plaatbreuk, want dan is er opnieuw steen nodig)
+  // 0,1 m² te kort en de rest van de opslag vol restjes, te klein om zelf te verkopen
+  for (const kantoor of [false, true]) {
+    const g = loadGame();
+    g.run(vol + "MATS.zandsteen.brk=0;Object.assign(S.stock,{zandsteen:54,arduin:4.2,marmer:0.9,graniet:0.8});" + job('zandsteen', 47));
+    assert.ok(g.run('roomPlan().length') > 0);
+    assert.ok(g.run('quickCard()').includes('Maak plaats'));
+    if (kantoor) g.run('S.office.hired=true;S.office.name="Test";officeBuy()'); else g.run("act('room',{})");
+    assert.ok(g.S.incoming.some((i) => i.mat === 'zandsteen'), 'besteld');
+    assert.ok(g.run('stockTot()<=cap()'));
+    assert.strictEqual(g.run('roomPlan().length'), 0);
+    g.run('S.offers=[];S.office.max=0;S.hour=0;for(let i=0;i<60;i++){modalQ.length=0;tick()}');
+    assert.ok(g.S.stats.done >= 1, 'opdracht afgewerkt');
+  }
+  // twee halve voorraden: de eerste in de rij krijgt voorrang
+  const g = loadGame();
+  g.run(vol + 'S.stock.zandsteen=30;S.stock.graniet=30;' + job('zandsteen', 47) + job('graniet', 40) + 'makeRoom()');
+  assert.ok(g.S.stock.graniet < 30 && g.S.stock.zandsteen === 30);
+  // genoeg plaats: niets verkopen
+  const h = loadGame();
+  h.run(vol + 'S.stock.marmer=20;' + job('arduin', 10));
+  assert.strictEqual(h.run('makeRoom()'), false);
+});
+
+test('gebeurtenissen: elke keuze werkt, zonder te diep in het rood te gaan', () => {
+  const n = loadGame().run('DEC.length');
+  assert.ok(n >= 20);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) for (let r = 0; r < 4; r++) {
+    const g = loadGame();
+    g.run("S.lvl=16;S.rep=60;S.cash=60000;S.day=30;S.up.bestelwagen=1;S.workers.push(mkWorker('Steenkapper',{kappen:4}));for(const m in MATS)S.stock[m]=2;S.stock.arduin=22;while(S.jobs.length<2){const o=genOffer();if(o){o.days=20;accept(o)}}");
+    if (!g.run(`!!DEC[${i}].c()`)) { g.run('for(const m in MATS)S.stock[m]=0;S.stock.arduin=4'); }
+    if (!g.run(`!!DEC[${i}].c()`)) { g.run('S.up.bestelwagen=0;S.stock.arduin=0;S.up.opslag=3'); }
+    assert.ok(g.run(`!!DEC[${i}].c()`), 'gebeurtenis ' + i + ' kan voorvallen');
+    const txt = g.run(`(()=>{const e=DEC[${i}].mk?DEC[${i}].mk():DEC[${i}];const o=e.o[${k}];if(o&&o.f)o.f();return e.t+e.d+e.o.map(x=>x.l).join()})()`);
+    assert.ok(!/undefined|NaN|null/.test(txt), txt);
+    assert.ok(g.S.cash > 30000 && Number.isFinite(g.S.cash) && Object.values(g.S.stock).every((v) => v >= 0 && Number.isFinite(v)), txt);
+    g.run("for(const [t] of TABS)V[t]();S.hour=0;tick();for(let d=0;d<30;d++)tick()");
+  }
+  const g = loadGame();
+  g.run('S.cash=50000;S.rep=60;S.lvl=10');
+  let vorige = [];
+  for (let i = 0; i < 40; i++) { const t = g.run('(pickEvent(),S.evLast[S.evLast.length-1])'); assert.ok(!vorige.includes(t), 'te snel opnieuw: ' + t); vorige = [...vorige, t].slice(-3); }
+});
+
+test('aanbesteding: getoonde kans klopt met de werkelijkheid', () => {
+  const g = loadGame();
+  g.run("S.lvl=8;S.rep=55;S.rival.rep=45;S.story.ch=1");
+  const tel = {};
+  for (let i = 0; i < 3000; i++) {
+    const [s, r] = g.run("(()=>{const t=genTender();const mk=pick(BIDS)[0];return[bidChance(t,mk),bidWins(t,mk)?1:0]})()");
+    const b = Math.min(4, Math.floor(s * 5)); (tel[b] ??= []).push([s, r]);
+  }
+  for (const b in tel) { const a = tel[b]; if (a.length < 150) continue; const m = (i) => a.reduce((x, y) => x + y[i], 0) / a.length; assert.ok(Math.abs(m(0) - m(1)) < 0.09, `kans ${m(0)} werkelijk ${m(1)}`); }
+  assert.ok(g.run('feasible(S.story.tender.o)'));
+  assert.ok(g.S.offers.length <= 10, 'aanbestedingen komen niet tussen de aanvragen');
+});
+
+test('aanbesteding: voorschot, en annuleren levert nooit winst op', () => {
+  const g = loadGame();
+  g.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.lvl=6;S.rep=50;S.story.ch=5;S.cash=50000;genTender();S.story.tender.f=2;var P=S.story.tender.o.pay;placeBid(0.1)");
+  const j = g.S.jobs[0];
+  assert.ok(Math.abs(j.pay + j.adv - g.run('P') * 1.1) < 11);
+  assert.strictEqual(g.S.cash, 50000 + j.adv);
+  g.run("V.productie();act('cancel',{id:String(S.jobs[0].id)});LAST.btns[0].f()");
+  assert.ok(g.S.cash < 50000 && g.S.jobs.length === 0);
+});
+
+test('verhaal Van Rompaey: van kennismaking tot overname of vrede', () => {
+  for (const einde of ['over', 'vrede']) {
+    const g = loadGame();
+    g.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.lvl=2;S.day=8;storyDay()");
+    assert.strictEqual(g.S.story.ch, 0);
+    g.run('S.lvl=12;S.rep=65;S.cash=400000;storyDay()');
+    assert.strictEqual(g.S.story.ch, 1);
+    const win = () => { g.run("S.day=Math.max(S.day,S.story.next);if(!S.story.tender)storyDay();S.story.tender.f=1.5;placeBid(0);S.jobs=[]"); };
+    win(); assert.strictEqual(g.S.story.ch, 2);
+    win(); win(); assert.strictEqual(g.S.story.ch, 3);
+    // opgeleide vakmensen blijven, anderen kunnen vertrekken
+    g.run("var W=mkWorker('Zager',{zagen:5},'Tom Aerts');S.workers.push(W);W.loyal=1;poach(W)");
+    assert.strictEqual(g.run('LAST.t'), 'Trouw is trouw');
+    g.run('W.loyal=0;poach(W);LAST.btns[2].f()');
+    assert.ok(!g.run('S.workers.includes(W)'));
+    g.run('S.workers=S.workers.slice(0,2)');
+    assert.strictEqual(g.run('poachTarget()'), null, 'een klein team laat hij met rust');
+    win(); win(); g.run('S.rival.rep=20'); win();
+    assert.strictEqual(g.S.story.ch, 4);
+    const [sl, cp, geld] = g.run('[slots(),cap(),S.cash]');
+    g.run(`V.rivaal();endStory('${einde}');LAST.btns[0].f();V.rivaal();V.overzicht();V.klanten()`);
+    assert.strictEqual(g.S.story.end, einde);
+    if (einde === 'over') { assert.strictEqual(g.S.cash, geld - 150000); assert.deepStrictEqual([g.run('slots()'), g.run('cap()')], [sl + 3, cp + 100]); assert.ok(g.S.workers.some((w) => w.name === 'Lien Van Rompaey' && w.loyal)); }
+    const st = g.S.rival.stolen;
+    g.run("S.rep=30;S.rival.rep=95;for(let i=0;i<300;i++){rivalDay();if(S.offers.length<3)genOffer()}");
+    assert.strictEqual(g.S.rival.stolen, st, 'geen gekaapte aanvragen meer');
+    win(); assert.strictEqual(g.S.story.ch, 5, 'aanbestedingen gaan door');
+    g.run('migrate()');
+    assert.ok(g.run(`readBackup(${JSON.stringify(g.run('backupText()'))})`));
+  }
+});
+
+test('seizoenen: elke maand een tekening', () => {
+  const g = loadGame();
+  const seen = new Set();
+  for (let d = 0; d < 365; d += 15) { g.run(`S.day=${d};S.frost=${d % 2}`); const h = g.run('scene()'); assert.ok(!/undefined|NaN/.test(h)); seen.add(g.run('seasonOf(dateOf(S.day).m)')); }
+  assert.strictEqual(seen.size, 4);
+});
+
+test('app: alle bestanden staan in index.html, de harness en sw.js', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const files = eval(read('sw.js').match(/const FILES=(\[[\s\S]*?\]);/)[1]);
+  for (const f of files) assert.ok(f === './' || fs.existsSync(path.join(root, f)), f + ' bestaat');
+  const scripts = [...read('index.html').matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(files.filter((f) => f.startsWith('js/')), scripts, 'zelfde scripts en volgorde');
+  assert.deepStrictEqual(fs.readdirSync(path.join(root, 'js')).sort(), scripts.map((s) => s.slice(3)).sort(), 'geen vergeten bestand');
+  const css = [...read('css/style.css').matchAll(/url\(\.\.\/([^)]+)\)/g)].map((m) => m[1]);
+  const man = JSON.parse(read('manifest.webmanifest')).icons.map((i) => i.src);
+  for (const f of [...css, ...man]) assert.ok(files.includes(f), f + ' staat in sw.js');
+  assert.ok(!/https?:\/\//.test(read('index.html').replace(/<meta[^>]*>/g, '')), 'geen externe bestanden');
+});
+
+test('oude save zonder de nieuwe velden blijft werken', () => {
+  const g = loadGame();
+  g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");
+  assert.ok(g.S.story);
 });
 
 console.log(`\n${passed} test(s) geslaagd`);

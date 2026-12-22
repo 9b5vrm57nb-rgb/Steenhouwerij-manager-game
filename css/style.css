@@ -1,4 +1,10 @@
 /* Steenhouwerij Manager – stijlen */
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(../fonts/fredoka-500.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(../fonts/fredoka-600.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(../fonts/fredoka-700.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:500;font-display:swap;src:url(../fonts/nunito-500.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(../fonts/nunito-700.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(../fonts/nunito-800.woff2) format('woff2')}
 :root{color-scheme:light;--bg:#fff3dc;--pan:#fff;--pan2:#fff4dc;--line:#f1dcae;--ink:#2b2140;--mut:#7a6f8a;--blue:#4c3fd1;--acc:#ff6b4a;--accd:#d9480f;--ok:#12b886;--warn:#f08c00;--bad:#e03131;--yel:#ffd43b;--mint:#38d9a9;--pur:#845ef7;--sky:#4dabf7;--pink:#f06595}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg) radial-gradient(circle at 1px 1px,#f5dfb0 1.5px,transparent 0) 0 0/22px 22px;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;font-weight:500;overflow-x:clip}
@@ -13,7 +19,7 @@ button.y{background:var(--yel);border-color:#f08c00;color:#5c3b00}
 button:disabled{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#5f3dc4,#3b5bdb 60%,#1c7ed6);color:#fff;box-shadow:0 4px 0 #2b1f8f33;border-radius:0 0 22px 22px}
+header{padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#5f3dc4,#3b5bdb 60%,#1c7ed6);color:#fff;box-shadow:0 4px 0 #2b1f8f33;border-radius:0 0 22px 22px}
 .hw{max-width:1100px;margin:0 auto;padding:8px 12px 10px}
 .top{display:flex;align-items:center;gap:10px}
 .burger{width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:14px;background:#ffffff26;display:grid;place-items:center;flex:none}
@@ -44,8 +50,8 @@ body.menu .drawer{transform:none}body.menu .drawer-bg{opacity:1;pointer-events:a
 .dl button.on{background:var(--pan2);color:var(--accd)}
 .dl button .bd{margin-left:auto;background:var(--acc);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px;font-weight:700}
 .dl hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
-.df{padding:10px;border-top:1px solid var(--line);display:flex;gap:6px}
-.df button{flex:1}
+.df{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.df button{flex:1 1 40%}
 
 .bbar{display:none}
 @media(max-width:700px){
@@ -171,3 +177,9 @@ button.ph:active:not(:disabled){transform:none;background:#fff8e6;border:0}
 .ph[aria-expanded=true] .chev{transform:rotate(180deg)}
 .pb{padding:2px 14px 14px;border-top:2px dashed var(--line)}
 @media (prefers-reduced-motion:reduce){.ph .chev{transition:none}}
+.tend{background:linear-gradient(160deg,#fff,#e7f5ff);border-color:#74c0fc;box-shadow:0 4px 0 #74c0fc}
+.sortb{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.sortb select{flex:1 1 150px;border-radius:14px;border:2px solid var(--line);font-weight:700}
+.sortb button.on{background:var(--ok);border-color:#087f5b;color:#fff}
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:45}
+.upd button{box-shadow:0 6px 18px #0005;white-space:nowrap}

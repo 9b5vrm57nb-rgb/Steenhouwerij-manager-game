@@ -8,6 +8,7 @@ function tabBadge(k){
   case 'overzicht':return S.ready.length||'';
   case 'orders':return S.offers.length||'';
   case 'productie':{const n=S.jobs.filter(j=>S.day>j.deadline).length;return n?'!'+n:''}
+  case 'rivaal':return S.story.tender||S.story.ch===4?1:'';
   case 'projecten':return S.projOffer&&!S.project?1:'';
   case 'personeel':return S.workers.filter(w=>proofState(w)==='klaar').length||'';
   case 'machines':return S.machines.some(m=>m.broken)?'!':'';
@@ -36,7 +37,7 @@ function header(){
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=num(S.xp)+' / '+num(xpNeed(S.lvl))+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const groups=[['overzicht','orders','productie','klanten','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
+ const groups=[['overzicht','orders','productie','klanten','rivaal','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
  const lbl=Object.fromEntries(TABS);
  const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
  $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();
@@ -67,8 +68,8 @@ function scene(){
  const slabs=st.map(([k,v],i)=>{const h=Math.min(44,12+v*0.7);return`<rect x="${308+i*gap}" y="${92-h}" width="${gap-3}" height="${h}" rx="2" fill="${MATS[k].c}" stroke="#0004"/>`}).join('');
  const hats=['#fcc419','#ff6b4a','#4dabf7','#38d9a9','#f06595','#845ef7'];
  const ppl=S.workers.filter(w=>w.off<=0).slice(0,9).map((w,i)=>{const busyW=S.jobs.some(j=>(j.team||[]).includes(w.id))&&!S.paused;return`<g transform="translate(${20+i*22},70)">${busyW?'<animateTransform attributeName="transform" type="translate" values="'+(20+i*22)+',70;'+(20+i*22)+',66;'+(20+i*22)+',70" dur=".5s" repeatCount="indefinite"/>':''}<rect x="1" y="11" width="14" height="13" rx="5" fill="${hats[i%6]}"/><circle cx="8" cy="7" r="6" fill="#ffd8a8"/><path d="M1 5a7 6 0 0114 0z" fill="#fcc419" stroke="#e67700"/><circle cx="6" cy="8" r="1" fill="#2b2140"/><circle cx="10" cy="8" r="1" fill="#2b2140"/></g>`}).join('');
- const t=dateOf(S.day).m,winter=t>=11||t<=1;
- return`<svg class="scene" viewBox="0 0 400 ${H}" role="img" aria-label="Je werkplaats"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${winter?'#a5d8ff':'#74c0fc'}"/><stop offset="1" stop-color="#d0ebff"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#sk)"/><circle cx="360" cy="26" r="16" fill="#ffd43b"/><g fill="#fff" opacity=".9"><ellipse cx="250" cy="24" rx="26" ry="9"><animate attributeName="cx" values="230;270;230" dur="20s" repeatCount="indefinite"/></ellipse><ellipse cx="120" cy="40" rx="20" ry="7"/></g><path d="M0 62 L200 34 L400 62Z" fill="#e8590c"/><rect y="60" width="400" height="${H-60}" fill="#ffe8a3"/><rect y="60" width="400" height="6" fill="#d9480f"/><rect y="${H-12}" width="400" height="12" fill="#e0a75e"/><text x="16" y="56" fill="#fff" font-family="Fredoka,sans-serif" font-size="13" font-weight="700">STEENHOUWERIJ · NIV. ${S.lvl}${winter?' · winter':''}</text>${ppl}<rect x="302" y="94" width="92" height="5" rx="2" fill="#8d5a2b"/>${slabs}${items}${free}</svg>`;
+ const a=seasonArt(H);
+ return`<svg class="scene" viewBox="0 0 400 ${H}" role="img" aria-label="Je werkplaats in de ${a.s.n}"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.s.sky[0]}"/><stop offset="1" stop-color="${a.s.sky[1]}"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#sk)"/><circle cx="360" cy="26" r="${a.s.sr}" fill="${a.s.sun}"/><g fill="#fff" opacity=".9"><ellipse cx="250" cy="24" rx="26" ry="9"><animate attributeName="cx" values="230;270;230" dur="20s" repeatCount="indefinite"/></ellipse><ellipse cx="120" cy="22" rx="20" ry="7"/></g>${a.fall}<path d="M0 62 L200 34 L400 62Z" fill="#e8590c"/><rect y="60" width="400" height="${H-60}" fill="#ffe8a3"/><rect y="60" width="400" height="6" fill="#d9480f"/><rect y="${H-12}" width="400" height="12" fill="#e0a75e"/>${a.front}<text x="16" y="56" fill="#fff" stroke="#a83a00" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Fredoka,sans-serif" font-size="13" font-weight="700">STEENHOUWERIJ · NIV. ${S.lvl} · ${a.s.n}</text>${ppl}<rect x="302" y="94" width="92" height="5" rx="2" fill="#8d5a2b"/>${slabs}${items}${free}</svg>`;
 }
 function chart(id,data){
  requestAnimationFrame(()=>{const c=document.getElementById(id);if(!c)return;const dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
@@ -95,7 +96,7 @@ V.overzicht=()=>{
  S.workers.filter(w=>w.morale<30).forEach(w=>alerts.push(['warn',`${w.name} is ontevreden (moraal ${Math.round(w.morale)})`]));
  S.workers.filter(w=>w.health<60).forEach(w=>alerts.push(['bad',`${w.name}: gezondheid ${Math.round(w.health)}% door stof`]));
  const rw=runway();if(S.cash>=0&&rw<SAFE)alerts.push([rw<4?'bad':'warn',`Krap bij kas: je kunt je lonen en vaste kosten nog ${rw} ${rw===1?'werkdag':'werkdagen'} betalen zonder nieuwe inkomsten`]);
- if(S.cash<0)alerts.push(['bad','Je kas staat in het rood. Onder −€ 15.000 ga je failliet. Een lening bij de bank kan helpen.']);
+ if(S.cash<0)alerts.push(['bad',(S.rescue?'Je kas staat in het rood. Zak je onder −€ 15.000, dan is het voorbij: je noodkrediet is al gebruikt.':'Je kas staat in het rood. Onder −€ 15.000 grijpt de bank in. Een lening kan helpen.')]);
  const lateN=S.jobs.filter(j=>S.day>j.deadline).length;
  const tile=(k,big,sub,warn)=>`<button class="tile" data-a="tab" data-t="${k}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span><b>${big}</b><small class="${warn?'bad':''}">${sub}</small></span></button>`;
  const readyCard=S.ready.length?`<div class="card ready glow" style="margin-top:12px"><div class="row sp"><h3>Klaar om te innen</h3>${S.ready.length>1?`<button class="y" data-a="collectAll">Alles innen ${eur(S.ready.reduce((a,r)=>a+r.pay,0))}</button>`:''}</div>${S.ready.map(r=>`<div class="it"><span><b>${esc(r.n)}</b> <span class="stars">${STAR(r.st)}</span><br><small class="mut">${esc(r.client)} · +${r.xp} XP</small></span><button class="g" data-a="collect" data-id="${r.id}">Innen ${eur(r.pay)}</button></div>`).join('')}</div>`:'';
@@ -106,6 +107,7 @@ V.overzicht=()=>{
  return`${scene()}
  ${evCard}
  ${projMini()}
+ ${tenderMini()}
  ${bonusCard}
  ${readyCard}
  ${missionsCard()}
@@ -121,10 +123,24 @@ V.overzicht=()=>{
   <div class="card"><h3>Logboek</h3><div class="log">${S.log.slice(0,25).map(l=>`<div class="${l.k}"><span class="mut">${dateStr(l.d,1)}</span> ${esc(l.t)}</div>`).join('')}</div></div>
  </div>`;
 };
+/* Volgorde van de aanvragen. */
+const SORTS={
+ nieuw:['Nieuwste eerst',(a,b)=>b.id-a.id],
+ prijs:['Hoogste prijs',(a,b)=>b.pay-a.pay],
+ uur:['Meeste per werkuur',(a,b)=>b.pay/Math.max(1,b.hours)-a.pay/Math.max(1,a.hours)],
+ klaar:['Kortste levertermijn',(a,b)=>a.days-b.days],
+ verval:['Vervalt het eerst',(a,b)=>a.exp-b.exp]
+};
+const canNow=o=>!offerWarn(o).length;
 V.orders=()=>{
- if(!S.offers.length)return`<div class="sec"><h2>Aanvragen</h2></div><div class="card">Geen open aanvragen. Er komen er elke werkdag nieuwe bij, enkel voor werk dat je kunt maken. Een betere reputatie, website of showroom brengt er meer; een nieuwe machine of vakman brengt nieuwe soorten werk.</div>`;
- return`<div class="sec"><h2>Aanvragen</h2><span class="mut">Je krijgt alleen aanvragen die je met je machines, afwerkingen en team kunt maken. Koop machines of neem vakmensen aan voor nieuw werk.</span></div>
- <div class="grid">${S.offers.map(o=>{const w=offerWarn(o);const blocked=o.req&&!S.up[o.req];return`<div class="card">
+ const top=S.story.tender?`<div style="margin-bottom:12px">${tenderMini()}</div>`:'';
+ if(!S.offers.length)return`${top}<div class="sec"><h2>Aanvragen</h2></div><div class="card">Geen open aanvragen. Er komen er elke werkdag nieuwe bij, enkel voor werk dat je kunt maken. Een betere reputatie, website of showroom brengt er meer; een nieuwe machine of vakman brengt nieuwe soorten werk.</div>`;
+ const sort=Object.hasOwn(SORTS,S.osort)?S.osort:'nieuw',now=S.offers.filter(canNow).length;
+ const list=S.offers.filter(o=>!S.okan||canNow(o)).sort(SORTS[sort][1]);
+ return`${top}<div class="sec"><h2>Aanvragen</h2><span class="mut">Alleen werk dat je met je machines en team kunt maken.</span></div>
+ <div class="sortb"><select id="oSort" aria-label="Sorteren">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${v[0]}</option>`).join('')}</select><button data-a="okan" class="${S.okan?'on':''}" aria-pressed="${!!S.okan}">Meteen te maken (${now})</button></div>
+ ${list.length?'':'<div class="card">Voor geen enkele aanvraag heb je nu genoeg steen en plaats. Tik op de groene knop om ze allemaal te zien.</div>'}
+ <div class="grid">${list.map(o=>{const w=offerWarn(o);const blocked=o.req&&!S.up[o.req];return`<div class="card">
   <div class="row sp"><h3>${esc(o.n)}</h3><b style="font-family:Fredoka,sans-serif;font-size:20px;color:#2b8a3e">${eur(o.pay)}</b></div>
   <div class="mut">${esc(o.client)} · ${{part:'particulier',aann:'aannemer',inst:'instelling'}[o.cl]} ${tierChip(o.client)}</div>
   <div style="margin:6px 0"><span class="sw" style="background:${MATS[o.mat].c}"></span>${MATS[o.mat].n} · <b>${num(o.m2)} m²</b></div>
@@ -138,12 +154,7 @@ V.klanten=()=>{
  const list=Object.entries(S.clients).sort((a,b)=>b[1].rel-a[1].rel);
  const type=n=>Object.keys(CL).find(k=>CL[k].names.includes(n));
  const perk={Nieuw:'Lever goed werk om de band te versterken.',Bekend:'Komt vaker terug met nieuwe aanvragen.','Vaste klant':'Betaalt beter, geeft 3 dagen extra tijd en brengt extra aanvragen.',Partner:'Gunt je grote projecten (tot 70% groter) en aanvaardt hogere prijzen.'};
- const rv=S.rival;
- const rivalCard=`<div class="card" style="margin-bottom:12px;border-color:#ffa8a8;box-shadow:0 4px 0 #ffa8a8"><div class="row sp"><h3>Concurrentie: ${esc(rv.name)}</h3>${S.boost.prijsoorlog?`<span class="chip" style="background:#e03131;color:#fff">Prijsoorlog · ${S.boost.prijsoorlog}d</span>`:''}</div>
-  <div class="mut">Jouw reputatie ${Math.round(S.rep)}</div>${pbar(S.rep,'g')}<div class="mut">${esc(rv.name)} ${Math.round(rv.rep)}</div>${pbar(rv.rep,'b')}
-  <p class="mut" style="margin:6px 0">Hoe sterker de concurrent t.o.v. jou, hoe vaker hij aanvragen wegkaapt (al ${rv.stolen} keer). Een reclamecampagne helpt.</p>
-  <button class="p" data-a="campaign" ${rv.cd>0||S.cash<campCost()?'disabled':''}>${rv.cd>0?`Volgende campagne over ${rv.cd} dagen`:`Reclamecampagne ${eur(campCost())}`}</button>${rv.cd>0?'':lack(campCost())}</div>`;
- return`${rivalCard}<div class="sec"><h2>Klanten</h2><span class="mut">${list.filter(([n,c])=>c.rel>=50).length} vaste klanten</span></div>
+ return`<div class="sec"><h2>Klanten</h2><span class="mut">${list.filter(([n,c])=>c.rel>=50).length} vaste klanten</span></div>
  <div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px">${['Nieuw','Bekend','Vaste klant','Partner'].map((tr,i)=>`<span class="chip" style="background:${TIERC[tr]};color:#fff">${tr} ${[0,25,50,75][i]}+</span>`).join('')}</div><p class="mut" style="margin:8px 0 0">Elke opdracht met drie sterren versterkt je band. Te laat leveren of slecht werk kost punten.</p></div>
  ${list.length?`<div class="grid">${list.map(([n,c])=>{const tr=TIER(c.rel);const nx=[25,50,75,100].find(x=>x>c.rel);return`<div class="card"><div class="row sp"><h3>${esc(n)}</h3><span class="chip" style="background:${TIERC[tr]};color:#fff">${tr}</span></div><div class="mut">${{part:'Particulier',aann:'Aannemer',inst:'Instelling'}[type(n)]||''} · ${c.jobs} opdracht(en) · ${eur(c.rev)}</div>${pbar(c.rel,c.rel>=50?'g':'p')}<div class="mut">${Math.round(c.rel)}/100${nx&&nx<100?` · nog ${Math.ceil(nx-c.rel)} tot ${TIER(nx)}`:''}</div><div class="wl">${perk[tr]}</div></div>`}).join('')}</div>`:'<div class="card">Nog geen klanten. Werk opdrachten af en bouw een band op.</div>'}`;
 };
@@ -158,7 +169,7 @@ V.productie=()=>{
  return`<div class="sec"><h2>Productie</h2><span class="mut">Bovenaan = voorrang. Elke werkdag ${S.overtime?10:8} uur.</span></div>
  ${quickCard()}
  ${S.jobs.length?S.jobs.map((j,i)=>{const left=j.deadline-S.day;const pct=j.need[j.si]?j.prog/j.need[j.si]*100:0;const tot=(j.si+pct/100)/j.steps.length*100;return`<div class="card" style="margin-bottom:10px">
-  <div class="row sp"><h3>${i+1}. ${esc(j.n)}</h3><b>${eur(j.pay)}</b></div>
+  <div class="row sp"><h3>${i+1}. ${esc(j.n)}</h3><b>${eur(j.pay)}</b></div>${j.adv?`<div class="mut">Aanbesteding · ${eur(j.adv)} voorschot al ontvangen</div>`:''}
   <div class="mut">${esc(j.client)} · <span class="sw" style="background:${MATS[j.mat].c}"></span>${MATS[j.mat].s} ${num(j.m2)} m² · ${left>=0?`nog ${left} dag(en)`:`<span class="bad">${-left} dag(en) te laat</span>`}</div>
   <div class="row" style="margin:6px 0">${stepChips(j)}</div>
   ${pbar(tot)}
@@ -169,9 +180,10 @@ V.productie=()=>{
 };
 function quickCard(){
  const plan=orderPlan();if(!plan.length)return'';
- const ok=plan.filter(p=>p.q>0),tot=ok.reduce((a,p)=>a+p.cost,0);
+ const rp=roomPlan(),ok=plan.filter(p=>p.q>0),tot=ok.reduce((a,p)=>a+p.cost,0);
  return`<div class="card quick" style="margin-bottom:12px"><h3>Steen te kort</h3>${plan.map(p=>`<div class="it"><span><span class="sw" style="background:${MATS[p.mat].c}"></span><b>${MATS[p.mat].s}</b> · ${num(p.short)} m² te kort<br><small class="mut">${p.q?`${p.q} m² · ${SUP[p.sup].n} · ${p.days} dagen`:'<span class="bad">Geen plaats in je opslag</span>'}</small></span>${p.q&&plan.length>1?`<button data-a="quick" data-k="${p.mat}" ${S.cash<p.cost?'disabled':''}>${eur(p.cost)}</button>`:''}</div>`).join('')}
  ${ok.length?`<button class="p" style="width:100%;margin-top:6px" data-a="quick" ${S.cash<tot?'disabled':''}>Bestel wat ik nodig heb · ${eur(tot)}</button>${S.cash<tot?'<div class="wl bad">Niet genoeg geld om alles te bestellen.</div>':''}`:'<div class="wl mut">Verkoop steen die je niet nodig hebt of bouw een opslaghal.</div>'}
+${rp.length?`<div class="wl why">Je opslag zit te vol voor de eerste opdracht in de rij.</div><button class="${ok.length?'':'p'}" style="width:100%;margin-top:6px" data-a="room">Maak plaats: verkoop ${rp.map(x=>`${num(x.q)} m² ${MATS[x.k].s}`).join(', ')} · ${eur(rp.reduce((a,x)=>a+x.v,0))}</button>`:''}
  ${autoBuy()?'<div class="wl mut">Je kantoor bestelt dit ook zelf, zolang er genoeg geld in kas is.</div>':''}</div>`;
 }
 const buyTotal=()=>eur(matPrice(S.buy.mat,S.buy.sup)*S.buy.qty);
@@ -240,7 +252,7 @@ V.bank=()=>{
   </div>
  </div>
  <div class="sec"><h2>Lopende leningen</h2></div>
- ${S.loans.length?`<div class="grid">${S.loans.map((l,i)=>`<div class="card"><div class="row sp"><h3>${eur(l.amt)}</h3><span class="chip">${l.rate?pct(l.rate):''}</span></div><div class="mut">Nog ${l.left} van ${l.wk||52} weken · ${eur(l.pay)} per week</div>${pbar((1-l.left/(l.wk||52))*100,'g')}<div class="mut">Nog te betalen: ${eur(l.pay*l.left)}</div><button style="margin-top:8px" data-a="payoff" data-i="${i}" ${S.cash<payoffCost(l)?'disabled':''}>Vervroegd aflossen ${eur(payoffCost(l))}</button>${lack(payoffCost(l))}</div>`).join('')}</div>`:'<div class="card mut">Je hebt geen lopende leningen.</div>'}`;
+ ${S.loans.length?`<div class="grid">${S.loans.map((l,i)=>`<div class="card"><div class="row sp"><h3>${eur(l.amt)}${l.nood?' · noodkrediet':''}</h3><span class="chip">${l.rate?pct(l.rate):''}</span></div><div class="mut">Nog ${l.left} van ${l.wk||52} weken · ${eur(l.pay)} per week</div>${pbar((1-l.left/(l.wk||52))*100,'g')}<div class="mut">Nog te betalen: ${eur(l.pay*l.left)}</div><button style="margin-top:8px" data-a="payoff" data-i="${i}" ${S.cash<payoffCost(l)?'disabled':''}>Vervroegd aflossen ${eur(payoffCost(l))}</button>${lack(payoffCost(l))}</div>`).join('')}</div>`:'<div class="card mut">Je hebt geen lopende leningen.</div>'}`;
 };
 V.bonussen=()=>{
  const act=Object.keys(ITEMS).filter(k=>S.boost[k]);
@@ -266,7 +278,10 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Tijd:</b> een werkdag heeft 8 uur (10 met overuren). In het weekend wordt er niet gewerkt, maar deadlines lopen door. Lonen betaal je elke werkdag, huur en leningen op maandag.</p>
  <p><b>Productie:</b> elke opdracht gaat stap voor stap. Elke opdracht krijgt eerst één vakman, en bovenaan krijgt voorrang. Wie dan nog vrij is, helpt mee aan een grote klus: tot drie mensen samen. Bij machinewerk heeft elke helper een eigen vrije machine nodig. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
- <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd of gegraveerd worden, dan kun je dat bij Productie één keer zelf doen. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
+ <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd, gegraveerd of gepolijst worden, dan kun je dat bij Productie één keer zelf doen. Op hogere niveaus krijg je moeilijkere motieven, die meer XP geven. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
+ <p><b>Concurrent:</b> bij aanbestedingen bied je tegen Van Rompaey op. De laagste prijs wint, maar een goede naam telt mee. Win er genoeg, dan kun je hem overnemen of vrede sluiten. Vakmensen die jij hebt opgeleid, laten zich niet wegkapen.</p>
+ <p><b>Noodkrediet:</b> zak je onder −€ 15.000, dan redt de bank je één keer, tegen strenge voorwaarden.</p>
+ <p><b>Als app:</b> via Meer → Als app zet je het spel op je startscherm. Dan speel je ook zonder internet.</p>
  <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
  <p><b>Grote projecten:</b> vanaf niveau 10 vraagt een stad of kerk je voor een groot gebouw. Je werkt in fases, krijgt een voorschot en wordt per fase betaald. Is alles op tijd klaar, dan krijg je een bonus van 25%.</p>

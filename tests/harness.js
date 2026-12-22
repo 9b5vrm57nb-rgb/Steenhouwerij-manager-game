@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ORDER = ['data', 'helpers', 'creation', 'save', 'simulation', 'actions', 'modal', 'render', 'staff', 'projects', 'minigame', 'apprentice', 'quarry', 'backup', 'main'];
+const ORDER = ['data', 'helpers', 'creation', 'save', 'simulation', 'actions', 'modal', 'render', 'staff', 'projects', 'minigame', 'apprentice', 'quarry', 'season', 'rival', 'events', 'backup', 'app', 'main'];
 
 function fakeEl() {
   return {

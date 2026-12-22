@@ -26,6 +26,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='ofBuy'){S.office.buy=e.target.value==='1';e.target.blur();render(true)}
  if(e.target.id==='qSell'){S.quarry.sell=e.target.value==='1';e.target.blur();render(true)}
  if(e.target.id==='qMat'){S.quarry.mat=e.target.value;e.target.blur();render(true)}
+ if(e.target.id==='oSort'){S.osort=e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lAmt'){S.bank.amt=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lWk'){S.bank.wk=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='bkFile'){const f=e.target.files[0];if(f)f.text().then(importText,()=>importText(''));e.target.value=''}
@@ -51,7 +52,7 @@ function loop(){
 }
 /* Oude saves aanvullen met velden die er later bij kwamen. */
 function migrate(){
- S.backupAt??=0;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
+ S.backupAt??=0;S.story??=newStory();S.rescue??=false;S.evLast??=[];S.osort??='nieuw';S.okan??=false;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
  if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
 }
 function start(d){
