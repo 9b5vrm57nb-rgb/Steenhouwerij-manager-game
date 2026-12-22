@@ -24,6 +24,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            app/package-lock.json
+            app/android/**/*.gradle
       - name: Spel klaarzetten
         working-directory: app
         run: npm ci --no-audit --no-fund && npm run sync
@@ -44,7 +48,12 @@ jobs:
           VERSIE=$(node -p "require('../../package.json').version")
           chmod +x gradlew
           TAKEN="assembleDebug assembleRelease"; [ -n "${ANDROID_SLEUTEL_PAD:-}" ] && TAKEN="$TAKEN bundleRelease"
-          ./gradlew --no-daemon -q $TAKEN -Pversie="$VERSIE" -Pnummer="$GITHUB_RUN_NUMBER"
+          # tweede poging als een server met bouwonderdelen even niet antwoordt
+          for keer in 1 2 3; do
+            ./gradlew --no-daemon -q $TAKEN -Pversie="$VERSIE" -Pnummer="$GITHUB_RUN_NUMBER" 2>&1 | tee gradle.log && break
+            [ $keer -lt 3 ] && grep -qE "Too Many Requests|Could not GET|timed out|status code 5" gradle.log || exit 1
+            sleep $((keer * 30))
+          done
           mkdir -p ../uit; cp app/build/outputs/apk/release/app-release.apk "../uit/Steenhouwerij-$VERSIE.apk"
           [ -f app/build/outputs/bundle/release/app-release.aab ] && cp app/build/outputs/bundle/release/app-release.aab "../uit/Steenhouwerij-$VERSIE.aab"
           ls -la ../uit
