@@ -45,6 +45,7 @@ jobs:
         env:
           ANDROID_WACHTWOORD: ${{ secrets.ANDROID_WACHTWOORD }}
         run: |
+          set -o pipefail
           VERSIE=$(node -p "require('../../package.json').version")
           chmod +x gradlew
           TAKEN="assembleDebug assembleRelease"; [ -n "${ANDROID_SLEUTEL_PAD:-}" ] && TAKEN="$TAKEN bundleRelease"
