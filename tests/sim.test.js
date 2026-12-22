@@ -284,4 +284,42 @@ test('minispel: één keer per bewerking, extra kwaliteit en nooit een straf', (
   assert.ok(g.S.ready[0].pay > g.S.ready[1].pay);
 });
 
+test('leerling-meester: koppelen, sneller leren, proef en trouw', () => {
+  const g = loadGame();
+  g.run("var A=mkWorker('Leerling',{zagen:0},'Fien Smets'),B=mkWorker('Leerling',{zagen:0},'Lucas Claes');A.trait=B.trait='';S.workers.push(A,B);var M=S.workers[0];M.trait='';");
+  assert.strictEqual(g.run('mentorOptions(A).length'), 0, 'nog geen meester');
+  g.run("M.sk.zagen=4;act('mentor',{id:String(A.id),m:String(M.id),k:'zagen'});act('mentor',{id:String(B.id),m:String(M.id),k:'zagen'})");
+  assert.strictEqual(g.run('A.master===M.id'), true);
+  assert.ok(!g.run('B.master'), 'één leerling per meester');
+  g.run("learnHour(A,'zagen',1);learnHour(B,'zagen',1)");
+  assert.strictEqual(g.run('A.xp.zagen/B.xp.zagen'), 2.5);
+  g.run("learnHour(M,'zagen',1)");
+  assert.ok(Math.abs(g.run('A.xp.zagen') - 3.3) < 1e-9, 'leert door toe te kijken');
+  assert.strictEqual(g.run('mentorSlow(M)'), 0.9);
+  g.run("M.off=2;learnHour(A,'zagen',1)");
+  assert.ok(Math.abs(g.run('A.xp.zagen') - 4.3) < 1e-9, 'geen versnelling zonder meester');
+  assert.strictEqual(g.run('proofState(A)'), 'leren');
+  g.run("M.off=0;A.sk.zagen=3;A.mdays=10;S.tab='personeel';V.personeel()");
+  assert.strictEqual(g.run('proofState(A)'), 'klaar');
+  // niet geslaagd: wachten, en daarna meer kans
+  g.run("A.off=1;A.why='Meesterproef';A.pch=0;S.day=0;endDay()");
+  assert.strictEqual(g.run('proofState(A)'), 'wachten');
+  assert.ok(g.run('isApp(A)'));
+  // geslaagd
+  g.run("S.day=20;S.hour=0;modalQ.length=0;A.off=1;A.why='Meesterproef';A.pch=1;endDay()");
+  assert.strictEqual(g.run('A.role'), 'Zager');
+  assert.strictEqual(g.run('A.loyal'), 1);
+  assert.strictEqual(g.run('A.why'), '');
+  assert.strictEqual(g.run('mentorSlow(M)'), 1, 'meester is weer vrij');
+  g.run('V.personeel();V.overzicht()');
+});
+
+test('leerling-meester: ontslagen meester breekt niets, reservekopie werkt', () => {
+  const g = loadGame();
+  g.run("var A=mkWorker('Leerling',{zagen:1},'Fien Smets');S.workers.push(A);S.workers[0].sk.zagen=5;startMentor(A.id,S.workers[0].id,'zagen');S.workers.shift()");
+  g.run("S.day=1;V.personeel();endDay();V.personeel()");
+  assert.strictEqual(g.run('A.master'), 0);
+  assert.ok(g.run(`readBackup(${JSON.stringify(g.run('backupText()'))})`));
+});
+
 console.log(`\n${passed} test(s) geslaagd`);

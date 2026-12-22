@@ -11,6 +11,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');
  if(b&&!b.disabled){
   if(b.dataset.a==='trainSel'){const sel=document.getElementById('tr'+b.dataset.id);if(sel&&sel.value){act('train',{id:b.dataset.id,k:sel.value})}return}
+  if(b.dataset.a==='mentorSel'){const sel=document.getElementById('mn'+b.dataset.id);if(sel&&sel.value){const[m,k]=sel.value.split(':');act('mentor',{id:b.dataset.id,m,k})}return}
   act(b.dataset.a,b.dataset);
  }
  const s=e.target.closest('[data-s]');

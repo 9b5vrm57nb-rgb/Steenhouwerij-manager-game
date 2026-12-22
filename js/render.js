@@ -9,6 +9,7 @@ function tabBadge(k){
   case 'orders':return S.offers.length||'';
   case 'productie':{const n=S.jobs.filter(j=>S.day>j.deadline).length;return n?'!'+n:''}
   case 'projecten':return S.projOffer&&!S.project?1:'';
+  case 'personeel':return S.workers.filter(w=>proofState(w)==='klaar').length||'';
   case 'machines':return S.machines.some(m=>m.broken)?'!':'';
   case 'groeve':return S.lvl>=QLVL&&!S.quarry.owned?'nieuw':'';
   case 'bonussen':return (dailyReady()?1:0)+(S.crate?1:0)||'';
@@ -88,6 +89,7 @@ V.overzicht=()=>{
  S.machines.filter(m=>!m.broken&&m.cond<35).forEach(m=>alerts.push(['warn',`${MT[m.type].n} heeft dringend onderhoud nodig (${Math.round(m.cond)}%)`]));
  S.jobs.filter(j=>S.day>j.deadline).forEach(j=>alerts.push(['bad',`${j.n} voor ${j.client} is te laat`]));
  S.jobs.filter(j=>j.status.startsWith('Wacht op materiaal')||j.status.startsWith('Geen machine')||j.status.startsWith('Vereist')||j.status.startsWith('Wacht op vakman')).forEach(j=>alerts.push(['warn',`${j.n}: ${j.status}`]));
+ S.workers.filter(w=>proofState(w)==='klaar').forEach(w=>alerts.push(['ok',`${w.name} is klaar voor de meesterproef (bij Personeel)`]));
  S.workers.filter(w=>w.morale<30).forEach(w=>alerts.push(['warn',`${w.name} is ontevreden (moraal ${Math.round(w.morale)})`]));
  S.workers.filter(w=>w.health<60).forEach(w=>alerts.push(['bad',`${w.name}: gezondheid ${Math.round(w.health)}% door stof`]));
  const rw=runway();if(S.cash>=0&&rw<SAFE)alerts.push([rw<4?'bad':'warn',`Krap bij kas: je kunt je lonen en vaste kosten nog ${rw} ${rw===1?'werkdag':'werkdagen'} betalen zonder nieuwe inkomsten`]);
@@ -229,7 +231,8 @@ V.personeel=()=>{
  return`<div class="sec"><h2>Kantoor</h2><span class="mut">${(S.office.hired?1:0)+Object.keys(OFFICE).filter(has).length}/7 functies · ${eur(ofCost)}/werkdag</span></div>${office}<div class="grid" style="margin-top:12px">${staffCards}</div><div class="sec"><h2>Team</h2><span class="mut">Loonkost ${eur(S.workers.reduce((a,w)=>a+w.wage,0))}/werkdag</span></div>
  <div class="grid">${S.workers.map(w=>`<div class="card">
   <div class="row sp"><h3>${esc(w.name)}</h3><span class="mut">${esc(w.role)}</span></div>
-  <div class="row" style="margin:4px 0">${trChip(w)}${sk(w)||'<span class="mut">Nog geen vaardigheden</span>'}</div>${w.trait?`<div class="wl mut">${TRAITS[w.trait].d}</div>`:''}
+  <div class="row" style="margin:4px 0">${w.loyal?'<span class="chip" style="background:#e64980;color:#fff" title="Bij jou opgeleid">♥ Trouw</span>':''}${trChip(w)}${sk(w)||'<span class="mut">Nog geen vaardigheden</span>'}</div>${w.trait?`<div class="wl mut">${TRAITS[w.trait].d}</div>`:''}
+  ${mentorBlock(w)}
   <div class="mut">Loon ${eur(w.wage)}/dag (marktconform ${eur(fair(w))})${w.off>0?` · <b class="warn">${esc(w.why)} (${w.off} d)</b>`:''}</div>
   <div class="mut">Moraal ${Math.round(w.morale)}</div>${pbar(w.morale,condC(w.morale))}
   <div class="mut">Vermoeidheid ${Math.round(w.fat)}</div>${pbar(w.fat,w.fat>60?'b':w.fat>35?'w':'g')}
@@ -238,7 +241,7 @@ V.personeel=()=>{
   <div class="row" style="margin-top:6px"><button data-a="raise" data-id="${w.id}">Opslag +10%</button><button data-a="rest" data-id="${w.id}" ${w.off>0?'disabled':''}>2 dagen verlof</button><button data-a="fire" data-id="${w.id}">Ontslaan</button></div>
  </div>`).join('')}</div>
  <div class="sec"><h2>Kandidaten</h2><span class="mut">Nieuwe kandidaten elke maandag · rekrutering € 300</span></div>
- <div class="grid">${S.cands.map(c=>`<div class="card"><div class="row sp"><h3>${esc(c.name)}</h3><span class="mut">${esc(c.role)}</span></div><div class="row" style="margin:4px 0">${trChip(c)}${sk(c)||'<span class="mut">Leergierig, nog geen ervaring</span>'}</div><div class="mut">Vraagt ${eur(c.wage)} per werkdag</div><button class="p" style="margin-top:8px" data-a="hire" data-id="${c.id}">Aannemen</button></div>`).join('')||'<div class="card">Geen kandidaten deze week.</div>'}</div>`;
+ <div class="grid">${S.cands.map(c=>`<div class="card"><div class="row sp"><h3>${esc(c.name)}</h3><span class="mut">${esc(c.role)}</span></div><div class="row" style="margin:4px 0">${trChip(c)}${sk(c)||'<span class="mut">Nog geen ervaring</span>'}</div>${isApp(c)?'<div class="wl">Kan bij jou in de leer bij een meester (vaardigheid 4+).</div>':''}<div class="mut">Vraagt ${eur(c.wage)} per werkdag</div><button class="p" style="margin-top:8px" data-a="hire" data-id="${c.id}">Aannemen</button></div>`).join('')||'<div class="card">Geen kandidaten deze week.</div>'}</div>`;
 };
 V.werkplaats=()=>`<div class="sec"><h2>Werkplaats & investeringen</h2></div>
  <div class="grid">${Object.keys(UPS).map(k=>{const u=UPS[k],lv=S.up[k]||0,mx=u.max||1,c=u.p*(lv+1);return`<div class="card"><div class="row sp"><h3>${u.n}</h3>${lv>=mx?'<span class="chip done">Gekocht</span>':`<b>${eur(c)}</b>`}</div><div class="mut">${u.d}</div>${mx>1?`<div class="wl">Niveau ${lv}/${mx}</div>`:''}${lv<mx?(unl('up',k)?`<button style="margin-top:8px" data-a="ubuy" data-k="${k}" ${S.cash<c?'disabled':''}>Investeren</button>`:`<button style="margin-top:8px" disabled>🔒 Vanaf niveau ${needLvl('up',k)}</button>`):''}</div>`}).join('')}</div>`;
@@ -302,6 +305,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Productie:</b> elke opdracht gaat stap voor stap. Per uur werkt één vakman op één machine aan één opdracht. Opdrachten bovenaan krijgen voorrang. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
  <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd of gegraveerd worden, dan kun je dat bij Productie één keer zelf doen. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
+ <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
  <p><b>Grote projecten:</b> vanaf niveau 10 vraagt een stad of kerk je voor een groot gebouw. Je werkt in fases, krijgt een voorschot en wordt per fase betaald. Is alles op tijd klaar, dan krijg je een bonus van 25%.</p>
  <p><b>Gezondheid:</b> stof schaadt je vakmensen. In het weekend herstellen ze een beetje, met verlof veel sneller. Zonder afzuiging, natbewerking en beschermingsmiddelen gaat het sneller achteruit dan ze herstellen.</p>

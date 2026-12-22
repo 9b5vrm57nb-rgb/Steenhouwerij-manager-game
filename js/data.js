@@ -110,6 +110,8 @@ const ACH=[
  {id:'kantoor',n:'Volledig kantoor: verkoper en alle 6 kantoorfuncties',c:()=>S.office.hired&&Object.keys(OFFICE).every(has),r:5000},
  {id:'rival',n:'Concurrent ver voorbij: 20 punten meer reputatie',c:()=>S.rep>=S.rival.rep+20,r:4000},
  {id:'hand',n:'Meesterhand: score van 95 of meer bij zelf frijnen of graveren',c:()=>(S.cnt.handtop||0)>=1,r:2500},
+ {id:'gezel',n:'Eerste leerling geslaagd voor de meesterproef',c:()=>(S.cnt.gezel||0)>=1,r:3000},
+ {id:'school',n:'Leerschool: 3 leerlingen geslaagd',c:()=>(S.cnt.gezel||0)>=3,r:10000},
  {id:'project',n:'Eerste groot project voltooid',c:()=>S.gallery.length>=1,r:10000},
  {id:'stad',n:'Alle vier de grote gebouwen gemaakt',c:()=>Object.keys(PROJ).every(k=>S.gallery.some(g=>g.key===k)),r:50000},
  {id:'meester',n:'Meester-steenhouwerij: reputatie 90 en € 250.000 in kas',c:()=>S.rep>=90&&S.cash>=250000,r:0}

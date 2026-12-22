@@ -51,7 +51,7 @@ const OFFICE={
 function has(k){return k==='verkoper'?S.office.hired:!!(S.staff&&S.staff[k]&&S.staff[k].hired)}
 const ef=k=>1+0.2*((S.staff[k]&&S.staff[k].lvl||1)-1);
 const sopt=k=>has(k)&&S.staff[k].auto!==false;
-const fair=w=>180+25*Object.values(w.sk).reduce((a,b)=>a+b,0);
+const fair=w=>(w.role==='Leerling'?130:180)+25*Object.values(w.sk).reduce((a,b)=>a+b,0);
 const pct=r=>(r*100).toFixed(1).replace('.',',')+'%';
 const debt=()=>S.loans.reduce((a,l)=>a+l.pay*l.left,0);
 const assets=()=>S.machines.reduce((a,m)=>a+MT[m.type].p*0.4*(1+0.3*(m.lvl-1)),0)+Object.keys(S.up).reduce((a,k)=>a+UPS[k].p*0.3*S.up[k],0);

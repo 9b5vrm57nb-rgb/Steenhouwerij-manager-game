@@ -37,6 +37,7 @@ js/modal.js         Pop-ups
 js/render.js        Tekenen van de interface
 js/projects.js      Grote projecten in fases, tekeningen en galerij
 js/minigame.js      Minispel: zelf frijnen en graveren
+js/apprentice.js    Leerling-meestertraject en meesterproef
 js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien

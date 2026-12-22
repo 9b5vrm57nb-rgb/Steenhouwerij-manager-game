@@ -15,15 +15,14 @@ function workHour(){
   const ws=S.workers.filter(w=>!usedW.has(w.id)&&w.off<=0&&w.sk[o.sk]>=(o.min||0)).sort((a,b)=>b.sk[o.sk]-a.sk[o.sk]);
   if(!ws.length){j.status='Wacht op vakman ('+SKN[o.sk]+')';continue}
   const w=ws[0],sk=w.sk[o.sk];
-  let rate=(0.6+0.15*sk)*(1-Math.max(0,w.fat-60)/100)*(0.8+w.morale/250)*(w.trait==='snel'?1.2:w.trait==='perfect'?0.85:1)*(has('planner')?1.05:1);
+  let rate=(0.6+0.15*sk)*(1-Math.max(0,w.fat-60)/100)*(0.8+w.morale/250)*(w.trait==='snel'?1.2:w.trait==='perfect'?0.85:1)*(has('planner')?1.05:1)*mentorSlow(w);
   if(S.boost.turbo)rate*=1.5;
   if(m){rate*=(1+0.25*(m.lvl-1))*(MT[m.type].sp||1)*(m.cond<30?0.8:1);if(s==='zagen'&&S.up.kraan)rate*=1.1}
   let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
   q=clamp(q+(S.boost.kwaliteit?15:0),5,100);
   j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.status=`${o.n}: ${w.name.split(' ')[0]}${m?' op '+MT[m.type].n:''}`;j.who=w.id;
   usedW.add(w.id);w.hrs++;
-  w.xp[o.sk]=(w.xp[o.sk]||0)+rate*(w.trait==='leer'?2:1);
-  if(w.sk[o.sk]<5&&w.xp[o.sk]>=40*(w.sk[o.sk]+1)){w.xp[o.sk]=0;w.sk[o.sk]++;log(`${w.name} is beter geworden in ${SKN[o.sk]} (niveau ${w.sk[o.sk]}). Een beter loon houdt de moraal hoog.`,'ok')}
+  learnHour(w,o.sk,rate);
   const dust=o.d*MATS[j.mat].q*(S.up.afzuiging?0.4:1)*(S.up.nat&&m?0.7:1);
   S.week.dust=(S.week.dust||0)+dust;
   w.health=clamp(w.health-dust*0.08*(S.up.pbm?0.5:1),0,100);
@@ -61,20 +60,21 @@ function finish(j){
 }
 function endDay(){
  const we=weekend(S.day);
+ if(!we)mentorDay();
  for(const w of S.workers){
   if(!we){spend('wage',w.wage+(S.overtime?w.wage*0.3125:0))}
   w.fat=clamp(w.fat+(we?-15:(w.hrs>8?(w.trait==='sterk'?3:6):-4)),0,100);w.hrs=0;
   w.health=clamp(w.health+(w.off>0?1.5:we?0.3:0),0,100);
-  if(w.off>0){w.off--;if(w.off<=0)w.why=''}
+  if(w.off>0){w.off--;if(w.off<=0){if(w.why==='Meesterproef')endProof(w);w.why=''}}
   else if(w.health<60&&Math.random()<0.04*(has('preventie')?0.5:1)){w.off=RI(2,5);w.why='Ziek (luchtwegen)';log(`${w.name} is ziek: stof eist zijn tol (gezondheid ${Math.round(w.health)}%).`,'warn')}
-  const target=55+(has('preventie')?5:0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
+  const target=55+(w.loyal?10:0)+(has('preventie')?5:0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
   w.morale=clamp(w.morale+(target-w.morale)*0.1,0,100);
  }
  if(!we&&S.office.hired)spend('wage',S.office.wage);
  if(!we)for(const k in S.staff)if(S.staff[k].hired)spend('wage',S.staff[k].wage);
  if(sopt('planner')&&S.jobs.length){S.jobs.sort((a,b)=>a.deadline-b.deadline);const left=Math.min(...S.jobs.map(j=>j.deadline-S.day));const need=loadDays(null)/1.4;const ot=need>left-1;if(ot!==S.overtime){S.overtime=ot;log(`${S.staff.planner.name} zet de overuren ${ot?'aan: er dreigt een deadline te sneuvelen':'uit: de planning zit goed'}.`,'')}}
  if(has('preventie')&&!weekend(S.day+1))for(const w of S.workers)if(w.off<=0&&w.fat>85){w.off=1;w.why='Rustdag (preventie)';w.fat=Math.max(0,w.fat-30)}
- for(const w of [...S.workers]){if(w.morale<15&&Math.random()<0.1){S.workers=S.workers.filter(x=>x!==w);log(`${w.name} heeft ontslag genomen (lage moraal).`,'bad')}}
+ for(const w of [...S.workers]){if(w.morale<(w.loyal?5:15)&&Math.random()<(w.loyal?0.03:0.1)){S.workers=S.workers.filter(x=>x!==w);log(`${w.name} heeft ontslag genomen (lage moraal).`,'bad')}}
  for(const r of S.ready.filter(r=>S.day-r.d>=2)){collect(r,true);log(`${r.n}: de klant heeft zelf betaald (${eur(r.pay)}).`,'')}
  if(!we){quarryDay();rivalDay()}
  S.day++;S.hour=0;
@@ -119,7 +119,7 @@ function monthly(){
 }
 const DEC=[
  {c:()=>S.cash>2500,t:'Natuursteenbeurs',d:'De organisatoren van de natuursteenbeurs bieden je een stand aan voor € 2.000. Meer zichtbaarheid betekent meer aanvragen.',o:[{l:'Stand huren (€ 2.000)',f:()=>{spend('other',2000,'Stand natuursteenbeurs');S.boost.beurs=21;addRep(4);log('Je stond op de beurs: meer aanvragen de komende 3 weken.','ok')}},{l:'Niet deze keer'}]},
- {c:()=>S.workers.length>0,mk:()=>{const w=pick(S.workers);return{t:'Loonsopslag gevraagd',d:`${w.name} (${w.role}) vraagt 10% opslag: van ${eur(w.wage)} naar ${eur(w.wage*1.1)} per dag.`,o:[{l:'Opslag geven',f:()=>{w.wage=Math.round(w.wage*1.1);w.morale=clamp(w.morale+25,0,100);log(`${w.name} is blij met de opslag.`,'ok')}},{l:'Weigeren',f:()=>{w.morale=clamp(w.morale-20,0,100);log(`${w.name} is teleurgesteld.`,'warn')}}]}}},
+ {c:()=>S.workers.length>0,mk:()=>{let w=pick(S.workers);if(w.loyal)w=pick(S.workers);/* wie hier is opgeleid, vraagt minder vaak opslag */return{t:'Loonsopslag gevraagd',d:`${w.name} (${w.role}) vraagt 10% opslag: van ${eur(w.wage)} naar ${eur(w.wage*1.1)} per dag.`,o:[{l:'Opslag geven',f:()=>{w.wage=Math.round(w.wage*1.1);w.morale=clamp(w.morale+25,0,100);log(`${w.name} is blij met de opslag.`,'ok')}},{l:'Weigeren',f:()=>{w.morale=clamp(w.morale-20,0,100);log(`${w.name} is teleurgesteld.`,'warn')}}]}}},
  {c:()=>cap()-stockTot()>=20,mk:()=>{const m=pick(['marmer','graniet','kalksteen'].filter(k=>unl('mats',k)));const pr=Math.round(MATS[m].p*0.7*20);return{t:'Partij in uitverkoop',d:`Een leverancier ruimt een partij op: 20 m² ${MATS[m].n} voor ${eur(pr)} (30% korting), morgen geleverd.`,o:[{l:'Kopen',f:()=>{if(S.cash<pr)return toast('Niet genoeg geld');spend('mat',pr,'Partij '+MATS[m].s);S.incoming.push({mat:m,m2:20,arr:S.day+1})}},{l:'Nee bedankt'}]}}},
  {c:()=>true,t:'Rondleiding voor een school',d:'Een technische school vraagt of hun leerlingen een dag mogen meekijken. Het kost wat tijd van je team, maar het is goed voor je naam en misschien vind je zo een leerling.',o:[{l:'Welkom!',f:()=>{addRep(3);S.workers.forEach(w=>w.fat=clamp(w.fat+10,0,100));const l=mkWorker('Leerling',{zagen:1,polijsten:1,kappen:0});S.cands.push(l);log('De leerlingen waren enthousiast. Er staat een leerling bij je kandidaten.','ok')}},{l:'Geen tijd'}]},
  {c:()=>!S.up.afzuiging,t:'Klachten uit de buurt',d:'Buurtbewoners klagen over stof en lawaai. De gemeente vraagt maatregelen.',o:[{l:'Afzuiging installeren (€ 6.000)',f:()=>{spend('invest',6000,'Stofafzuiging');S.up.afzuiging=1;addRep(2)}},{l:'Excuses en een bloemetje (€ 300)',f:()=>{spend('other',300,'Excuses aan buren');addRep(-3)}}]},
