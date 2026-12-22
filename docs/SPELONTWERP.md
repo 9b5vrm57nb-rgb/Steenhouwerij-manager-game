@@ -54,7 +54,7 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 - **Bonussen**: Turbo, Gouden deal, Klantenstroom, Meestershand, Koffie & koeken, Monteur.
 - **Speciale weken**: Lentebeurs (april), Bouwverlof-drukte (juli), Allerheiligen-rush (oktober), Kerstmarkt (december).
 - **Concurrent**: Van Rompaey kaapt aanvragen weg en start prijsoorlogen; reclamecampagnes helpen.
-- **Groeve**: 6/12/20 m² per werkdag aan € 15/m², overschot wordt verkocht.
+- **Groeve** (js/quarry.js): vanaf niveau 15. Eerste steensoort € 120.000, elke volgende € 75.000. Per steensoort 6/12/20 m² per werkdag aan € 15/m² (uitbreiden € 60.000 en € 100.000), andere steen winnen € 5.000. Levert eerst wat opdrachten nodig hebben, dan een voorraad (samen max. 60% van de opslag); het overschot wordt verkocht aan 80% van de marktprijs.
 - **Faillissement / nieuw spel**: erfgoedpunten en generatie blijven behouden.
 - **Offline opbrengst**: vanaf 10 minuten weg (ook als het spel op de achtergrond open bleef), max. 8 uur, op basis van recente winst.
 - **Volgende generatie**: vanaf niveau 10; erfgoedpunten = omzet/€ 50.000 + niveaus boven 9. Elk punt +1% prijzen (max 50%) en € 1.000 startkapitaal.

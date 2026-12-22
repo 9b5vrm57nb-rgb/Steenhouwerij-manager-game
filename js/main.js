@@ -25,7 +25,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='ofMax'){S.office.max=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='ofBuy'){S.office.buy=e.target.value==='1';e.target.blur();render(true)}
  if(e.target.id==='qSell'){S.quarry.sell=e.target.value==='1';e.target.blur();render(true)}
- if(e.target.id==='qMat'&&!S.quarry.owned){S.quarry.mat=e.target.value;e.target.blur();render(true)}
+ if(e.target.id==='qMat'){S.quarry.mat=e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lAmt'){S.bank.amt=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lWk'){S.bank.wk=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='bkFile'){const f=e.target.files[0];if(f)f.text().then(importText,()=>importText(''));e.target.value=''}
@@ -52,7 +52,7 @@ function loop(){
 /* Oude saves aanvullen met velden die er later bij kwamen. */
 function migrate(){
  S.backupAt??=0;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
- if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',lvl:1,sell:true,tot:0,sold:0};S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+ if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
 }
 function start(d){
  if(d&&d.v===1&&d.workers)S=d;else{const l=loadLS();if(l&&l.v===1)S=l;else newGame()}
@@ -60,7 +60,7 @@ function start(d){
  window.claude?.hot?.snapshot?.(()=>S);
  render(true);
  if(S.over)showBankrupt();
- if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒</div>`+`<p>Je erft een kleine werkplaats met een <b>brugzaag</b>, een <b>kantenpolijstmachine</b> en een <b>vlakpolijstmachine</b>, twee vakmensen, 15 m² arduin en ${eur(30000)} op de bank.</p><p>Neem aanvragen aan, koop steen in, plan de productie en groei uit tot een meester-steenhouwerij.</p><p>Maak voor elke aanvraag een <b>offerte</b>: vraag je meer, dan is de kans kleiner dat de klant tekent. Bouw een band op met <b>vaste klanten</b> en speel met elk <b>niveau</b> nieuwe steensoorten en machines vrij.</p><p>Neem een <b>verkoper</b> aan die offertes maakt en opdrachten binnenhaalt, en hou concurrent <b>Van Rompaey</b> in het oog.</p><p>Haal elke dag je <b>dagbeloning</b> op en activeer <b>bonussen</b> zoals Turbo en Gouden deal op het juiste moment.</p><p>Voltooi <b>missies</b>, stijg in <b>niveau</b>, lever op tijd voor een <b>reeks-bonus</b> en tik op <b>Innen</b> om je geld binnen te halen.</p><p class="mut">Druk op ▶ bovenaan om de tijd te laten lopen. Het tabblad Uitleg vertelt je alles.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}])}
+ if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒</div><p style="text-align:center">Je erft een kleine werkplaats met twee vakmensen, drie machines en ${eur(30000)}.</p><p style="text-align:center">Neem een <b>aanvraag</b> aan, laat je team eraan werken en tik op <b>Innen</b> als ze klaar is.</p><p class="mut" style="text-align:center">De rondleiding wijst je de weg.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}])}
  S.offers=S.offers.filter(feasible);if(S.offers.length<3)freshOffers(3);
  offlineCheck();
  if(dailyReady()&&!S.over)showDaily();

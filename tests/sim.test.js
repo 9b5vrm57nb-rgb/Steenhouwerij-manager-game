@@ -63,6 +63,41 @@ test('groeve pas vanaf niveau 15', () => {
   assert.strictEqual(g.S.quarry.owned, false, 'niet kopen op niveau 1');
 });
 
+test('groeve: meerdere steensoorten, elk € 75.000', () => {
+  const g = loadGame();
+  g.run("S.lvl=15;S.cash=2000000;S.quarry.mat='marmer';V.groeve();act('qBuy',{})");
+  assert.strictEqual(g.S.cash, 2000000 - 120000);
+  g.run("S.quarry.mat='arduin';act('qBuy',{})");
+  assert.strictEqual(g.S.cash, 2000000 - 195000);
+  g.run("act('qUp',{i:'1'})");
+  assert.strictEqual(g.run("S.quarry.veins.map(v=>v.mat+v.lvl).join()"), 'marmer1,arduin2');
+  assert.ok(!g.run('freeMats()').includes('marmer'), 'geen steen twee keer');
+  // twee wachtende opdrachten met een verschillende steen blokkeren elkaar niet
+  g.run("S.jobs=[{mat:'marmer',m2:4,mt:0},{mat:'arduin',m2:4,mt:0}];for(const k in S.stock)S.stock[k]=0;S.incoming=[];quarryDay()");
+  assert.ok(g.S.stock.marmer > 4 && g.S.stock.arduin > 4);
+  // de voorraad van de groeve laat plaats voor bestellingen
+  g.run("S.jobs=[];for(let i=0;i<60;i++)quarryDay()");
+  assert.ok(g.run('stockTot()<=cap()*0.6+0.5'));
+  assert.ok(g.S.quarry.veins[0].sold > 0);
+  g.run("while(freeMats().length)act('qBuy',{sure:1});act('qBuy',{});V.groeve()");
+  assert.strictEqual(g.S.quarry.veins.length, g.run("Object.keys(MATS).filter(k=>unl('mats',k)).length"));
+  // oude save met één steensoort
+  g.run("S.quarry={owned:true,mat:'graniet',lvl:3,sell:true,tot:120,sold:5000};migrate();migrate()");
+  assert.strictEqual(g.run('JSON.stringify(S.quarry.veins)'), '[{"mat":"graniet","lvl":3,"tot":120,"sold":5000}]');
+});
+
+test('grijze knop zegt hoeveel je te kort komt; personeel klapt open', () => {
+  const g = loadGame();
+  g.run('S.lvl=15;S.cash=1000');
+  for (const t of ['groeve', 'werkplaats', 'machines', 'klanten']) assert.ok(g.run(`V.${t}()`).includes('te kort'), t);
+  const id = g.run('S.workers[0].id');
+  assert.ok(!g.run('V.personeel()').includes('data-a="fire"'));
+  g.run(`act('pOpen',{k:'w${id}'})`);
+  assert.strictEqual(g.run('V.personeel()').split('data-a="fire"').length, 2, 'één kaart open');
+  g.run("for(const k in OFFICE){openP='o-'+k;V.personeel()}openP='o-verkoper'");
+  assert.ok(g.run('V.personeel()').includes('te kort'));
+});
+
 test('bewaren en laden geeft dezelfde staat', () => {
   const g = loadGame();
   for (let i = 0; i < 200; i++) g.run('tick()');

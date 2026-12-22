@@ -29,15 +29,15 @@ const OPS={
 };
 const SKN={zagen:'Zagen',polijsten:'Polijsten',kappen:'Kappen',cnc:'CNC',graveren:'Graveren',plaatsen:'Plaatsen'};
 const MT={
- zaag:{n:'Brugzaag',p:18000,d:'Diamantzaag op een brug: zaagt platen op maat.'},
- kant:{n:'Kantenpolijstmachine',p:9000,d:'Werkt randen af: recht, gefaceteerd of afgerond.'},
- polijst:{n:'Vlakpolijstmachine',p:14000,d:'Schuurt en polijst vlakken, mat (gezoet) of glanzend.'},
- boucharde:{n:'Bouchardeermachine',p:7500,d:'Hamert een ruw, antislip oppervlak met puntjes.'},
- brander:{n:'Vlambrander',p:2500,d:'Gevlamd graniet: de hitte laat de toplaag afspringen.'},
- graveer:{n:'Zandstraal-graveerkast',p:6500,d:'Straalt letters en motieven in de steen.'},
- cnc:{n:'CNC-bewerkingscentrum',p:48000,sp:1.2,d:'Computergestuurd frezen: uitsparingen, randen, graveren en zagen.'},
- waterjet:{n:'Waterstraalsnijder',p:65000,sp:1.6,d:'Snijdt met water en abrasief: vrije vormen, bijna geen breuk.'},
- draaibank:{n:'Draaibank (CNC)',p:85000,d:'Draait zuilen, balusters en vazen uit één blok steen.'}
+ zaag:{n:'Brugzaag',k:'Brugzaag',p:18000,d:'Diamantzaag op een brug: zaagt platen op maat.'},
+ kant:{n:'Kantenpolijstmachine',k:'Kanten',p:9000,d:'Werkt randen af: recht, gefaceteerd of afgerond.'},
+ polijst:{n:'Vlakpolijstmachine',k:'Polijst',p:14000,d:'Schuurt en polijst vlakken, mat (gezoet) of glanzend.'},
+ boucharde:{n:'Bouchardeermachine',k:'Boucharde',p:7500,d:'Hamert een ruw, antislip oppervlak met puntjes.'},
+ brander:{n:'Vlambrander',k:'Brander',p:2500,d:'Gevlamd graniet: de hitte laat de toplaag afspringen.'},
+ graveer:{n:'Zandstraal-graveerkast',k:'Graveerkast',p:6500,d:'Straalt letters en motieven in de steen.'},
+ cnc:{n:'CNC-bewerkingscentrum',k:'CNC',p:48000,sp:1.2,d:'Computergestuurd frezen: uitsparingen, randen, graveren en zagen.'},
+ waterjet:{n:'Waterstraalsnijder',k:'Waterstraal',p:65000,sp:1.6,d:'Snijdt met water en abrasief: vrije vormen, bijna geen breuk.'},
+ draaibank:{n:'Draaibank (CNC)',k:'Draaibank',p:85000,d:'Draait zuilen, balusters en vazen uit één blok steen.'}
 };
 const UPS={
  afzuiging:{n:'Stofafzuiging',p:6000,d:'Zuigt fijn stof af aan de machines: 60% minder stofblootstelling.'},

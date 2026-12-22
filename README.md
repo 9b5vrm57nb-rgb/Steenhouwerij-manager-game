@@ -29,7 +29,7 @@ index.html          De pagina (HTML-skelet)
 css/style.css       Alle stijlen
 js/data.js          Speldata (steen, machines, opdrachttypes, klanten …)
 js/helpers.js       Hulpfuncties en spelsystemen
-js/creation.js      Aanmaken van werknemers/aanvragen, kantoor, groeve, concurrent
+js/creation.js      Aanmaken van werknemers/aanvragen, kantoor, concurrent
 js/save.js          Nieuw spel, bewaren, laden
 js/simulation.js    De simulatie (uren, dagen, weken)
 js/actions.js       Acties van de speler
@@ -38,6 +38,8 @@ js/render.js        Tekenen van de interface
 js/projects.js      Grote projecten in fases, tekeningen en galerij
 js/minigame.js      Minispel: zelf frijnen en graveren
 js/apprentice.js    Leerling-meestertraject en meesterproef
+js/quarry.js        Eigen groeve met meerdere steensoorten
+js/staff.js         Scherm Personeel
 js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien

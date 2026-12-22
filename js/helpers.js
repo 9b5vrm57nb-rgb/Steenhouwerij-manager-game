@@ -149,7 +149,7 @@ const DAILY=[
  {t:'Dag 3',d:()=>'Turbo',f:()=>addItem('turbo'),it:'turbo'},
  {t:'Dag 4',d:()=>eur(dc(2500))+' + 60 XP',f:()=>{earn(dc(2500),'Dagbeloning');gainXP(60)}},
  {t:'Dag 5',d:()=>'Monteur + Koffie',f:()=>{addItem('monteur');addItem('energie')},it:'monteur'},
- {t:'Dag 6',d:()=>'Gouden deal + Klantenstroom',f:()=>{addItem('gouden');addItem('stroom')},it:'gouden'},
+ {t:'Dag 6',d:()=>'Gouden deal + klanten',f:()=>{addItem('gouden');addItem('stroom')},it:'gouden'},
  {t:'Dag 7',d:()=>'Schatkist: '+eur(dc(7500))+', 150 XP en 2 bonussen',f:()=>{earn(dc(7500),'Schatkist dag 7');gainXP(150);addItem(randItem());addItem(randItem());confetti()},chest:1}
 ];
 const dailyReady=()=>S.daily.last!==today();

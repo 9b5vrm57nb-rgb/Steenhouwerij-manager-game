@@ -18,8 +18,8 @@ function bigSpend(a,ds){
   case 'mbuy':return S.machines.length<slots()&&unl('mach',ds.t)?[MT[ds.t].p,0]:null;
   case 'mup':{const m=S.machines.find(x=>x.id===n);return m&&[MT[m.type].p*0.4*m.lvl,0]}
   case 'ubuy':return unl('up',ds.k)?[UPS[ds.k].p*((S.up[ds.k]||0)+1),0]:null;
-  case 'qBuy':return[120000,0];
-  case 'qUp':return[QUP[S.quarry.lvl-1]||0,0];
+  case 'qBuy':return[quarryCost(),0];
+  case 'qUp':{const v=S.quarry.veins[+ds.i];return v&&v.lvl<3?[QUP[v.lvl-1],0]:null}
  }
  return null;
 }
@@ -69,9 +69,10 @@ function act(a,ds){
   case 'crate':openCrate();break;
   case 'ofHire':{if(S.cash<1500)return toast('Niet genoeg geld');spend('other',1500,'Rekrutering verkoper');Object.assign(S.office,{hired:true,name:pick(FN)+' '+pick(LN),lvl:1,xp:0});log(`${S.office.name} begint als verkoper.`,'ok');freshOffers(2);break}
   case 'ofFire':showModal('Verkoper ontslaan?',`<p>${esc(S.office.name)} ontslaan kost ${eur(S.office.wage*10)}.</p>`,[{l:'Ontslaan',p:1,f:()=>{spend('wage',S.office.wage*10,'Opzegvergoeding verkoper');S.office.hired=false;render()}},{l:'Nee'}]);break;
-  case 'qBuy':{if(S.lvl<QLVL||S.cash<120000)break;spend('invest',120000,'Eigen groeve');S.quarry.owned=true;S.quarry.lvl=1;confetti();sound('lvl');log(`Je bent eigenaar van een groeve ${MATS[S.quarry.mat].s}!`,'ok');gainXP(100);break}
-  case 'qUp':{const q=S.quarry,c=QUP[q.lvl-1];if(q.lvl>=3||S.cash<c)break;spend('invest',c,'Uitbreiding groeve');q.lvl++;log(`Groeve uitgebreid naar ${QPROD[q.lvl-1]} m² per dag.`,'ok');break}
-  case 'qMat':{const v=document.getElementById('qMat').value;if(v===S.quarry.mat)break;if(S.cash<5000)return toast('Niet genoeg geld');spend('invest',5000,'Nieuwe ader in de groeve');S.quarry.mat=v;log(`De groeve wint nu ${MATS[v].s}.`,'ok');break}
+  case 'qBuy':buyVein();break;
+  case 'qUp':upVein(+ds.i);break;
+  case 'qSwap':askSwap(+ds.i);return;
+  case 'pOpen':openP=openP===ds.k?'':ds.k;break;
   case 'campaign':{const c=campCost();if(S.rival.cd>0||S.cash<c)break;spend('other',c,'Reclamecampagne');S.rival.rep=clamp(S.rival.rep-8,5,95);S.rival.cd=14;addRep(2);fxText('Campagne!','#e03131');log(`Reclamecampagne gelanceerd: ${S.rival.name} verliest terrein.`,'ok');break}
   case 'evClaim':{const e=S.ev&&EVENTS.find(x=>x.id===S.ev.id);if(!e||evProg()<e.goal)break;const c=dc(e.cash);earn(c,'Beloning '+e.n);addItem(e.item);S.evDone[e.id+S.ev.y]=1;S.ev=null;confetti();sound('lvl');coins();log(`${e.n} voltooid: ${eur(c)} en de bonus ${ITEMS[e.item].n}!`,'ok');break}
   case 'snd':S.sound=!S.sound;toast(S.sound?'Geluid aan':'Geluid uit');break;

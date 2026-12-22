@@ -86,16 +86,6 @@ function officeHour(){
   officeDeal(o);n++;
  }
 }
-const QPROD=[6,12,20],QUP=[60000,100000];
-function quarryDay(){
- const q=S.quarry;if(!q.owned)return;
- const prod=QPROD[q.lvl-1];spend('mat',prod*15,'Ontginning groeve');
- const waiting=S.jobs.some(j=>!j.mt&&j.mat!==q.mat);
- const room=waiting?0:Math.max(0,Math.min(cap()-stockTot(),cap()*0.5-S.stock[q.mat]));const keep=Math.min(prod,room);
- S.stock[q.mat]=r1(S.stock[q.mat]+keep);q.tot+=prod;
- const sur=r1(prod-keep);
- if(sur>0&&q.sell){const v=Math.round(sur*MATS[q.mat].p*S.prices[q.mat]*0.8);earn(v,`Overschot groeve verkocht (${num(sur)} m²)`);q.sold+=v}
-}
 function rivalDay(){
  const r=S.rival;r.rep=clamp(r.rep+R(-0.3,0.6)+(r.rep<25+S.lvl*5?0.2:-0.3),5,95);
  if(r.cd>0)r.cd--;
