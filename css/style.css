@@ -51,7 +51,7 @@ body.menu .drawer{transform:none}body.menu .drawer-bg{opacity:1;pointer-events:a
 .dl button .bd{margin-left:auto;background:var(--acc);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px;font-weight:700}
 .dl hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
 .df{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
-.df button{flex:1 1 40%}
+.df button{flex:1 1 40%;padding-left:6px;padding-right:6px;white-space:nowrap}
 
 .bbar{display:none}
 @media(max-width:700px){
@@ -194,6 +194,8 @@ summary .chev{color:var(--mut)}details[open] .chev{transform:rotate(180deg)}
 [hidden]{display:none!important}
 a{color:#5f3dc4;font-weight:800}
 a:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
-.df .pv{flex:1 1 100%;text-align:center;font-size:14px;padding:8px 0 2px}
+.df .pv{flex:1 1 40%;text-align:center;font-size:14px;padding:8px 0 2px}
 .doc h2{font-size:20px;margin:20px 0 6px}.doc p,.doc ul{margin:6px 0}.doc .back{display:inline-block;padding:12px 18px;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;border-bottom:4px solid var(--accd)}
 .doc header{padding:16px}.doc header h1{max-width:760px;margin:0 auto;font-size:24px}.doc main{max-width:760px;padding-bottom:40px!important}
+.df .lk{flex:1 1 40%;min-height:44px;border:0;background:none;color:#5f3dc4;font-size:14px;text-decoration:underline;padding:4px 0}
+.doc header{padding-top:calc(16px + env(safe-area-inset-top,0px))}

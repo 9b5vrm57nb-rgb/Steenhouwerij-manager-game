@@ -2,8 +2,9 @@
  * Nieuw spel, bewaren en laden.
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function newGame(leg){
- S={v:1,day:0,hour:0,cash:30000,rep:20,speed:1,paused:true,uid:1,
+ S={v:1,gid:newId(),/* spellen die de speler zelf heeft losgelaten: die mogen in iCloud vervangen worden */cloudSkips:S?[...(S.cloudSkips||[]),S.gid||''].slice(-8):[],rem:false,day:0,hour:0,cash:30000,rep:20,speed:1,paused:true,uid:1,
   stock:{arduin:15,marmer:0,graniet:0,zandsteen:0,kalksteen:0,kwartsiet:0,travertijn:0,onyx:0},
   incoming:[],machines:[],workers:[],cands:[],offers:[],jobs:[],up:{},loans:[],hist:[],weeks:[],log:[],led:[],week:{},prices:{},
   overtime:false,wage2:1,xp:0,lvl:1,ready:[],missions:[],cnt:{},streak:0,clients:{},inv:{turbo:1,energie:1},daily:{last:'',streak:0},crate:false,office:{hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}},quarry:{owned:false,mat:'arduin',sell:true,veins:[]},rival:{name:'Steenhouwerij Van Rompaey',rep:25,cd:0,stolen:0},verSeen:VERSION,vib:true,story:newStory(),rescue:false,evLast:[],osort:'nieuw',okan:false,ev:null,evDone:{},sound:true,backupAt:0,project:null,projOffer:null,projNext:0,gallery:[],tut:0,staff:{},stats:{done:0,rev:0,late:0,resto:0,broken:0},ach:{},boost:{},frost:0,over:false,tab:'overzicht',bank:{amt:20000,wk:52},buy:{mat:'arduin',sup:'groeve',qty:10},intro:true};
@@ -43,7 +44,7 @@ const isSave=d=>!!d&&d.v===1&&Array.isArray(d.workers);
 function newestSave(a,b){a=isSave(a)?a:null;b=isSave(b)?b:null;return a&&b?((b.lastSeen||0)>(a.lastSeen||0)?b:a):a||b}
 function save(){
  if(!S)return false;
- S.lastSeen=seenT;const t=JSON.stringify(S);saveDB(t);
+ S.lastSeen=seenT;const t=JSON.stringify(S);saveDB(t);saveNative(t);
  try{localStorage.setItem(LS_KEY,t);return true}catch(e){return hasDB()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else checkAway()});

@@ -1,0 +1,19 @@
+{
+  "name": "steenhouwerij-ios",
+  "private": true,
+  "description": "Verpakking van het spel als iPhone- en iPad-app (Capacitor). Het spel zelf staat in de hoofdmap.",
+  "scripts": {
+    "web": "node maak-web.js",
+    "sync": "node maak-web.js && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  },
+  "engines": { "node": ">=24" }
+}

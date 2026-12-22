@@ -49,8 +49,10 @@ sw.js               Service worker: spelen zonder internet
 manifest.webmanifest, icons/, fonts/  Voor de app
 js/versions.js      Scherm Versies: wijzigingen per versie
 js/backup.js        Reservekopie maken en terugzetten
+js/native.js        Enkel voor de iPhone-app: iCloud, trillen, herinnering
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien
+ios-app/            Verpakking als iPhone-app (zie docs/APPSTORE.md)
 docs/SPELONTWERP.md Overzicht van alle systemen en getallen
 ```
 

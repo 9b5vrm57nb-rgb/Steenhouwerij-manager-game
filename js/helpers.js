@@ -231,8 +231,8 @@ let lastPt={x:innerWidth/2,y:innerHeight/2},AC=null;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sound(k){if(S&&S.sound===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime;const notes=k==='coin'?[988,1319]:k==='lvl'?[523,659,784,1047]:[660,880];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n+i*0.08);g.gain.exponentialRampToValueAtTime(0.15,n+i*0.08+0.01);g.gain.exponentialRampToValueAtTime(0.0001,n+i*0.08+0.18);o.connect(g).connect(AC.destination);o.start(n+i*0.08);o.stop(n+i*0.08+0.2)})}catch(e){}}
 /* Trillen (Android; een iPhone laat dit in de browser niet toe). */
-const canBuzz=()=>typeof NAV.vibrate==='function';
-function buzz(p){if(!S||S.vib===false||!canBuzz())return;try{NAV.vibrate(p)}catch(e){}}
+const canBuzz=()=>isNative()||typeof NAV.vibrate==='function';
+function buzz(p){if(!S||S.vib===false||!canBuzz())return;if(isNative())return buzzNative(p);try{NAV.vibrate(p)}catch(e){}}
 let buzzT=0;
 /* Zelfde, maar niet vaker dan om de 150 ms: voor als je vinger blijft bewegen. */
 function buzzSlow(p){const n=Date.now();if(n-buzzT<150)return;buzzT=n;buzz(p)}

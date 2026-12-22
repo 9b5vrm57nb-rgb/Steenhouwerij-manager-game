@@ -3,6 +3,7 @@
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
 const NAV=globalThis.navigator||{};
+const isWrapped=!!globalThis.Capacitor;/* de echte app heeft alles al aan boord */
 let installEv=null,swCheck=0;
 const inApp=()=>matchMedia('(display-mode: standalone)').matches||NAV.standalone===true;
 const isIOS=()=>/iPhone|iPad|iPod/.test(NAV.userAgent||'')||(NAV.platform==='MacIntel'&&NAV.maxTouchPoints>1);
@@ -23,7 +24,7 @@ function checkUpdate(){
 (function(){
  const l=globalThis.location;
  /* Niet tijdens het ontwikkelen op localhost, tenzij je ?app in het adres zet. */
- if(!l||!NAV.serviceWorker||!(l.protocol==='https:'&&!/^(localhost|127\.)/.test(l.hostname)||l.search==='?app'))return;
+ if(isWrapped||!l||!NAV.serviceWorker||!(l.protocol==='https:'&&!/^(localhost|127\.)/.test(l.hostname)||l.search==='?app'))return;
  NAV.serviceWorker.addEventListener('message',e=>{if(e.data==='nieuw')showUpdate()});
  addEventListener('load',()=>NAV.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(checkUpdate).catch(()=>{}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});

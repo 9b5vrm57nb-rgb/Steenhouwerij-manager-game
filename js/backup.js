@@ -36,7 +36,7 @@ function readBackup(text){
 }
 function applyBackup(d){
  try{localStorage.setItem(PREV_KEY,JSON.stringify(S))}catch(e){}
- S=d;S.paused=true;seenT=Date.now();save();act('tab',{t:'overzicht'});
+ {const g=S.gid;S=d;S.cloudSkips.push(g)}S.paused=true;seenT=Date.now();save();act('tab',{t:'overzicht'});
  if(S.over)showBankrupt();else toast('Je spel is teruggezet');
 }
 function importText(text){
@@ -62,9 +62,9 @@ function backupAge(){
  if(!S.backupAt)return'<b class="warn">Je hebt nog geen reservekopie gemaakt.</b>';
  const n=Math.floor((Date.now()-S.backupAt)/864e5);return`Laatste reservekopie: <b>${n<=0?'vandaag':n===1?'gisteren':n+' dagen geleden'}</b>`;
 }
-V.reserve=()=>`<div class="sec"><h2>Reservekopie</h2></div>
- <div class="card"><h3>Kopie maken</h3><p class="mut">Je spel zit enkel in deze browser. Wis je de browsergegevens of neem je een andere gsm, dan ben je het kwijt. Met een kopie zet je het zo weer terug.</p><p>${backupAge()}</p>
- <div class="row"><button class="p" data-a="bkSave">Bestand bewaren</button><button data-a="bkCopy">Code kopiëren</button></div></div>
+V.reserve=()=>`<div class="sec"><h2>${isNative()?'Spel overzetten':'Reservekopie'}</h2></div>
+ ${isNative()?`<div class="card"><h3>Je spel wordt vanzelf bewaard</h3><p class="mut">Op dit toestel, en in je iCloud als die aanstaat. Een kopie maken hoeft dus niet. Wil je je spel naar een ander toestel of naar de browser brengen, gebruik dan deze code.</p><button class="p" data-a="bkCopy">Code kopiëren</button></div>`:`<div class="card"><h3>Kopie maken</h3><p class="mut">Je spel zit enkel in deze browser. Wis je de browsergegevens of neem je een andere gsm, dan ben je het kwijt. Met een kopie zet je het zo weer terug.</p><p>${backupAge()}</p>
+ <div class="row"><button class="p" data-a="bkSave">Bestand bewaren</button><button data-a="bkCopy">Code kopiëren</button></div></div>`}
  <div class="card" style="margin-top:12px"><h3>Kopie terugzetten</h3><p class="mut">Kies je bestand, of plak je code hieronder. Je ziet eerst wat erin zit voor er iets verandert.</p>
  <button class="p" data-a="bkPick">Bestand kiezen</button>
  <label class="f" style="margin-top:12px">Of plak je code<textarea id="bkCode" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SM1:…"></textarea></label><button style="margin-top:8px" data-a="bkPaste">Code gebruiken</button></div>

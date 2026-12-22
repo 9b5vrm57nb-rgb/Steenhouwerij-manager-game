@@ -1,0 +1,56 @@
+name: iPhone-app naar TestFlight
+# Enkel met de hand te starten. Uitleg over de geheimen: docs/APPSTORE.md
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Geheimen controleren
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for n in TEAM KEY_ID ISSUER KEY; do [ -n "${!n}" ] || { echo "::error::Er ontbreekt een geheim ($n). Zie docs/APPSTORE.md"; exit 1; }; done
+          umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/sleutel.p8"
+      - run: npm test
+      - name: Spel klaarzetten
+        working-directory: ios-app
+        run: npm ci --no-audit --no-fund && npm run sync
+      - name: Bouwen en ondertekenen
+        working-directory: ios-app/ios/App
+        run: |
+          VERSIE=$(node -p "require('../../../package.json').version")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/sleutel.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" MARKETING_VERSION="$VERSIE" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive | grep -E "error|warning: .*sign|ARCHIVE" 
+          test -d "$RUNNER_TEMP/App.xcarchive"
+      - name: Naar TestFlight sturen
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/uit" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/sleutel.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Sleutel wissen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sleutel.p8"

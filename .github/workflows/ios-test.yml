@@ -1,0 +1,49 @@
+name: iPhone-app testen
+# Bouwt de app op een Mac van GitHub, start ze in een iPhone-simulator en controleert of ze werkt.
+# Er is geen Apple-account voor nodig.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['ios-app/**', 'js/**', 'css/**', 'index.html', 'sw.js', '.github/workflows/ios-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ios-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Spel klaarzetten
+        working-directory: ios-app
+        run: npm ci --no-audit --no-fund && npm run sync
+      - name: Bouwen voor de simulator
+        working-directory: ios-app/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
+            || { grep -E "error:|fatal|BUILD FAILED" build.log | head -40; tail -30 build.log; exit 1; }
+          grep -E "warning: .*(CloudSave|CapacitorView|Info.plist|AppIcon)" build.log | sort -u | head || true
+      - name: Starten en controleren
+        working-directory: ios-app
+        run: bash test-simulator.sh ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Bouwen voor een echt toestel (zonder ondertekenen)
+        working-directory: ios-app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > release.log 2>&1 \
+            || { grep -E "error:|fatal|BUILD FAILED" release.log | head -40; tail -30 release.log; exit 1; }
+          plutil -p build/Build/Products/Release-iphoneos/App.app/Info.plist | grep -E "CFBundle(Identifier|DisplayName|ShortVersion|DevelopmentRegion)|MinimumOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermafdrukken
+          path: ios-app/*.png
+          if-no-files-found: ignore

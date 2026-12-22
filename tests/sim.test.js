@@ -612,6 +612,37 @@ test('bewaren op twee plaatsen: de recentste geldige kopie wint', () => {
   assert.strictEqual(n('null', 'null'), null);
 });
 
+test('iCloud: een leeg of ander spel overschrijft nooit je echte spel', () => {
+  const g = loadGame();
+  g.run("var mk=(gid,o)=>Object.assign({v:1,workers:[],gid,day:80,lvl:7,lastSeen:1000,stats:{done:20},legacy:{pts:0},cloudSkips:[]},o);var leeg=(gid)=>mk(gid,{day:0,lvl:1,stats:{done:0},lastSeen:99999999})");
+  const k = (a, b, t) => g.run(`cloudChoice(${a},${b}${t !== undefined ? ',' + t : ''})`), w = (a, b) => g.run(`cloudMayWrite(${a},${b})`);
+  assert.strictEqual(k('null', "mk('a')"), 'neem', 'nieuw toestel');
+  assert.strictEqual(k("leeg('b')", "mk('a')"), 'neem', 'app opnieuw geïnstalleerd');
+  assert.strictEqual(w("leeg('b')", "mk('a')"), false, 'leeg spel overschrijft niets');
+  assert.strictEqual(k("mk('a')", "mk('a',{lastSeen:9000})"), 'neem', 'verder gespeeld op een ander toestel');
+  assert.strictEqual(k("mk('a')", "mk('a',{lastSeen:900})"), 'niets');
+  assert.strictEqual(k("mk('a',{lastSeen:99000})", "mk('a',{lastSeen:9000})", 1000), 'neem', 'telt vanaf het wegleggen');
+  assert.strictEqual(k("mk('b')", "mk('a')"), 'vraag');
+  assert.strictEqual(w("mk('b')", "mk('a')"), false, 'eerst vragen');
+  assert.strictEqual(k("mk('b',{cloudSkips:['a']})", "mk('a')"), 'niets');
+  assert.strictEqual(w("mk('b',{cloudSkips:['a']})", "mk('a')"), true, 'zelf losgelaten');
+  assert.strictEqual(k("mk('a')", "leeg('c')"), 'niets');
+  assert.strictEqual(k("mk('a')", '{kapot:1}'), 'niets');
+  // opnieuw beginnen: het oude spel is bewust losgelaten
+  const oud = g.S.gid;
+  g.run('restart();restart()');
+  assert.ok(g.S.gid !== oud && g.S.cloudSkips.includes(oud));
+  assert.ok(!g.run('isNative()'));
+});
+
+test('herinnering: om 18 uur, en nooit voor vandaag als je beloning al binnen is', () => {
+  const g = loadGame();
+  const t = (d, c) => g.run(`remindTimes(new Date(2026,11,22,${d}),${c}).map(x=>x.getDate()+'/'+x.getHours()).join()`);
+  assert.strictEqual(t('9,0', false), '22/18,25/18');
+  assert.strictEqual(t('9,0', true), '23/18,26/18');
+  assert.strictEqual(t('17,30', false), '23/18,26/18');
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");
