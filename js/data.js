@@ -109,7 +109,7 @@ const ACH=[
  {id:'omzet100',n:'€ 100.000 omzet',c:()=>S.stats.rev>=100000,r:5000},
  {id:'omzet500',n:'€ 500.000 omzet',c:()=>S.stats.rev>=500000,r:20000},
  {id:'veilig',n:'Veilige werkplaats (afzuiging, nat, PBM)',c:()=>S.up.afzuiging&&S.up.nat&&S.up.pbm,r:2000},
- {id:'kantoor',n:'Volledig kantoor: verkoper en alle 6 kantoorfuncties',c:()=>S.office.hired&&Object.keys(OFFICE).every(has),r:5000},
+ {id:'kantoor',n:'Volledig kantoor: verkoper en alle kantoorfuncties',c:()=>S.office.hired&&Object.keys(OFFICE).every(has),r:5000},
  {id:'rival',n:'Concurrent ver voorbij: 20 punten meer reputatie',c:()=>S.rep>=S.rival.rep+20,r:4000},
  {id:'tender',n:'Eerste aanbesteding gewonnen',c:()=>(S.cnt.tender||0)>=1,r:3000},
  {id:'tender10',n:'10 aanbestedingen gewonnen',c:()=>(S.cnt.tender||0)>=10,r:25000},

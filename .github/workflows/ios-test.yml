@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: [main]
-    paths: ['app/**', '!app/android/**', 'js/**', 'css/**', 'index.html', 'sw.js', '.github/workflows/ios-test.yml']
+    paths: ['app/**', '!app/android/**', '!app/test-emulator.sh', 'js/**', 'css/**', 'index.html', 'sw.js', '.github/workflows/ios-test.yml']
 permissions:
   contents: read
 concurrency:

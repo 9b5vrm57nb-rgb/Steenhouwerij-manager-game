@@ -643,6 +643,35 @@ test('herinnering: om 18 uur, en nooit voor vandaag als je beloning al binnen is
   assert.strictEqual(t('17,30', false), '23/18,26/18');
 });
 
+test('technieker: onderhoud onder 50%, herstellen als het stuk is', () => {
+  const g = loadGame();
+  g.run("S.lvl=4;S.cash=50000;S.machines[0].cond=49;S.machines[1].cond=50;S.machines[2].broken=true;S.machines[2].cond=20;techRound()");
+  assert.strictEqual(g.S.machines[0].cond, 49, 'zonder technieker gebeurt er niets');
+  const duur = g.run('maintCost(S.machines[0])');
+  g.run("act('stHire',{k:'technieker'});techRound()");
+  assert.deepStrictEqual(g.S.machines.map((m) => [m.cond, m.broken]).join('|'), '100,false|50,false|60,false');
+  assert.ok(g.run('maintCost(Object.assign({},S.machines[0],{cond:49}))') < duur, 'goedkoper');
+  g.run("S.staff.technieker.auto=false;S.machines[0].cond=10;techRound()");
+  assert.strictEqual(g.S.machines[0].cond, 10, 'uitgezet');
+  g.run("S.staff.technieker.auto=true;S.cash=1000;techRound()");
+  assert.strictEqual(g.S.machines[0].cond, 10, 'niet als de kas te krap is');
+  g.run('V.machines();V.personeel()');
+});
+
+test('machines: upgraden tot niveau 5, met een niveau als voorwaarde', () => {
+  const g = loadGame();
+  const up = () => g.run("act('mup',{id:String(S.machines[0].id),sure:1});S.machines[0].lvl");
+  g.run('S.cash=1e6;S.lvl=11');
+  assert.strictEqual((up(), up()), 3);
+  assert.strictEqual(up(), 3, 'niveau 4 is nog op slot');
+  assert.ok(g.run('V.machines()').includes('vanaf niveau 12'));
+  g.run('S.lvl=12'); assert.strictEqual(up(), 4); assert.strictEqual(up(), 4);
+  g.run('S.lvl=16'); const c = g.S.cash; assert.strictEqual(up(), 5);
+  assert.strictEqual(c - g.S.cash, 18000 * 0.4 * 4);
+  assert.strictEqual(up(), 5, 'niet verder dan 5');
+  assert.ok(!/undefined|NaN/.test(g.run('V.machines()+V.doelen()+scene()')));
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

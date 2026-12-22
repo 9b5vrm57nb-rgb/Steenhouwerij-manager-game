@@ -102,7 +102,17 @@ function loadDays(o){
   mx=Math.max(mx,d);tot+=h[s]}
  return Math.max(mx,tot/(ws.length*7*0.9))*1.4;
 }
+/* De technieker kijkt drie keer per werkdag alle machines na. Er blijft altijd wat geld in kas voor onderhoud. */
+function techRound(){
+ if(!sopt('technieker'))return;
+ const who=S.staff.technieker.name;
+ for(const m of S.machines){
+  if(m.broken){const c=repairCost(m);if(S.cash<c)continue;spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;m.cond=Math.max(m.cond,60);cnt('maint');log(`${who} herstelde de ${MT[m.type].n.toLowerCase()} voor ${eur(c)}.`,'ok')}
+  else if(m.cond<50){const c=maintCost(m);if(S.cash<c+2000)continue;spend('maint',c,'Onderhoud '+MT[m.type].n);m.cond=100;cnt('maint');log(`${who} gaf de ${MT[m.type].n.toLowerCase()} onderhoud voor ${eur(c)}.`,'')}
+ }
+}
 function officeHour(){
+ techRound();
  const of=S.office;
  if(autoBuy())officeBuy();
  if(!of.hired||!of.on)return;

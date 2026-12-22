@@ -59,6 +59,6 @@ V.personeel=()=>{
  <div class="plist">${S.workers.map(workerRow).join('')||'<div class="card">Je hebt geen vakmensen. Neem hieronder iemand aan.</div>'}</div>
  <div class="sec"><h2>Kandidaten</h2><span class="mut">Nieuwe kandidaten elke maandag · rekrutering € 300</span></div>
  <div class="grid">${S.cands.map(c=>`<div class="card"><div class="row sp"><h3>${esc(c.name)}</h3><span class="mut">${esc(c.role)}</span></div><div class="row" style="margin:4px 0">${trChip(c)}${skChips(c)||'<span class="mut">Nog geen ervaring</span>'}</div>${isApp(c)?'<div class="wl">Kan bij jou in de leer bij een meester (vaardigheid 4+).</div>':''}<div class="row sp" style="margin-top:6px"><span class="mut">Vraagt ${eur(c.wage)} per werkdag</span><button class="p" data-a="hire" data-id="${c.id}">Aannemen</button></div></div>`).join('')||'<div class="card">Geen kandidaten deze week.</div>'}</div>
- <div class="sec"><h2>Kantoor</h2><span class="mut">${(S.office.hired?1:0)+Object.keys(OFFICE).filter(has).length}/7 functies · ${eur(ofCost)}/werkdag</span></div>
+ <div class="sec"><h2>Kantoor</h2><span class="mut">${(S.office.hired?1:0)+Object.keys(OFFICE).filter(has).length}/${Object.keys(OFFICE).length+1} functies · ${eur(ofCost)}/werkdag</span></div>
  <div class="plist">${sellerRow()}${Object.keys(OFFICE).map(officeRow).join('')}</div>`;
 };

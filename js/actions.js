@@ -16,7 +16,7 @@ function bigSpend(a,ds){
   case 'ofHire':return[1500,260];
   case 'stHire':{const o=OFFICE[ds.k];return[o.hire,o.wage]}
   case 'mbuy':return S.machines.length<slots()&&unl('mach',ds.t)?[MT[ds.t].p,0]:null;
-  case 'mup':{const m=S.machines.find(x=>x.id===n);return m&&[MT[m.type].p*0.4*m.lvl,0]}
+  case 'mup':{const m=S.machines.find(x=>x.id===n);return m&&m.lvl<MACH_MAX&&S.lvl>=mupNeed(m)?[mupCost(m),0]:null}
   case 'ubuy':return unl('up',ds.k)?[UPS[ds.k].p*((S.up[ds.k]||0)+1),0]:null;
   case 'qBuy':return[quarryCost(),0];
   case 'qUp':{const v=S.quarry.veins[+ds.i];return v&&v.lvl<3?[QUP[v.lvl-1],0]:null}
@@ -57,9 +57,9 @@ function act(a,ds){
   case 'reload':save();location.reload();return;
   case 'room':if(makeRoom()){toast('Er is weer plaats in je opslag');quickOrder()}break;
   case 'quick':quickOrder(ds.k);break;
-  case 'maint':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.02*(1+(100-m.cond)/50));if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Onderhoud '+MT[m.type].n);m.cond=100;cnt('maint');toast('Onderhoud uitgevoerd');break}
-  case 'repair':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.08);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;cnt('maint');m.cond=Math.max(m.cond,60);toast('Machine hersteld');break}
-  case 'mup':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.4*m.lvl);if(m.lvl>=3)break;if(S.cash<c)return toast('Niet genoeg geld');spend('invest',c,`Upgrade ${MT[m.type].n} naar niveau ${m.lvl+1}`);m.lvl++;m.cond=100;break}
+  case 'maint':{const m=S.machines.find(x=>x.id===n);const c=maintCost(m);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Onderhoud '+MT[m.type].n);m.cond=100;cnt('maint');toast('Onderhoud uitgevoerd');break}
+  case 'repair':{const m=S.machines.find(x=>x.id===n);const c=repairCost(m);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;cnt('maint');m.cond=Math.max(m.cond,60);toast('Machine hersteld');break}
+  case 'mup':{const m=S.machines.find(x=>x.id===n);const c=mupCost(m);if(m.lvl>=MACH_MAX||S.lvl<mupNeed(m))break;if(S.cash<c)return toast('Niet genoeg geld');spend('invest',c,`Upgrade ${MT[m.type].n} naar niveau ${m.lvl+1}`);m.lvl++;m.cond=100;break}
   case 'msell':{const m=S.machines.find(x=>x.id===n);const v=Math.round(MT[m.type].p*0.4*m.cond/100*(1+0.3*(m.lvl-1)));showModal('Machine verkopen?',`<p>${MT[m.type].n} verkopen voor ${eur(v)}?</p>`,[{l:'Verkopen',p:1,f:()=>{S.machines=S.machines.filter(x=>x!==m);earn(v,'Verkoop '+MT[m.type].n);S.week.rev-=v;S.stats.rev-=v;render()}},{l:'Nee'}]);break}
   case 'mbuy':{const t=ds.t;if(!unl('mach',t))return toast('Vanaf niveau '+needLvl('mach',t));if(S.machines.length>=slots())return toast('Geen plaats meer: breid je werkplaats uit');if(S.cash<MT[t].p)return toast('Niet genoeg geld');spend('invest',MT[t].p,'Aankoop '+MT[t].n);addMachine(t);gainXP(25);freshOffers(2);log(`Nieuwe machine: ${MT[t].n}.`,'ok');break}
   case 'hire':{const c=S.cands.find(x=>x.id===n);if(S.cash<300)return toast('Niet genoeg geld');spend('other',300,'Rekrutering '+c.name);S.workers.push(c);S.cands=S.cands.filter(x=>x!==c);freshOffers(1);log(`${c.name} komt je team versterken als ${c.role}.`,'ok');break}

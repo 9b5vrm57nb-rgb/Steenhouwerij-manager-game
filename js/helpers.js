@@ -48,12 +48,21 @@ const OFFICE={
  marketing:{n:'Marketeer',lvl:3,hire:2500,wage:280,c:'#f06595',d:'Meer aanvragen (+25%), de concurrent kaapt half zo vaak iets weg en kan zelf reclamecampagnes lanceren.',opt:'Automatische campagnes'},
  aankoper:{n:'Aankoper',lvl:4,hire:2000,wage:250,c:'#12b886',d:'Onderhandelt met leveranciers: alle steen 10% goedkoper. Bestelt zelf de steen die je opdrachten nodig hebben.'},
  planner:{n:'Werkvoorbereider',lvl:5,hire:2500,wage:270,c:'#f59f00',d:'Plant de productie op deadline, zet overuren aan als een opdracht te laat dreigt te komen en maakt het team 5% efficiënter.',opt:'Automatisch plannen'},
+ technieker:{n:'Technieker',lvl:4,hire:2500,wage:250,c:'#5c7cfa',d:'Geeft machines onderhoud zodra hun conditie onder 50% zakt en herstelt ze als ze stuk zijn. Doet dat 20% goedkoper dan een externe firma.',opt:'Automatisch onderhoud'},
  preventie:{n:'Preventieadviseur',lvl:5,hire:2000,wage:250,c:'#e03131',d:'Halveert ongevallen en ziekte, geeft oververmoeide vakmensen een rustdag en +5 moraal voor iedereen.'},
  sales:{n:'Sales manager',lvl:6,hire:4000,wage:340,c:'#7048e8',d:'Coacht je verkoper: +10% kans op een getekende offerte, 3 offertes per ronde en vaste klanten groeien 50% sneller.',need:'verkoper'}
 };
 function has(k){return k==='verkoper'?S.office.hired:!!(S.staff&&S.staff[k]&&S.staff[k].hired)}
 const ef=k=>1+0.2*((S.staff[k]&&S.staff[k].lvl||1)-1);
 const sopt=k=>has(k)&&S.staff[k].auto!==false;
+/* Onderhoud en herstelling: een eigen technieker is goedkoper (20%, tot 28% met ervaring). */
+const techPrice=()=>has('technieker')?1-0.2*ef('technieker'):1;
+const maintCost=m=>Math.round(MT[m.type].p*0.02*(1+(100-m.cond)/50)*techPrice());
+const repairCost=m=>Math.round(MT[m.type].p*0.08*techPrice());
+/* Machines gaan tot niveau 5; de laatste twee upgrades komen later vrij. */
+const MACH_MAX=5,MACH_LVL={4:12,5:16};
+const mupCost=m=>Math.round(MT[m.type].p*0.4*m.lvl);
+const mupNeed=m=>MACH_LVL[m.lvl+1]||1;
 const fair=w=>(w.role==='Leerling'?130:180)+25*Object.values(w.sk).reduce((a,b)=>a+b,0);
 const pct=r=>(r*100).toFixed(1).replace('.',',')+'%';
 const debt=()=>S.loans.reduce((a,l)=>a+l.pay*l.left,0);
@@ -82,8 +91,9 @@ const UNL=[
  {l:8,mach:['waterjet'],tpl:['beeld']},
  {l:10,feat:['project']},
  {l:11,tpl:['schouw']},
- {l:12,mats:['travertijn'],mach:['draaibank'],tpl:['zuil']},
+ {l:12,mats:['travertijn'],mach:['draaibank'],tpl:['zuil'],feat:['mach4']},
  {l:15,feat:['groeve']},
+ {l:16,feat:['mach5']},
  {l:17,mats:['onyx'],tpl:['balie']},
  {l:18,up:['vestiging']},
  {l:20,up:['export']}
@@ -91,7 +101,7 @@ const UNL=[
 function needLvl(kind,k){for(const u of UNL)if((u[kind]||[]).includes(k))return u.l;return 1}
 const unl=(kind,k)=>S.lvl>=needLvl(kind,k);
 const tplName=k=>TPL.find(x=>x.id===k).n;
-function unlockList(u){return[...(u.mats||[]).map(k=>'Steen: '+MATS[k].n),...(u.mach||[]).map(k=>'Machine: '+MT[k].n),...(u.tpl||[]).map(k=>'Opdracht: '+tplName(k)),...(u.up||[]).map(k=>'Investering: '+UPS[k].n),...(u.feat||[]).map(k=>k==='project'?'Nieuw: grote projecten':'Nieuw: je eigen groeve')]}
+function unlockList(u){return[...(u.mats||[]).map(k=>'Steen: '+MATS[k].n),...(u.mach||[]).map(k=>'Machine: '+MT[k].n),...(u.tpl||[]).map(k=>'Opdracht: '+tplName(k)),...(u.up||[]).map(k=>'Investering: '+UPS[k].n),...(u.feat||[]).map(k=>'Nieuw: '+{project:'grote projecten',groeve:'je eigen groeve',mach4:'machines tot niveau 4',mach5:'machines tot niveau 5'}[k])]}
 function client(n){S.clients[n]??={rel:0,jobs:0,rev:0};return S.clients[n]}
 const TIER=r=>r>=75?'Partner':r>=50?'Vaste klant':r>=25?'Bekend':'Nieuw';
 const TIERC={Nieuw:'#868e96',Bekend:'#339af0','Vaste klant':'#12b886',Partner:'#f08c00'};
