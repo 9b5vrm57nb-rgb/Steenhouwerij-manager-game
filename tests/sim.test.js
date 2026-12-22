@@ -71,4 +71,43 @@ test('bewaren en laden geeft dezelfde staat', () => {
   assert.strictEqual(Math.round(back.cash), Math.round(g.S.cash));
 });
 
+test('faillissement: melding blijft na herladen, erfgoedpunten blijven behouden', () => {
+  const g = loadGame();
+  g.run("modalQ.length=0;modalOpen=false;S.legacy={pts:12,gen:2};S.cash=-90000;S.day=1;endDay()");
+  assert.strictEqual(g.S.over, true);
+  const oud = g.run('JSON.stringify(S)');
+  const h = loadGame({ steenhouwerij_v1: oud });
+  assert.ok(h.run("modalOpen&&$('#modal').innerHTML.includes('Failliet')"), 'melding na herladen');
+  h.run('restart()');
+  assert.strictEqual(h.S.over, false);
+  assert.strictEqual(h.S.legacy.pts, 12);
+  assert.strictEqual(h.S.legacy.gen, 2);
+});
+
+test('opbrengst na lang weg te zijn, ook zonder herladen', () => {
+  const g = loadGame();
+  g.run("var weg=0;offlineCheck=()=>{weg++}");
+  g.run('seenT=Date.now()-5*60000;checkAway()');
+  assert.strictEqual(g.run('weg'), 0, 'niet na 5 minuten');
+  g.run('seenT=Date.now()-3*3600000;document.hidden=true;checkAway();save()');
+  assert.strictEqual(g.run('weg'), 0, 'niet terwijl het spel verborgen is');
+  assert.ok(g.run('Date.now()-S.lastSeen') > 2 * 3600000, 'bewaren wist de tijd weg niet');
+  g.run('document.hidden=false;checkAway();checkAway()');
+  assert.strictEqual(g.run('weg'), 1, 'precies één keer');
+});
+
+test('gezondheid herstelt in het weekend en sneller met verlof', () => {
+  const g = loadGame();
+  g.run('S.day=5;for(const w of S.workers)w.health=70;S.workers[0].off=2;endDay()');
+  const [a, b] = g.S.workers;
+  assert.ok(b.health > 70 && a.health > b.health, `${a.health} / ${b.health}`);
+});
+
+test('boekhouder: melding vraagt niet om te innen', () => {
+  const g = loadGame();
+  g.run("var laatste='';toast=t=>{laatste=t};S.staff.boekhouder={hired:true,name:'An',lvl:1,wage:240,auto:true};accept(S.offers[0]);finish(S.jobs[0])");
+  assert.ok(!g.run('laatste').includes('Tik op Innen'));
+  assert.strictEqual(g.S.ready.length, 0);
+});
+
 console.log(`\n${passed} test(s) geslaagd`);

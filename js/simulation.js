@@ -6,7 +6,7 @@ function workHour(){
  const usedM=new Set(),usedW=new Set();
  for(const j of S.jobs){
   if(j.extra>0){if(S.stock[j.mat]>=j.extra){S.stock[j.mat]=r1(S.stock[j.mat]-j.extra);j.extra=0}else{j.status='Wacht op materiaal (vervangplaat)';continue}}
-  if(!j.mt){const need=r1(j.m2*waste());if(S.stock[j.mat]>=need){S.stock[j.mat]=r1(S.stock[j.mat]-need);j.mt=1;S.week.matUse=(S.week.matUse||0)+need}else{j.status=`Wacht op materiaal (${need} m² ${MATS[j.mat].s})`;continue}}
+  if(!j.mt){const need=r1(j.m2*waste());if(S.stock[j.mat]>=need){S.stock[j.mat]=r1(S.stock[j.mat]-need);j.mt=1;S.week.matUse=(S.week.matUse||0)+need}else{j.status=`Wacht op materiaal (${num(need)} m² ${MATS[j.mat].s})`;continue}}
   const s=j.steps[j.si],o=OPS[s];
   if(o.req&&!S.up[o.req]){j.status='Vereist: '+UPS[o.req].n;continue}
   if(s==='plaatsen'&&S.frost>0){j.status='Vorst: plaatsen niet mogelijk';continue}
@@ -33,7 +33,7 @@ function workHour(){
    if(m.cond<50&&Math.random()<(50-m.cond)/1500){m.broken=true;log(`Storing: ${MT[m.type].n} is kapot. Laat hem herstellen.`,'bad')}}
   if(j.prog>=j.need[j.si]){
    if(s==='zagen'&&Math.random()<MATS[j.mat].brk*(S.up.kraan?0.5:1)*(1.3-sk*0.12)*(m&&m.type==='waterjet'?0.3:1)*(w.trait==='zorg'?0.5:1)){
-    j.prog=j.need[j.si]*0.6;j.extra=r1(Math.max(0.3,j.m2*0.3));S.stats.broken++;log(`Plaat gebroken bij het zagen (${j.n}, ${MATS[j.mat].s}). Er is ${j.extra} m² extra nodig.`,'bad');
+    j.prog=j.need[j.si]*0.6;j.extra=r1(Math.max(0.3,j.m2*0.3));S.stats.broken++;log(`Plaat gebroken bij het zagen (${j.n}, ${MATS[j.mat].s}). Er is ${num(j.extra)} m² extra nodig.`,'bad');
    }else{j.si++;j.prog=0;if(j.si>=j.steps.length)finish(j)}
   }
  }
@@ -54,14 +54,16 @@ function finish(j){
  cnt('done');cnt('tpl_'+j.tpl);if(st===3)cnt('stars3');if(!late)cnt('ontime');
  pay=Math.round(pay);
  S.ready.push({id:j.id,n:j.n,client:j.client,pay,st,d:S.day,xp:Math.round(12+pay/60)});
- if(sopt('boekhouder')){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
- log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! Tik op Innen.`);sound('done');
+ const auto=sopt('boekhouder');
+ if(auto){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
+ log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! ${auto?`${eur(pay)} is geïnd.`:'Tik op Innen.'}`);sound('done');
 }
 function endDay(){
  const we=weekend(S.day);
  for(const w of S.workers){
   if(!we){spend('wage',w.wage+(S.overtime?w.wage*0.3125:0))}
   w.fat=clamp(w.fat+(we?-15:(w.hrs>8?(w.trait==='sterk'?3:6):-4)),0,100);w.hrs=0;
+  w.health=clamp(w.health+(w.off>0?1.5:we?0.3:0),0,100);
   if(w.off>0){w.off--;if(w.off<=0)w.why=''}
   else if(w.health<60&&Math.random()<0.04*(has('preventie')?0.5:1)){w.off=RI(2,5);w.why='Ziek (luchtwegen)';log(`${w.name} is ziek: stof eist zijn tol (gezondheid ${Math.round(w.health)}%).`,'warn')}
   const target=55+(has('preventie')?5:0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
@@ -75,7 +77,7 @@ function endDay(){
  for(const r of S.ready.filter(r=>S.day-r.d>=2)){collect(r,true);log(`${r.n}: de klant heeft zelf betaald (${eur(r.pay)}).`,'')}
  if(!we){quarryDay();rivalDay()}
  S.day++;S.hour=0;
- const arr=S.incoming.filter(i=>i.arr<=S.day);for(const i of arr){S.stock[i.mat]=r1(S.stock[i.mat]+i.m2);log(`Levering: ${i.m2} m² ${MATS[i.mat].s} is binnen.`,'')}
+ const arr=S.incoming.filter(i=>i.arr<=S.day);for(const i of arr){S.stock[i.mat]=r1(S.stock[i.mat]+i.m2);log(`Levering: ${num(i.m2)} m² ${MATS[i.mat].s} is binnen.`,'')}
  S.incoming=S.incoming.filter(i=>i.arr>S.day);
  for(const k in S.prices)S.prices[k]=clamp(S.prices[k]*(1+R(-0.015,0.015))+(1-S.prices[k])*0.02,0.75,1.45);
  S.offers=S.offers.filter(o=>o.exp>S.day);
@@ -92,7 +94,7 @@ function endDay(){
  if(!weekend(S.day)&&Math.random()<0.07)randomEvent();
  S.hist.push(Math.round(S.cash));if(S.hist.length>180)S.hist.shift();
  for(const a of ACH){if(!S.ach[a.id]&&a.c()){S.ach[a.id]=S.day;if(a.r)earn(a.r,'Bonus doel: '+a.n);log(`Doel behaald: ${a.n}${a.r?' (+'+eur(a.r)+')':''}`,'ok');showModal('Doel behaald!',`<p><b>${a.n}</b></p>${a.r?`<p>Je krijgt een bonus van ${eur(a.r)}.</p>`:'<p>Je bent een echte meester-steenhouwer. Speel gerust verder!</p>'}`,[{l:'Verder',p:1}])}}
- if(S.cash<-15000&&!S.over){S.over=true;showModal('Failliet',`<p>Je kas staat op ${eur(S.cash)}. De bank trekt de stekker uit je steenhouwerij.</p><p>Je werkte ${S.stats.done} opdrachten af en haalde ${eur(S.stats.rev)} omzet.</p>`,[{l:'Nieuw spel',p:1,f:()=>{newGame();render()}}])}
+ if(S.cash<-15000&&!S.over){S.over=true;showBankrupt()}
 }
 function weekly(){
  spend('rent',650+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0),'Huur werkplaats');

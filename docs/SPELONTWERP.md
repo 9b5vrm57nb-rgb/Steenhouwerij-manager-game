@@ -35,12 +35,13 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 - **Klanten**: Nieuw → Bekend (25) → Vaste klant (50) → Partner (75).
 - **Kantoor**: verkoper, boekhouder, marketeer, aankoper, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
 - **Vakmensen**: vaardigheden 0–5, karakter (Snel, Perfectionist, Leergierig, IJzersterk, Zorgvuldig, Gezellig), moraal, vermoeidheid, gezondheid.
-- **Veiligheid**: kwartsstof schaadt de gezondheid; afzuiging, natbewerking en PBM beschermen; maandelijkse inspectie.
+- **Veiligheid**: kwartsstof schaadt de gezondheid; afzuiging, natbewerking en PBM beschermen; maandelijkse inspectie. Herstel: +0,3 per weekenddag, +1,5 per dag afwezig (verlof, ziekte, opleiding).
 - **Missies**: 3 tegelijk, 1 per dag vervangen.
 - **Dagbeloning**: 7-dagenkalender, dag 7 = schatkist.
 - **Bonussen**: Turbo, Gouden deal, Klantenstroom, Meestershand, Koffie & koeken, Monteur.
 - **Speciale weken**: Lentebeurs (april), Bouwverlof-drukte (juli), Allerheiligen-rush (oktober), Kerstmarkt (december).
 - **Concurrent**: Van Rompaey kaapt aanvragen weg en start prijsoorlogen; reclamecampagnes helpen.
 - **Groeve**: 6/12/20 m² per werkdag aan € 15/m², overschot wordt verkocht.
-- **Offline opbrengst**: max. 8 uur, op basis van recente winst.
+- **Faillissement / nieuw spel**: erfgoedpunten en generatie blijven behouden.
+- **Offline opbrengst**: vanaf 10 minuten weg (ook als het spel op de achtergrond open bleef), max. 8 uur, op basis van recente winst.
 - **Volgende generatie**: vanaf niveau 10; erfgoedpunten = omzet/€ 50.000 + niveaus boven 9. Elk punt +1% prijzen (max 50%) en € 1.000 startkapitaal.

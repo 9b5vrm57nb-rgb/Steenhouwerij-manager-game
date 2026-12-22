@@ -21,7 +21,7 @@ const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${clamp(v,0,100)}%"></i></div>`;
 const condC=v=>v>65?'g':v>35?'w':'b';
 function stepChips(j){return j.steps.map((s,i)=>`<span class="chip ${i<j.si?'done':i===j.si?'cur':''}">${OPS[s].n}</span>`).join(' ')}
-function offerWarn(o){const w=[];if(o.req&&!S.up[o.req])w.push('Vereist '+UPS[o.req].n);for(const s of new Set(o.steps)){const c=canStep(s);if(c==='machine')w.push(`${OPS[s].n}: geen machine (${OPS[s].mach.map(t=>MT[t].n).join(' of ')})`);else if(c==='up')w.push(`${OPS[s].n}: vereist ${UPS[OPS[s].req].n}`);else if(c==='skill')w.push(`${OPS[s].n}: niemand met vaardigheid ${SKN[OPS[s].sk]} ${OPS[s].min}+`)}const need=r1(o.m2*waste());if(need>cap())w.push(`Past niet in je opslag (${need} m² nodig, max ${cap()} m²): bouw eerst een opslaghal`);else if(need+S.jobs.filter(j=>!j.mt).reduce((s,j)=>s+j.m2*waste(),0)>cap())w.push(`Samen met je andere opdrachten past dit niet in je opslag (${cap()} m²)`);else if(S.stock[o.mat]<need)w.push(`Te weinig ${MATS[o.mat].s} in voorraad (${need} m² nodig, ${S.stock[o.mat]} aanwezig)`);return w}
+function offerWarn(o){const w=[];if(o.req&&!S.up[o.req])w.push('Vereist '+UPS[o.req].n);for(const s of new Set(o.steps)){const c=canStep(s);if(c==='machine')w.push(`${OPS[s].n}: geen machine (${OPS[s].mach.map(t=>MT[t].n).join(' of ')})`);else if(c==='up')w.push(`${OPS[s].n}: vereist ${UPS[OPS[s].req].n}`);else if(c==='skill')w.push(`${OPS[s].n}: niemand met vaardigheid ${SKN[OPS[s].sk]} ${OPS[s].min}+`)}const need=r1(o.m2*waste());if(need>cap())w.push(`Past niet in je opslag (${num(need)} m² nodig, max ${cap()} m²): bouw eerst een opslaghal`);else if(need+S.jobs.filter(j=>!j.mt).reduce((s,j)=>s+j.m2*waste(),0)>cap())w.push(`Samen met je andere opdrachten past dit niet in je opslag (${cap()} m²)`);else if(S.stock[o.mat]<need)w.push(`Te weinig ${MATS[o.mat].s} in voorraad (${num(need)} m² nodig, ${num(S.stock[o.mat])} aanwezig)`);return w}
 
 const MCOLS={zaag:'#339af0',kant:'#fab005',polijst:'#20c997',boucharde:'#845ef7',brander:'#ff6b4a',graveer:'#f06595',cnc:'#5c7cfa',waterjet:'#15aabf'};
 function scene(){
@@ -96,7 +96,7 @@ V.orders=()=>{
  <div class="grid">${S.offers.map(o=>{const w=offerWarn(o);const blocked=o.req&&!S.up[o.req];return`<div class="card">
   <div class="row sp"><h3>${esc(o.n)}</h3><b style="font-family:Fredoka,sans-serif;font-size:20px;color:#2b8a3e">${eur(o.pay)}</b></div>
   <div class="mut">${esc(o.client)} · ${{part:'particulier',aann:'aannemer',inst:'instelling'}[o.cl]} ${tierChip(o.client)}</div>
-  <div style="margin:6px 0"><span class="sw" style="background:${MATS[o.mat].c}"></span>${MATS[o.mat].n} · <b>${o.m2} m²</b></div>
+  <div style="margin:6px 0"><span class="sw" style="background:${MATS[o.mat].c}"></span>${MATS[o.mat].n} · <b>${num(o.m2)} m²</b></div>
   <div class="row">${o.steps.map(s=>`<span class="chip">${OPS[s].n}</span>`).join('')}</div>
   <div class="mut" style="margin-top:6px">Levertermijn ${o.days} dagen · ±${Math.round(o.hours)} werkuren · vervalt ${dateStr(o.exp,1)}</div>
   ${w.length?`<div class="wl warn">${w.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'<div class="wl ok">✓ Je kunt dit volledig zelf maken</div>'}
@@ -110,7 +110,7 @@ V.groeve=()=>{
  if(!q.owned)return`<div class="sec"><h2>Eigen groeve</h2></div><div class="card"><div class="row sp"><h3>Groeve kopen</h3><b>${eur(120000)}</b></div><p class="mut">Je groeve levert elke werkdag ${QPROD[0]} m² steen voor amper € 15/m². Wat niet in je opslag past, verkoopt automatisch aan 80% van de marktprijs.</p><label class="f">Steensoort<select id="qMat">${mats.map(k=>`<option value="${k}" ${q.mat===k?'selected':''}>${MATS[k].s} (markt ${eur(MATS[k].p*S.prices[k])}/m²)</option>`).join('')}</select></label><button class="p" style="margin-top:10px" data-a="qBuy" ${S.cash<120000?'disabled':''}>Groeve kopen</button></div>`;
  return`<div class="sec"><h2>Eigen groeve</h2><span class="mut">Niveau ${q.lvl}/3</span></div>
  <div class="card" style="background:linear-gradient(160deg,#fff,#fff4dc)"><svg viewBox="0 0 300 90" style="width:100%;height:auto"><path d="M0 90 L0 40 L40 20 L90 35 L130 10 L190 30 L240 15 L300 35 L300 90Z" fill="#c9b48a"/><path d="M60 90 L80 50 L220 50 L240 90Z" fill="${MATS[q.mat].c}" stroke="#0004"/><rect x="100" y="58" width="30" height="14" rx="2" fill="${MATS[q.mat].c}" stroke="#0006"/><rect x="140" y="62" width="40" height="12" rx="2" fill="${MATS[q.mat].c}" stroke="#0006"/><g transform="translate(190,40)"><rect width="34" height="16" rx="3" fill="#fcc419"/><rect x="22" y="-10" width="10" height="12" fill="#fab005"/><circle cx="7" cy="18" r="5" fill="#343a40"/><circle cx="27" cy="18" r="5" fill="#343a40"/></g></svg>
-  <h3>Groeve ${MATS[q.mat].s}</h3><div class="mut">${QPROD[q.lvl-1]} m² per werkdag · ${r1(q.tot)} m² gewonnen · ${eur(q.sold)} aan overschot verkocht</div></div>
+  <h3>Groeve ${MATS[q.mat].s}</h3><div class="mut">${QPROD[q.lvl-1]} m² per werkdag · ${num(q.tot)} m² gewonnen · ${eur(q.sold)} aan overschot verkocht</div></div>
  <div class="grid" style="margin-top:12px">
   <div class="card"><h3>Uitbreiden</h3>${q.lvl<3?`<p class="mut">Naar ${QPROD[q.lvl]} m² per werkdag.</p><button class="p" data-a="qUp" ${S.cash<QUP[q.lvl-1]?'disabled':''}>Uitbreiden ${eur(QUP[q.lvl-1])}</button>`:'<p class="ok">Maximaal uitgebreid.</p>'}</div>
   <div class="card"><h3>Nieuwe ader</h3><p class="mut">Ontgin een andere steensoort (${eur(5000)}).</p><div class="row"><select id="qMat">${mats.map(k=>`<option value="${k}" ${q.mat===k?'selected':''}>${MATS[k].s}</option>`).join('')}</select><button data-a="qMat">Wisselen</button></div></div>
@@ -134,19 +134,20 @@ V.productie=()=>{
  return`<div class="sec"><h2>Productie</h2><span class="mut">Bovenaan = voorrang. Elke werkdag ${S.overtime?10:8} uur.</span></div>
  ${S.jobs.length?S.jobs.map((j,i)=>{const left=j.deadline-S.day;const pct=j.need[j.si]?j.prog/j.need[j.si]*100:0;const tot=(j.si+pct/100)/j.steps.length*100;return`<div class="card" style="margin-bottom:10px">
   <div class="row sp"><h3>${i+1}. ${esc(j.n)}</h3><b>${eur(j.pay)}</b></div>
-  <div class="mut">${esc(j.client)} · <span class="sw" style="background:${MATS[j.mat].c}"></span>${MATS[j.mat].s} ${j.m2} m² · ${left>=0?`nog ${left} dag(en)`:`<span class="bad">${-left} dag(en) te laat</span>`}</div>
+  <div class="mut">${esc(j.client)} · <span class="sw" style="background:${MATS[j.mat].c}"></span>${MATS[j.mat].s} ${num(j.m2)} m² · ${left>=0?`nog ${left} dag(en)`:`<span class="bad">${-left} dag(en) te laat</span>`}</div>
   <div class="row" style="margin:6px 0">${stepChips(j)}</div>
   ${pbar(tot)}
   <div class="mut">Huidige stap ${Math.round(pct)}% · ${esc(j.status)}${j.qw?` · kwaliteit ${Math.round(j.qa/j.qw)}%`:''}</div>
   <div class="row" style="margin-top:6px"><button data-a="up" data-id="${j.id}" aria-label="Hoger">▲</button><button data-a="down" data-id="${j.id}" aria-label="Lager">▼</button><button data-a="cancel" data-id="${j.id}">Annuleren</button></div>
  </div>`}).join(''):'<div class="card">Niets in productie. Neem aanvragen aan bij het tabblad Aanvragen.</div>'}`;
 };
+const buyTotal=()=>eur(matPrice(S.buy.mat,S.buy.sup)*S.buy.qty);
 V.voorraad=()=>{
- const b=S.buy,sp=SUP[b.sup];const ok=!sp.mats||sp.mats.includes(b.mat);const c=matPrice(b.mat,b.sup)*(+b.qty||0);
+ const b=S.buy,sp=SUP[b.sup];const ok=!sp.mats||sp.mats.includes(b.mat);
  const reserved={};S.jobs.filter(j=>!j.mt).forEach(j=>reserved[j.mat]=(reserved[j.mat]||0)+r1(j.m2*waste()));
- return`<div class="sec"><h2>Voorraad</h2><span class="mut">Opslag ${r1(stockTot())} / ${cap()} m² (incl. onderweg)</span></div>
- <div class="card"><table><thead><tr><th>Steen</th><th class="n">Voorraad</th><th class="n">Nodig</th><th class="n">Marktprijs</th><th></th></tr></thead><tbody>
- ${Object.keys(MATS).map(k=>`<tr><td><span class="sw" style="background:${MATS[k].c}"></span>${MATS[k].s}</td><td class="n">${S.stock[k]} m²</td><td class="n ${reserved[k]>S.stock[k]?'bad':''}">${reserved[k]?r1(reserved[k])+' m²':'–'}</td><td class="n ${S.prices[k]>1.08?'bad':S.prices[k]<0.92?'ok':''}">${eur(MATS[k].p*S.prices[k])}/m²</td><td class="n">${S.stock[k]>=1?`<button data-a="sellStock" data-k="${k}" title="Verkoop 10 m² aan 70% van de marktprijs">Verkoop</button>`:''}</td></tr>`).join('')}
+ return`<div class="sec"><h2>Voorraad</h2><span class="mut">Opslag ${num(stockTot())} / ${cap()} m² (incl. onderweg)</span></div>
+ <div class="card"><table class="st"><thead><tr><th>Steen · marktprijs</th><th class="n">Voorraad</th><th class="n">Nodig</th><th></th></tr></thead><tbody>
+ ${Object.keys(MATS).map(k=>`<tr><td><span class="sw" style="background:${MATS[k].c}"></span>${MATS[k].s}<br><small class="${S.prices[k]>1.08?'bad':S.prices[k]<0.92?'ok':'mut'}">${eur(MATS[k].p*S.prices[k])}/m²</small></td><td class="n">${num(S.stock[k])} m²</td><td class="n ${reserved[k]>S.stock[k]?'bad':''}">${reserved[k]?num(reserved[k])+' m²':'–'}</td><td class="n">${S.stock[k]>=1?`<button data-a="sellStock" data-k="${k}" title="Verkoop 10 m² aan 70% van de marktprijs">Verkoop</button>`:''}</td></tr>`).join('')}
  </tbody></table><p class="mut">"Nodig" = wat je aangenomen opdrachten nog moeten gebruiken, inclusief ${Math.round((waste()-1)*100)}% zaagverlies.</p></div>
  <div class="sec"><h2>Bestellen</h2></div>
  <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))">
@@ -155,8 +156,8 @@ V.voorraad=()=>{
   <label class="f">Aantal m²<input id="bQty" type="number" min="1" max="200" value="${b.qty}"></label>
  </div>
  <p class="mut">${sp.n}: ${Math.round((sp.m-1)*100)>0?'+':''}${Math.round((sp.m-1)*100)}% t.o.v. marktprijs · levering ${sp.days} dagen · minimum ${sp.min} m²${sp.mats?' · enkel '+sp.mats.map(m=>MATS[m].s).join(', '):''}</p>
- <div class="row sp"><b>${ok?`Totaal ${eur(c)}`:'<span class="bad">Deze leverancier heeft deze steen niet</span>'}</b><button class="p" data-a="buy" ${ok?'':'disabled'}>Bestellen</button></div></div>
- ${S.incoming.length?`<div class="sec"><h2>Onderweg</h2></div><div class="card">${S.incoming.map(i=>`<div>${i.m2} m² ${MATS[i.mat].s} · aankomst ${dateStr(i.arr,1)}</div>`).join('')}</div>`:''}`;
+ <div class="row sp"><b>${ok?`Totaal <span id="bTot">${buyTotal()}</span>`:'<span class="bad">Deze leverancier heeft deze steen niet</span>'}</b><button class="p" data-a="buy" ${ok?'':'disabled'}>Bestellen</button></div></div>
+ ${S.incoming.length?`<div class="sec"><h2>Onderweg</h2></div><div class="card">${S.incoming.map(i=>`<div>${num(i.m2)} m² ${MATS[i.mat].s} · aankomst ${dateStr(i.arr,1)}</div>`).join('')}</div>`:''}`;
 };
 V.machines=()=>{
  return`<div class="sec"><h2>Machines</h2><span class="mut">${S.machines.length}/${slots()} plaatsen</span></div>
@@ -164,7 +165,7 @@ V.machines=()=>{
   <div class="row sp"><h3>${t.n}</h3><span class="chip">Niveau ${m.lvl}</span></div>
   <div class="mut">${t.d}</div>
   <div style="margin-top:6px">Conditie ${Math.round(m.cond)}% ${m.broken?'<b class="bad">· KAPOT</b>':''}</div>${pbar(m.cond,condC(m.cond))}
-  <div class="mut">${m.used} draaiuren · snelheid ×${r1((1+0.25*(m.lvl-1))*(t.sp||1))}</div>
+  <div class="mut">${m.used} draaiuren · snelheid ×${num((1+0.25*(m.lvl-1))*(t.sp||1))}</div>
   <div class="row" style="margin-top:6px">${m.broken?`<button class="p" data-a="repair" data-id="${m.id}">Herstellen ${eur(t.p*0.08)}</button>`:`<button data-a="maint" data-id="${m.id}" ${m.cond>=99?'disabled':''}>Onderhoud ${eur(mc)}</button>`}${m.lvl<3?`<button data-a="mup" data-id="${m.id}">Upgrade ${eur(t.p*0.4*m.lvl)}</button>`:''}<button data-a="msell" data-id="${m.id}">Verkopen</button></div>
  </div>`}).join('')}</div>
  <div class="sec"><h2>Machine kopen</h2></div>
@@ -195,7 +196,7 @@ V.personeel=()=>{
   <div class="mut">Loon ${eur(w.wage)}/dag (marktconform ${eur(fair(w))})${w.off>0?` · <b class="warn">${esc(w.why)} (${w.off} d)</b>`:''}</div>
   <div class="mut">Moraal ${Math.round(w.morale)}</div>${pbar(w.morale,condC(w.morale))}
   <div class="mut">Vermoeidheid ${Math.round(w.fat)}</div>${pbar(w.fat,w.fat>60?'b':w.fat>35?'w':'g')}
-  <div class="mut">Gezondheid ${Math.round(w.health)}</div>${pbar(w.health,condC(w.health))}
+  <div class="mut">Gezondheid ${Math.round(w.health)}${w.health<60&&w.off<=0?' · <b class="bad">geef verlof om te herstellen</b>':''}</div>${pbar(w.health,condC(w.health))}
   <div class="row" style="margin-top:6px"><select id="tr${w.id}" aria-label="Opleiding kiezen">${Object.keys(SKN).filter(k=>w.sk[k]<5).map(k=>`<option value="${k}">${SKN[k]} → ${w.sk[k]+1} (${eur(600+w.sk[k]*400)})</option>`).join('')}</select><button data-a="trainSel" data-id="${w.id}">Opleiding</button></div>
   <div class="row" style="margin-top:6px"><button data-a="raise" data-id="${w.id}">Opslag +10%</button><button data-a="rest" data-id="${w.id}" ${w.off>0?'disabled':''}>2 dagen verlof</button><button data-a="fire" data-id="${w.id}">Ontslaan</button></div>
  </div>`).join('')}</div>
@@ -262,6 +263,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Productie:</b> elke opdracht gaat stap voor stap. Per uur werkt één vakman op één machine aan één opdracht. Opdrachten bovenaan krijgen voorrang. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
+ <p><b>Gezondheid:</b> stof schaadt je vakmensen. In het weekend herstellen ze een beetje, met verlof veel sneller. Zonder afzuiging, natbewerking en beschermingsmiddelen gaat het sneller achteruit dan ze herstellen.</p>
  </div>
  <div class="sec"><h2>Bewerkingen in het echt</h2></div>
  <div class="card help"><dl>

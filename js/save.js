@@ -17,7 +17,18 @@ function newGame(leg){
  fillMissions();
  log('Welkom in je eigen steenhouwerij! Neem je eerste aanvragen aan.','');
 }
-function save(){if(S)S.lastSeen=Date.now();try{localStorage.setItem('steenhouwerij_v1',JSON.stringify(S))}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+/* Laatste moment waarop de speler het spel zag of het echt liep; alles daarna telt als "weg". */
+const AWAY=10*60000;let seenT=Date.now();
+function save(){if(S)S.lastSeen=seenT;try{localStorage.setItem('steenhouwerij_v1',JSON.stringify(S))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else checkAway()});
 addEventListener('pagehide',()=>save());
+/* Op een gsm bevriest de browser een open spel op de achtergrond: bij terugkeer krijg je alsnog je opbrengst. */
+function checkAway(){
+ if(!S||document.hidden)return;
+ const last=seenT;seenT=Date.now();if(seenT-last>=AWAY)offlineCheck(last);
+}
+/* Opnieuw beginnen (nieuw spel of na een faillissement): erfgoedpunten en generatie blijven behouden. */
+function restart(){newGame(S.legacy)}
+const legacyNote=()=>S.legacy.pts?`<p class="ok">Je ${S.legacy.pts} erfgoedpunten van vorige generaties blijf je behouden.</p>`:'';
+function showBankrupt(){showModal('Failliet',`<p>Je kas staat op ${eur(S.cash)}. De bank trekt de stekker uit je steenhouwerij.</p><p>Je werkte ${S.stats.done} opdrachten af en haalde ${eur(S.stats.rev)} omzet.</p>${legacyNote()}`,[{l:'Nieuw spel',p:1,f:()=>{restart();render()}}])}
 function loadLS(){try{const t=localStorage.getItem('steenhouwerij_v1');return t?JSON.parse(t):null}catch(e){return null}}

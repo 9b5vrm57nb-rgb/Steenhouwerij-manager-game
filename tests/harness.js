@@ -16,7 +16,8 @@ function fakeEl() {
   };
 }
 
-function loadGame() {
+function loadGame(store = {}) {
+  const els = {};
   const ctx = {
     console, Math, JSON, Date, Object, Array, Set, Map, Number, String, Promise,
     setTimeout() {}, setInterval() {}, clearTimeout() {},
@@ -25,9 +26,9 @@ function loadGame() {
     matchMedia: () => ({ matches: true }),
     getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
     innerWidth: 400, innerHeight: 800,
-    localStorage: { getItem: () => null, setItem() {} },
+    localStorage: { getItem: (k) => store[k] ?? null, setItem() {} },
     document: {
-      querySelector: fakeEl, getElementById: () => null, addEventListener() {},
+      querySelector: (s) => (els[s] ??= fakeEl()), getElementById: () => null, addEventListener() {},
       activeElement: null, hidden: false, createElement: fakeEl,
       body: { classList: { toggle() {}, contains() { return false; } } },
     },

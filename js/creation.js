@@ -66,7 +66,7 @@ function quarryDay(){
  const room=waiting?0:Math.max(0,Math.min(cap()-stockTot(),cap()*0.5-S.stock[q.mat]));const keep=Math.min(prod,room);
  S.stock[q.mat]=r1(S.stock[q.mat]+keep);q.tot+=prod;
  const sur=r1(prod-keep);
- if(sur>0&&q.sell){const v=Math.round(sur*MATS[q.mat].p*S.prices[q.mat]*0.8);earn(v,`Overschot groeve verkocht (${sur} m²)`);q.sold+=v}
+ if(sur>0&&q.sell){const v=Math.round(sur*MATS[q.mat].p*S.prices[q.mat]*0.8);earn(v,`Overschot groeve verkocht (${num(sur)} m²)`);q.sold+=v}
 }
 function rivalDay(){
  const r=S.rival;r.rep=clamp(r.rep+R(-0.3,0.6)+(r.rep<25+S.lvl*5?0.2:-0.3),5,95);
@@ -85,8 +85,8 @@ const TUT=[
 ];
 function tutCheck(){if(S.tut>=TUT.length)return;while(S.tut<TUT.length&&TUT[S.tut][1]())S.tut++;if(S.tut>=TUT.length&&!S.tutDone){S.tutDone=1;earn(500,'Rondleiding voltooid');toast('Rondleiding klaar! +€ 500');confetti()}}
 const tutCard=()=>S.tut<TUT.length?`<div class="card tut"><div class="row sp"><b>Rondleiding ${S.tut+1}/${TUT.length}</b><button data-a="tutSkip">Overslaan</button></div><p style="margin:6px 0 0">${TUT[S.tut][0]}</p>${pbar(S.tut/TUT.length*100,'p')}</div>`:'';
-function offlineCheck(){
- const last=S.lastSeen;S.lastSeen=Date.now();if(!last)return;
+function offlineCheck(last=S.lastSeen){
+ S.lastSeen=Date.now();if(!last||S.over)return;
  const mins=(Date.now()-last)/60000;if(mins<10)return;
  const hrs=Math.min(8,mins/60);
  const ws=S.weeks.slice(-4);const daily=ws.length?ws.reduce((a,w)=>a+(w.rev-w.cost),0)/ws.length/7:0;

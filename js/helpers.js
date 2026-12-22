@@ -9,6 +9,7 @@ const RI=(a,b)=>Math.floor(R(a,b+1));
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r1=v=>Math.round(v*10)/10;
+const num=v=>r1(v).toLocaleString('nl-BE');
 const eur=v=>(v<0?'−':'')+'€ '+Math.abs(Math.round(v)).toLocaleString('nl-BE');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dateOf(day){let y=1,m=2,d=day;while(d>=ML[m]){d-=ML[m];m++;if(m>11){m=0;y++}}return{y,m,d:d+1,wd:day%7}}
@@ -83,7 +84,7 @@ function chance(o,mk){
 function negotiate(o){
  const opts=[[-0.1,'Korting −10%'],[0,'Vraagprijs'],[0.1,'+10%'],[0.2,'+20%'],[0.35,'+35%']];
  const c=client(o.client);
- showModal('Offerte maken',`<p style="text-align:center"><b>${esc(o.n)}</b> voor ${esc(o.client)} ${tierChip(o.client)}<br><span class="mut">${o.m2} m² ${MATS[o.mat].s} · ${o.days} dagen · klant verwacht ${eur(o.pay)}</span></p><p class="mut" style="text-align:center">Hoe hoger je prijs, hoe kleiner de kans dat de klant tekent. Een goede band met de klant en een hoge reputatie helpen. Korting geven verbetert je band.</p>`,
+ showModal('Offerte maken',`<p style="text-align:center"><b>${esc(o.n)}</b> voor ${esc(o.client)} ${tierChip(o.client)}<br><span class="mut">${num(o.m2)} m² ${MATS[o.mat].s} · ${o.days} dagen · klant verwacht ${eur(o.pay)}</span></p><p class="mut" style="text-align:center">Hoe hoger je prijs, hoe kleiner de kans dat de klant tekent. Een goede band met de klant en een hoge reputatie helpen. Korting geven verbetert je band.</p>`,
   opts.map(([mk,l])=>({l:`<span class="ol">${l}</span><b>${eur(Math.round(o.pay*(1+mk)/10)*10)}</b><span class="oc" style="color:${chance(o,mk)>0.7?'#12b886':chance(o,mk)>0.4?'#f08c00':'#e03131'}">${Math.round(chance(o,mk)*100)}% kans</span>`,p:mk===0,f:()=>tryOffer(o,mk)})).concat([{l:'Annuleren'}]),'offer');
 }
 function tryOffer(o,mk){

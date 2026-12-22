@@ -31,6 +31,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#5f3dc
 .pill small{display:block;font-size:11px;color:#e0dbff;font-weight:700}
 .pill .lb{height:5px;background:#00000033;border-radius:3px;margin-top:3px;overflow:hidden}.pill .lb i{display:block;height:100%;background:var(--yel);border-radius:3px}
 .pill b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pill b.bad{color:#ffd0d0}
 @media(max-width:520px){.pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .drawer-bg{position:fixed;inset:0;background:#0009;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;border-radius:0 24px 24px 0;overflow:hidden;color:var(--ink);z-index:41;transform:translateX(-102%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:4px 0 24px #0006}
@@ -70,6 +71,7 @@ table{width:100%;border-collapse:collapse}
 td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 th{font-size:13px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right}
+.st td,.st th{white-space:nowrap}.st small{font-size:13px}.st button{padding:6px 10px}
 .scene{width:100%;height:auto;display:block;border-radius:22px;border:3px solid #fff;box-shadow:0 5px 0 var(--line)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-top:12px}
 .tile{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-color:var(--line);border-radius:20px;padding:12px 14px;min-height:76px}
