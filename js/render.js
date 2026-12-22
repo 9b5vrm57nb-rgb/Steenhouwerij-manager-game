@@ -280,6 +280,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
  <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd, gegraveerd of gepolijst worden, dan kun je dat bij Productie één keer zelf doen. Op hogere niveaus krijg je moeilijkere motieven, die meer XP geven. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
  <p><b>Concurrent:</b> bij aanbestedingen bied je tegen Van Rompaey op. De laagste prijs wint, maar een goede naam telt mee. Win er genoeg, dan kun je hem overnemen of vrede sluiten. Vakmensen die jij hebt opgeleid, laten zich niet wegkapen.</p>
+ <p><b>Moeilijkheid:</b> de eerste drie niveaus zijn rustig. Daarna onderhandelen klanten scherper (tot 12% lagere prijzen vanaf niveau 9) en stijgt je huur met ${eur(RENT_STEP)} per week per niveau. Een goede reputatie en vaste klanten maken dat weer goed.</p>
  <p><b>Noodkrediet:</b> zak je onder −€ 15.000, dan redt de bank je één keer, tegen strenge voorwaarden.</p>
  <p><b>Als app:</b> via Meer → Als app zet je het spel op je startscherm. Dan speel je ook zonder internet.</p>
  <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>

@@ -151,7 +151,7 @@ function stdPay(cl,mat,m2,hours){
  let pay=m2*MATS[mat].p*1.25+hours*CL[cl].r;
  if(cl==='part'&&S.up.showroom)pay*=1.1;
  if(cl!=='part'&&S.up.export)pay*=1.15;
- return pay*(0.9+S.rep/600)*(1+Math.min(0.5,S.legacy.pts*0.01));
+ return pay*(1-squeeze())*(0.9+S.rep/600)*(1+Math.min(0.5,S.legacy.pts*0.01));
 }
 function genOffer(easy,force){
  const mo=dateOf(S.day).m;

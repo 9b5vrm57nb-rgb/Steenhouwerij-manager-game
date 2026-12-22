@@ -28,7 +28,10 @@ function addRep(v){
  S.rep=clamp(S.rep+v,0,100);
 }
 /* Vaste kosten: per week (huur, verzekering, leningen) en gemiddeld per werkdag (met lonen). */
-const rentCost=()=>650+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0)+(S.up.vestiging?1500:0)+(S.story.end==='over'?500:0);
+/* Moeilijkheid: tot niveau 3 rustig, daarna onderhandelen klanten scherper en stijgt de huur met je zaak mee. */
+const HARD_LVL=3,RENT_STEP=100;
+const squeeze=()=>clamp((S.lvl-HARD_LVL)*0.02,0,0.12);
+const rentCost=()=>650+RENT_STEP*Math.max(0,S.lvl-HARD_LVL)+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0)+(S.up.vestiging?1500:0)+(S.story.end==='over'?500:0);
 const insurance=()=>Math.round((120+S.machines.reduce((a,m)=>a+MT[m.type].p,0)*0.002+S.workers.length*25)*(has('boekhouder')?0.85:1));
 const wageDay=()=>S.workers.reduce((a,w)=>a+w.wage,0)*(S.overtime?1.3125:1)+(S.office.hired?S.office.wage:0)+Object.keys(S.staff).filter(has).reduce((a,k)=>a+S.staff[k].wage,0);
 const fixedDay=()=>wageDay()+(rentCost()+insurance()+S.loans.reduce((a,l)=>a+l.pay,0))/5;

@@ -421,6 +421,16 @@ test('aanvragen: sorteren en alleen wat meteen kan', () => {
   assert.strictEqual(g.run('S.offers.map(o=>o.id).join()'), voor, 'sorteren verandert de lijst zelf niet');
 });
 
+test('moeilijkheid: rustig tot niveau 3, daarna scherpere prijzen en hogere huur', () => {
+  const g = loadGame();
+  const op = (l) => g.run(`(S.lvl=${l},[stdPay('part','arduin',5,20),rentCost()])`);
+  assert.deepStrictEqual([...op(1)], [...op(3)]);
+  assert.ok(op(6)[0] < op(3)[0] && op(6)[1] === op(3)[1] + 300);
+  assert.ok(Math.abs(op(9)[0] / op(3)[0] - 0.88) < 1e-9);
+  assert.strictEqual(op(20)[0], op(9)[0], 'nooit meer dan 12%');
+  assert.ok(!/undefined|NaN/.test(g.run('V.uitleg()')));
+});
+
 test('noodkrediet: één keer, daarna failliet', () => {
   const g = loadGame();
   const klik = (t) => g.run(`(()=>{const m=LAST;const b=m.btns.find(b=>b.l.includes('${t}'));b.f&&b.f()})()`);
