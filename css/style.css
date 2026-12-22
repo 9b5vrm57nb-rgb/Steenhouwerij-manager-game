@@ -134,6 +134,9 @@ select,input[type=number]{min-height:44px;border-radius:8px;border:1px solid var
 .phs .nr{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;background:#e5dbff;color:#5f3dc4;font-family:Fredoka,sans-serif;font-weight:700}
 .phs.done .nr{background:#12b886;color:#fff}.phs.cur .nr{background:var(--acc);color:#fff}
 .phs .tx{flex:1}.phs small{font-size:13px}
+.mini canvas{width:100%;height:auto;border-radius:16px;touch-action:none;-webkit-user-select:none;user-select:none}
+.mini #mnBtns button{min-height:56px;font-size:18px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mini #mnBtns button.p{flex:3 1 160px}
 .quick{background:linear-gradient(135deg,#fff,#ffe8cc);border-color:#ffc078;box-shadow:0 4px 0 #ffc078}
 .quick .it button,.ready .it button,.mis button{flex:none}
 .quick .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}

@@ -45,6 +45,7 @@ function act(a,ds){
   case 'pjStart':startProject();break;
   case 'pjNo':S.projOffer=null;S.projNext=S.day+15;break;
   case 'pjStop':askStopProject();break;
+  case 'hand':openHand(n,ds.k);return;
   case 'quick':quickOrder(ds.k);break;
   case 'maint':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.02*(1+(100-m.cond)/50));if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Onderhoud '+MT[m.type].n);m.cond=100;cnt('maint');toast('Onderhoud uitgevoerd');break}
   case 'repair':{const m=S.machines.find(x=>x.id===n);const c=Math.round(MT[m.type].p*0.08);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;cnt('maint');m.cond=Math.max(m.cond,60);toast('Machine hersteld');break}

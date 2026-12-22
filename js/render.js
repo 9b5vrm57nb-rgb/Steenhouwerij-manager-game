@@ -165,7 +165,8 @@ V.productie=()=>{
   <div class="mut">${esc(j.client)} · <span class="sw" style="background:${MATS[j.mat].c}"></span>${MATS[j.mat].s} ${num(j.m2)} m² · ${left>=0?`nog ${left} dag(en)`:`<span class="bad">${-left} dag(en) te laat</span>`}</div>
   <div class="row" style="margin:6px 0">${stepChips(j)}</div>
   ${pbar(tot)}
-  <div class="mut">Huidige stap ${Math.round(pct)}% · ${esc(j.status)}${j.qw?` · kwaliteit ${Math.round(j.qa/j.qw)}%`:''}</div>
+  <div class="mut">Huidige stap ${Math.round(pct)}% · ${esc(j.status)}${j.qw?` · kwaliteit ${Math.round(jobQuality(j))}%`:''}${handBonus(j)?` <span class="ok">(+${handBonus(j)} door jou)</span>`:''}</div>
+  ${handSteps(j).map(s=>`<button class="y" style="margin-top:6px" data-a="hand" data-id="${j.id}" data-k="${s}">${HANDS[s].b} · tot +${HAND_MAX} kwaliteit</button>`).join(' ')}
   <div class="row" style="margin-top:6px"><button data-a="up" data-id="${j.id}" aria-label="Hoger">▲</button><button data-a="down" data-id="${j.id}" aria-label="Lager">▼</button><button data-a="cancel" data-id="${j.id}">Annuleren</button></div>
  </div>`}).join(''):'<div class="card">Niets in productie. Neem aanvragen aan bij het tabblad Aanvragen.</div>'}`;
 };
@@ -300,6 +301,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Tijd:</b> een werkdag heeft 8 uur (10 met overuren). In het weekend wordt er niet gewerkt, maar deadlines lopen door. Lonen betaal je elke werkdag, huur en leningen op maandag.</p>
  <p><b>Productie:</b> elke opdracht gaat stap voor stap. Per uur werkt één vakman op één machine aan één opdracht. Opdrachten bovenaan krijgen voorrang. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
+ <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd of gegraveerd worden, dan kun je dat bij Productie één keer zelf doen. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
  <p><b>Grote projecten:</b> vanaf niveau 10 vraagt een stad of kerk je voor een groot gebouw. Je werkt in fases, krijgt een voorschot en wordt per fase betaald. Is alles op tijd klaar, dan krijg je een bonus van 25%.</p>
  <p><b>Gezondheid:</b> stof schaadt je vakmensen. In het weekend herstellen ze een beetje, met verlof veel sneller. Zonder afzuiging, natbewerking en beschermingsmiddelen gaat het sneller achteruit dan ze herstellen.</p>

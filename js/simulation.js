@@ -40,7 +40,7 @@ function workHour(){
  S.jobs=S.jobs.filter(j=>!j.fin);
 }
 function finish(j){
- j.fin=1;const q=j.qw?j.qa/j.qw:60;const late=Math.max(0,S.day-j.deadline);
+ j.fin=1;const q=jobQuality(j);const late=Math.max(0,S.day-j.deadline);
  let pay=j.pay*(1+(q-70)*0.005)*(1-Math.min(0.4,late*0.03));
  const st=q>=85?3:q>=65?2:1;
  if(late)S.streak=0;else{S.streak++;pay*=1+Math.min(0.1,S.streak*0.01)}

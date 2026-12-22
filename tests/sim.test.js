@@ -251,4 +251,37 @@ test('groot project stopzetten levert nooit winst op, en overleeft een reserveko
   g.run('delete S.project;delete S.projOffer;delete S.projNext;delete S.gallery;migrate();V.projecten();projectDay()');
 });
 
+test('minispel: scores kloppen', () => {
+  const g = loadGame();
+  assert.strictEqual(g.run('strokePts(0.03)'), 100);
+  assert.ok(g.run('strokePts(0.1)') < 90 && g.run('strokePts(-0.1)') > 60);
+  assert.strictEqual(g.run('strokePts(0.5)'), 0);
+  for (const m of g.run('Object.keys(MOTIF)')) {
+    assert.ok(g.run(`MOTIF.${m}().every(p=>p[0]>=8&&p[0]<=312&&p[1]>=8&&p[1]<=212)`), m + ' past op de tegel');
+    assert.strictEqual(g.run(`traceScore(MOTIF.${m}(),MOTIF.${m}()).score`), 100, m);
+    const half = g.run(`(q=>traceScore(q,q.slice(0,55)).score)(MOTIF.${m}())`);
+    assert.ok(half > 30 && half < 80, m + ' half: ' + half);
+    // alles volkrassen mag geen goede score geven
+    const kras = g.run(`(q=>{const d=[];for(let x=10;x<310;x+=8)for(let y=10;y<210;y+=8)d.push([x,y]);return traceScore(q,d).score})(MOTIF.${m}())`);
+    assert.ok(kras < 25, m + ' krassen: ' + kras);
+  }
+});
+
+test('minispel: één keer per bewerking, extra kwaliteit en nooit een straf', () => {
+  const g = loadGame();
+  const job = "({id:id(),n:'x',client:'Stad Lier',cl:'inst',tpl:'dorpel',mat:'arduin',m2:1,pay:1000,steps:['zagen','frijnen','graveren'],need:[1,1,1],si:0,prog:0,mt:1,extra:0,qa:70,qw:1,status:'',deadline:99})";
+  g.run(`S.jobs=[${job},${job}];S.streak=0`);
+  assert.strictEqual(g.run('handSteps(S.jobs[0]).join()'), 'frijnen,graveren');
+  g.run("finishHand(S.jobs[0],'frijnen',80)");
+  assert.strictEqual(g.run('handSteps(S.jobs[0]).join()'), 'graveren');
+  assert.strictEqual(g.run('jobQuality(S.jobs[0])'), 78);
+  g.run("finishHand(S.jobs[0],'graveren',100);finishHand(S.jobs[1],'frijnen',0)");
+  assert.strictEqual(g.run('jobQuality(S.jobs[0])'), 80, 'nooit meer dan +10');
+  assert.strictEqual(g.run('jobQuality(S.jobs[1])'), 70, 'mislukken kost niets');
+  g.run('S.jobs[1].si=2');
+  assert.strictEqual(g.run('handSteps(S.jobs[1]).join()'), 'graveren', 'niet meer als de stap voorbij is');
+  g.run("S.tab='productie';V.productie();finish(S.jobs[0]);finish(S.jobs[1])");
+  assert.ok(g.S.ready[0].pay > g.S.ready[1].pay);
+});
+
 console.log(`\n${passed} test(s) geslaagd`);
