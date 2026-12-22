@@ -147,7 +147,7 @@ V.orders=()=>{
   <div style="margin:6px 0"><span class="sw" style="background:${MATS[o.mat].c}"></span>${MATS[o.mat].n} · <b>${num(o.m2)} m²</b></div>
   <div class="row">${o.steps.map(s=>`<span class="chip">${OPS[s].n}</span>`).join('')}</div>
   <div class="mut" style="margin-top:6px">Levertermijn ${o.days} dagen · ±${Math.round(o.hours)} werkuren · vervalt ${dateStr(o.exp,1)}</div>
-  ${w.length?`<div class="wl warn">${w.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'<div class="wl ok">✓ Je kunt dit volledig zelf maken</div>'}
+  ${w.length?`<div class="wl warn">${w.map(x=>'⚠︎ '+esc(x)).join('<br>')}</div>`:'<div class="wl ok">✓ Je kunt dit volledig zelf maken</div>'}
   <div class="row" style="margin-top:8px"><button class="p" data-a="accept" data-id="${o.id}" ${blocked?'disabled':''}>Offerte maken</button><button data-a="decline" data-id="${o.id}">Weigeren</button></div>
  </div>`}).join('')}</div>`;
 };
@@ -248,7 +248,7 @@ V.bank=()=>{
     <label class="f">Looptijd<select id="lWk">${[[26,'26 weken (½ jaar)'],[52,'52 weken (1 jaar)'],[104,'104 weken (2 jaar)']].map(([w,l])=>`<option value="${w}" ${b.wk===w?'selected':''}>${l}</option>`).join('')}</select></label>
    </div>
    <table style="margin-top:8px"><tbody><tr><td>Rente per jaar</td><td class="n"><b>${pct(o.rate)}</b></td></tr><tr><td>Aflossing per week</td><td class="n"><b>${eur(o.pay)}</b></td></tr><tr><td>Totaal terug te betalen</td><td class="n">${eur(o.pay*b.wk)}</td></tr><tr><td>Waarvan rente</td><td class="n">${eur(o.pay*b.wk-b.amt)}</td></tr></tbody></table>
-   ${o.ok?'':`<div class="wl bad">⚠ ${o.why}</div>`}
+   ${o.ok?'':`<div class="wl bad">⚠︎ ${o.why}</div>`}
    <button class="p" style="margin-top:8px;width:100%" data-a="loan" ${o.ok?'':'disabled'}>Lening aanvragen</button>
    <p class="mut">Korter lenen = lagere rente. Een hoge reputatie en weinig schuld geven je betere voorwaarden.</p>
   </div>

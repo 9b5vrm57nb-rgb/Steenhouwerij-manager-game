@@ -107,7 +107,7 @@ const TIER=r=>r>=75?'Partner':r>=50?'Vaste klant':r>=25?'Bekend':'Nieuw';
 const TIERC={Nieuw:'#868e96',Bekend:'#339af0','Vaste klant':'#12b886',Partner:'#f08c00'};
 const campCost=()=>Math.round(2500*(1+S.lvl*0.25)/100)*100;
 const legacyGain=()=>Math.floor(S.stats.rev/50000)+Math.max(0,S.lvl-9);
-const tierChip=n=>{const c=S.clients[n];if(!c||c.rel<25)return'';const tr=TIER(c.rel);return`<span class="chip" style="background:${TIERC[tr]};color:#fff">♥ ${tr}</span>`};
+const tierChip=n=>{const c=S.clients[n];if(!c||c.rel<25)return'';const tr=TIER(c.rel);return`<span class="chip" style="background:${TIERC[tr]};color:#fff">♥︎ ${tr}</span>`};
 function chance(o,mk){
  if(mk<=0)return 1;
  const c=client(o.client);
@@ -125,7 +125,7 @@ function tryOffer(o,mk){
  const c=client(o.client);
  if(Math.random()<chance(o,mk)){
   o.pay=Math.round(o.pay*(1+mk)/10)*10;accept(o);offerStone(o.mat);
-  if(mk<0){c.rel=clamp(c.rel+4,0,100);toast(`${o.client} is blij met je korting ♥`)}
+  if(mk<0){c.rel=clamp(c.rel+4,0,100);toast(`${o.client} is blij met je korting ♥︎`)}
   else if(mk>=0.2){toast(`Getekend aan een topprijs: ${eur(o.pay)}!`);fxText('Topprijs!','#7048e8');sound('coin')}
   else toast('Offerte getekend!');
  }else if(mk>=0.1&&Math.random()<0.55){
@@ -136,10 +136,10 @@ function tryOffer(o,mk){
 const ITEMS={
  turbo:{n:'Turbo',d:'Alle productie 50% sneller.',days:3,c:'#ff6b4a',i:'»'},
  gouden:{n:'Gouden deal',d:'Nieuwe aanvragen betalen 20% meer.',days:5,c:'#f59f00',i:'€'},
- stroom:{n:'Klantenstroom',d:'Dubbel zoveel nieuwe aanvragen.',days:3,c:'#339af0',i:'✉'},
+ stroom:{n:'Klantenstroom',d:'Dubbel zoveel nieuwe aanvragen.',days:3,c:'#339af0',i:'✉︎'},
  kwaliteit:{n:'Meestershand',d:'+15% kwaliteit op al het werk.',days:3,c:'#845ef7',i:'★'},
- energie:{n:'Koffie & koeken',d:'Team meteen uitgerust en +20 moraal.',c:'#12b886',i:'♨'},
- monteur:{n:'Monteur',d:'Alle machines hersteld en op 100%.',c:'#5c7cfa',i:'⚙'}
+ energie:{n:'Koffie & koeken',d:'Team meteen uitgerust en +20 moraal.',c:'#12b886',i:'♨︎'},
+ monteur:{n:'Monteur',d:'Alle machines hersteld en op 100%.',c:'#5c7cfa',i:'⚙︎'}
 };
 function addItem(k,n){S.inv[k]=(S.inv[k]||0)+(n||1)}
 const randItem=()=>pick(Object.keys(ITEMS));

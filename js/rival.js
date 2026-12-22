@@ -77,7 +77,7 @@ function poach(w){
  const st=S.story,first=w.name.split(' ')[0],raise=Math.round(w.wage*1.15);
  if(w.loyal){
   w.morale=clamp(w.morale+5,0,100);log(`${S.rival.name} wilde ${w.name} wegkapen, maar die blijft je trouw.`,'ok');
-  showModal('Trouw is trouw',`<p style="text-align:center">Van Rompaey bood <b>${esc(w.name)}</b> een pak meer loon. Het antwoord: “Ik heb hier het vak geleerd. Ik blijf.” ♥</p>`,[{l:'Mooi zo',p:1}]);return;
+  showModal('Trouw is trouw',`<p style="text-align:center">Van Rompaey bood <b>${esc(w.name)}</b> een pak meer loon. Het antwoord: “Ik heb hier het vak geleerd. Ik blijf.” ♥︎</p>`,[{l:'Mooi zo',p:1}]);return;
  }
  const gone=()=>{S.workers=S.workers.filter(x=>x!==w);st.stole++;S.rival.rep=clamp(S.rival.rep+3,5,95);log(`${w.name} vertrekt naar ${S.rival.name}.`,'bad');toast(`${esc(w.name)} vertrekt naar Van Rompaey`)};
  showModal('Van Rompaey kaapt!',`<p style="text-align:center">Van Rompaey biedt <b>${esc(w.name)}</b> (${esc(w.role)}) een hoger loon. ${esc(first)} twijfelt en komt met je praten.</p><p class="mut" style="text-align:center">Wie bij jou is opgeleid, blijft je altijd trouw.</p>`,[
@@ -135,7 +135,7 @@ function endStory(kind){
 function finale(t,html,rep){
  delete S.boost.prijsoorlog;addRep(rep);cnt('verhaal');confetti();sound('lvl');
  log(S.story.end==='over'?'Je nam Steenhouwerij Van Rompaey over!':'Jij en Van Rompaey sloten vrede.','ok');
- showModal(t,`<div class="big">⚒</div>${html}<p class="mut" style="text-align:center">+300 XP en reputatie. Aanbestedingen gaan door: ${esc(bidder().name)} dient zich al aan.</p>`,[{l:'Op naar meer',p:1}]);gainXP(300);
+ showModal(t,`<div class="big">⚒︎</div>${html}<p class="mut" style="text-align:center">+300 XP en reputatie. Aanbestedingen gaan door: ${esc(bidder().name)} dient zich al aan.</p>`,[{l:'Op naar meer',p:1}]);gainXP(300);
 }
 
 /* ---- Scherm ---- */
@@ -146,7 +146,7 @@ function tenderCard(){
   <div class="mut">${esc(o.client)} ${tierChip(o.client)} · <span class="sw" style="background:${MATS[o.mat].c}"></span>${MATS[o.mat].s} ${num(o.m2)} m² · ${o.days} dagen</div>
   <div class="row" style="margin:6px 0">${o.steps.map(s=>`<span class="chip">${OPS[s].n}</span>`).join('')}</div>
   <p style="margin:6px 0"><b>Gerucht:</b> ${esc(bidder().name)} ${STYLES[t.hint].t}.</p>
-  ${w.length?`<div class="wl warn">${w.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:''}
+  ${w.length?`<div class="wl warn">${w.map(x=>'⚠︎ '+esc(x)).join('<br>')}</div>`:''}
   <div class="row sp" style="margin-top:8px"><button class="p" data-a="bid">Bod uitbrengen</button><span class="mut">nog ${left} ${left===1?'dag':'dagen'}</span></div></div>`;
 }
 const tenderMini=()=>S.story.tender?`<div class="card tend" style="margin-top:12px"><div class="row sp"><div style="flex:1"><h3 style="margin:0">Aanbesteding</h3><span class="mut">${esc(S.story.tender.o.n)} · nog ${S.story.tender.till-S.day} d</span></div><button class="p" data-a="tab" data-t="rivaal">Bekijken</button></div></div>`:'';

@@ -132,7 +132,7 @@ function phaseList(p){
   const w=run&&!done?[...new Set(f.steps)].filter(s=>canStep(s)):[];
   return`<div class="phs ${done?'done':cur?'cur':''}"><div class="nr">${done?'✓':i+1}</div><div class="tx"><div class="row sp"><b>${f.n}</b><b>${eur(Math.round(f.pay*(1-ADV)/10)*10)}</b></div><small class="mut"><span class="sw" style="background:${MATS[f.mat].c}"></span>${num(f.m2)} m² ${MATS[f.mat].s} · ${f.steps.map(s=>OPS[s].n).join(', ')}</small>
   ${done?`<div class="stars">${STAR(p.st[i])}</div>`:j?`${pbar((j.si+j.prog/j.need[j.si])/j.steps.length*100)}<small class="${S.day>j.deadline?'bad':'mut'}">${S.day>j.deadline?`${S.day-j.deadline} dag(en) te laat`:`nog ${j.deadline-S.day} dag(en)`} · ${esc(j.status)}</small>`:`<br><small class="mut">${f.days} dagen tijd</small>`}
-  ${w.length?`<div class="wl warn">⚠ Je mist nu een machine of vakman voor: ${w.map(s=>OPS[s].n).join(', ')}</div>`:''}</div></div>`}).join('');
+  ${w.length?`<div class="wl warn">⚠︎ Je mist nu een machine of vakman voor: ${w.map(s=>OPS[s].n).join(', ')}</div>`:''}</div></div>`}).join('');
 }
 function projMini(){
  const p=S.project,o=S.projOffer;

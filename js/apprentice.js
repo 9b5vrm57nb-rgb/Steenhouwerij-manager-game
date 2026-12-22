@@ -60,7 +60,7 @@ function endProof(w){
  w.role=CRAFT_ROLE[k];w.loyal=1;w.master=0;w.morale=clamp(w.morale+25,0,100);if(m)m.morale=clamp(m.morale+10,0,100);
  addRep(3);cnt('gezel');confetti();sound('lvl');
  log(`${w.name} is geslaagd voor de meesterproef en is nu ${w.role.toLowerCase()}!`,'ok');
- showModal('Geslaagd!',`<div class="big">⚒</div><p style="text-align:center"><b>${esc(w.name)}</b> slaagt voor de meesterproef en is nu een volwaardige <b>${w.role.toLowerCase()}</b>.${m?` ${esc(m.name)} glundert van trots.`:''}</p><p style="text-align:center">Je krijgt <b>80 XP</b> en extra reputatie. Wie bij jou is opgeleid, blijft trouw: minder vraag naar opslag en bijna nooit ontslag.</p>`,[{l:'Proficiat!',p:1}]);
+ showModal('Geslaagd!',`<div class="big">⚒︎</div><p style="text-align:center"><b>${esc(w.name)}</b> slaagt voor de meesterproef en is nu een volwaardige <b>${w.role.toLowerCase()}</b>.${m?` ${esc(m.name)} glundert van trots.`:''}</p><p style="text-align:center">Je krijgt <b>80 XP</b> en extra reputatie. Wie bij jou is opgeleid, blijft trouw: minder vraag naar opslag en bijna nooit ontslag.</p>`,[{l:'Proficiat!',p:1}]);
  gainXP(80);
 }
 /* Per werkdag: tel begeleide dagen, geef wat oefening (ook als er weinig werk in dat vak is) en maak koppelingen los als de meester weg is. */

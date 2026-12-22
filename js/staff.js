@@ -22,9 +22,9 @@ function workerNote(w){
 }
 function workerRow(w){
  const [t,c]=workerNote(w);
- return pRow('w'+w.id,`${esc(w.name)}${w.loyal?' <span style="color:#e64980" title="Bij jou opgeleid">♥</span>':''}`,`<small>${esc(w.role)}</small><small class="${c}">${t}</small>`,
+ return pRow('w'+w.id,`${esc(w.name)}${w.loyal?' <span style="color:#e64980" title="Bij jou opgeleid">♥︎</span>':''}`,`<small>${esc(w.role)}</small><small class="${c}">${t}</small>`,
   `<span class="mini3" role="img" aria-label="Moraal ${Math.round(w.morale)}, vermoeidheid ${Math.round(w.fat)}, gezondheid ${Math.round(w.health)}">${pbar(w.morale,condC(w.morale))}${pbar(w.fat,w.fat>60?'b':w.fat>35?'w':'g')}${pbar(w.health,condC(w.health))}</span>`,()=>`
-  <div class="row" style="margin:8px 0 4px">${w.loyal?'<span class="chip" style="background:#e64980;color:#fff">♥ Trouw</span>':''}${trChip(w)}${skChips(w)||'<span class="mut">Nog geen vaardigheden</span>'}</div>${w.trait?`<div class="wl mut">${TRAITS[w.trait].d}</div>`:''}
+  <div class="row" style="margin:8px 0 4px">${w.loyal?'<span class="chip" style="background:#e64980;color:#fff">♥︎ Trouw</span>':''}${trChip(w)}${skChips(w)||'<span class="mut">Nog geen vaardigheden</span>'}</div>${w.trait?`<div class="wl mut">${TRAITS[w.trait].d}</div>`:''}
   ${mentorBlock(w)}
   <div class="mut">Loon ${eur(w.wage)}/dag (marktconform ${eur(fair(w))})</div>
   <div class="mut">Moraal ${Math.round(w.morale)}</div>${pbar(w.morale,condC(w.morale))}

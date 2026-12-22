@@ -107,8 +107,6 @@ function goBack(){
 }
 if(isAndroid()){
  try{plug('App').addListener('backButton',goBack)}catch(e){}
- /* paarse kop: lichte tekens bovenaan; witte knoppenbalk: donkere tekens onderaan */
- nat('SystemBars','setStyle',{style:'DARK',bar:'StatusBar'});nat('SystemBars','setStyle',{style:'LIGHT',bar:'NavigationBar'});
 }
 /* Controle bij het testen in de simulator (alleen in een testversie). */
 async function nativeSelfTest(){

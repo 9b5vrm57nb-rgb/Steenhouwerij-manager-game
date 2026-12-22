@@ -71,7 +71,7 @@ function start(d,fromDB){
  window.claude?.hot?.snapshot?.(()=>S);
  render(true);
  if(S.over)showBankrupt();
- if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒</div><p style="text-align:center">Je erft een kleine werkplaats met twee vakmensen, drie machines en ${eur(30000)}.</p><p style="text-align:center">Neem een <b>aanvraag</b> aan, laat je team eraan werken en tik op <b>Innen</b> als ze klaar is.</p><p class="mut" style="text-align:center">De rondleiding wijst je de weg.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}])}
+ if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒︎</div><p style="text-align:center">Je erft een kleine werkplaats met twee vakmensen, drie machines en ${eur(30000)}.</p><p style="text-align:center">Neem een <b>aanvraag</b> aan, laat je team eraan werken en tik op <b>Innen</b> als ze klaar is.</p><p class="mut" style="text-align:center">De rondleiding wijst je de weg.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}])}
  S.offers=S.offers.filter(feasible);if(S.offers.length<3)freshOffers(3);
  offlineCheck();
  if(dailyReady()&&!S.over)showDaily();

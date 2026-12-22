@@ -77,7 +77,7 @@ function finish(j){
  if(late){S.stats.late++;msg+=` ${late} dag(en) te laat, reeks verbroken.`}else if(S.streak>1)msg+=` Reeks op tijd: ${S.streak}!`;
  S.stats.done++;if(j.tpl==='resto')S.stats.resto++;
  {const c=client(j.client),before=TIER(c.rel);{let g=st*5-2;if(g>0&&has('sales'))g*=1.5;c.rel=clamp(c.rel+g-late*6-(q<45?10:0),0,100)}c.jobs++;c.rev+=Math.round(pay);const after=TIER(c.rel);
-  if(after!==before&&c.rel>=25&&['Nieuw','Bekend','Vaste klant','Partner'].indexOf(after)>['Nieuw','Bekend','Vaste klant','Partner'].indexOf(before)){addRep(1);log(`${j.client} is nu ${after.toLowerCase()} van je steenhouwerij!`,'ok');setTimeout(()=>toast(`♥ ${j.client} is nu ${after.toLowerCase()}!`),1500)}}
+  if(after!==before&&c.rel>=25&&['Nieuw','Bekend','Vaste klant','Partner'].indexOf(after)>['Nieuw','Bekend','Vaste klant','Partner'].indexOf(before)){addRep(1);log(`${j.client} is nu ${after.toLowerCase()} van je steenhouwerij!`,'ok');setTimeout(()=>toast(`♥︎ ${j.client} is nu ${after.toLowerCase()}!`),1500)}}
  cnt('done');cnt('tpl_'+j.tpl);if(st===3)cnt('stars3');if(!late)cnt('ontime');
  pay=Math.round(pay);
  S.ready.push({id:j.id,n:j.n,client:j.client,pay,st,d:S.day,xp:Math.round(12+pay/60)});
