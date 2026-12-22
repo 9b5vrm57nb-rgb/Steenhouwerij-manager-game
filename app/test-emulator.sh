@@ -48,7 +48,8 @@ P
 adb uninstall "$ID" > /dev/null; adb install "$RELEASE" > /dev/null; adb logcat -c
 adb shell am start -W -n "$ID/.MainActivity" > /dev/null; sleep 12; foto scherm3
 adb logcat -d | grep -E "FATAL EXCEPTION" && { echo "✗ gewone versie crasht"; exit 1; }
-adb shell pidof "$ID" > /dev/null && echo "✓ gewone versie start"
+adb shell pidof "$ID" > /dev/null || { echo "✗ gewone versie draait niet"; exit 1; }
+echo "✓ gewone versie start"
 # Kleine schermafdrukken in het logboek, zodat je ze ook zonder download kunt bekijken
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow --break-system-packages
 python3 - <<'P'
