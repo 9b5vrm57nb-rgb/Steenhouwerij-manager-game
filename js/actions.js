@@ -8,8 +8,31 @@ function accept(o,direct){
  S.jobs.push(j);cnt('acc_'+o.cl);if(!direct)S.offers=S.offers.filter(x=>x.id!==o.id);
  log(`Opdracht aangenomen: ${o.n} voor ${o.client} (${eur(o.pay)}).`,'');
 }
+/* Wat kost een grote uitgave nu, en hoeveel loon komt er per dag bij? */
+function bigSpend(a,ds){
+ const n=+ds.id;
+ switch(a){
+  case 'hire':{const c=S.cands.find(x=>x.id===n);return c&&[300,c.wage]}
+  case 'ofHire':return[1500,260];
+  case 'stHire':{const o=OFFICE[ds.k];return[o.hire,o.wage]}
+  case 'mbuy':return S.machines.length<slots()&&unl('mach',ds.t)?[MT[ds.t].p,0]:null;
+  case 'mup':{const m=S.machines.find(x=>x.id===n);return m&&[MT[m.type].p*0.4*m.lvl,0]}
+  case 'ubuy':return unl('up',ds.k)?[UPS[ds.k].p*((S.up[ds.k]||0)+1),0]:null;
+  case 'qBuy':return[120000,0];
+  case 'qUp':return[QUP[S.quarry.lvl-1]||0,0];
+ }
+ return null;
+}
+/* Waarschuw één keer voor een uitgave die je kas te krap maakt. Geeft true als er eerst een vraag verschijnt. */
+function warnTight(a,ds){
+ const b=!ds.sure&&bigSpend(a,ds);if(!b||S.cash<b[0])return false;
+ const d=runway(b[0],b[1]);if(d>=SAFE)return false;
+ showModal('Krap bij kas',`<p>Dit kost <b>${eur(b[0])}</b>${b[1]?` en daarna ${eur(b[1])} loon per werkdag`:''}. Daarna kun je je lonen en vaste kosten nog maar <b>${d} ${d===1?'werkdag':'werkdagen'}</b> betalen zonder nieuwe inkomsten.</p><p class="mut">Onder ${eur(-15000)} ga je failliet. Een buffer van minstens ${SAFE} werkdagen is veilig.</p>`,[{l:'Toch doen',f:()=>act(a,{...ds,sure:1})},{l:'Nog even wachten',p:1}]);
+ return true;
+}
 function act(a,ds){
  const n=+ds.id;
+ if(warnTight(a,ds))return;
  switch(a){
   case 'tab':S.tab=ds.t;if(ds.t==='productie')S.seenProd=1;menu(false);window.scrollTo(0,0);break;
   case 'menu':menu(true);return;

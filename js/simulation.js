@@ -81,7 +81,7 @@ function endDay(){
  S.incoming=S.incoming.filter(i=>i.arr>S.day);
  for(const k in S.prices)S.prices[k]=clamp(S.prices[k]*(1+R(-0.015,0.015))+(1-S.prices[k])*0.02,0.75,1.45);
  S.offers=S.offers.filter(o=>o.exp>S.day);
- let rate=(1.2+S.rep/40+Object.values(S.clients).filter(c=>c.rel>=50).length*0.15)*(S.up.website?1.2:1)*(S.up.showroom?1.3:1)*(S.boost.premie?1.3:1)*(S.boost.beurs?1.4:1)*(S.boost.stroom?2:1)*(has('marketing')?1+0.25*ef('marketing'):1)*(weekend(S.day)?0.3:1);
+ let rate=(1.2+S.rep/40+Object.values(S.clients).filter(c=>c.rel>=50).length*0.15)*(S.up.website?1.2:1)*(S.up.showroom?1.3:1)*(S.up.vestiging?1.2:1)*(S.boost.premie?1.3:1)*(S.boost.beurs?1.4:1)*(S.boost.stroom?2:1)*(has('marketing')?1+0.25*ef('marketing'):1)*(weekend(S.day)?0.3:1);
  if(!S.crate&&Math.random()<0.06){S.crate=true;log('Er staat een verrassingspakket voor je klaar!','ok')}
  while(rate>0&&S.offers.length<(S.boost.stroom?14:10)){if(Math.random()<Math.min(1,rate))genOffer();rate-=1}
  for(const j of S.jobs){if(S.day===j.deadline+1)log(`Deadline gemist: ${j.n} voor ${j.client}.`,'bad');if(S.day>j.deadline)addRep(-0.3)}
@@ -97,8 +97,8 @@ function endDay(){
  if(S.cash<-15000&&!S.over){S.over=true;showBankrupt()}
 }
 function weekly(){
- spend('rent',650+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0),'Huur werkplaats');
- const mv=S.machines.reduce((a,m)=>a+MT[m.type].p,0);spend('other',Math.round((120+mv*0.002+S.workers.length*25)*(has('boekhouder')?0.85:1)),'Verzekeringen');
+ spend('rent',rentCost(),'Huur werkplaats');
+ spend('other',insurance(),'Verzekeringen');
  for(const l of S.loans){spend('loan',l.pay,'Aflossing lening');l.left--}
  S.loans=S.loans.filter(l=>l.left>0);
  const w=S.week;const cost=(w.wage||0)+(w.energy||0)+(w.mat||0)+(w.maint||0)+(w.rent||0)+(w.other||0)+(w.loan||0)+(w.invest||0);

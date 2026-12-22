@@ -21,9 +21,22 @@ function log(t,k){S.log.unshift({d:S.day,t,k:k||''});if(S.log.length>120)S.log.p
 function toast(t){const el=$('#toast');el.innerHTML=`<div class="toast">${t}</div>`;clearTimeout(toast.h);toast.h=setTimeout(()=>el.innerHTML='',3200)}
 function spend(cat,a,desc){S.cash-=a;S.week[cat]=(S.week[cat]||0)+a;if(desc)S.led.unshift({d:S.day,t:desc,a:-a});if(S.led.length>80)S.led.pop()}
 function earn(a,desc){S.cash+=a;S.week.rev=(S.week.rev||0)+a;S.stats.rev+=a;S.led.unshift({d:S.day,t:desc,a});if(S.led.length>80)S.led.pop()}
-const addRep=v=>S.rep=clamp(S.rep+v,0,100);
-const cap=()=>60+100*(S.up.opslag||0);
-const slots=()=>4+3*(S.up.hal||0);
+/* Vanaf 70 stijgt je reputatie veel trager (en steeds trager richting 100); verliezen tellen altijd volledig. */
+const REP_SOFT=70;
+function addRep(v){
+ if(v>0){const vol=Math.min(v,Math.max(0,REP_SOFT-S.rep));S.rep+=vol;v-=vol;if(v>0)v*=0.15*((100-S.rep)/(100-REP_SOFT))**2}
+ S.rep=clamp(S.rep+v,0,100);
+}
+/* Vaste kosten: per week (huur, verzekering, leningen) en gemiddeld per werkdag (met lonen). */
+const rentCost=()=>650+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0)+(S.up.vestiging?1500:0);
+const insurance=()=>Math.round((120+S.machines.reduce((a,m)=>a+MT[m.type].p,0)*0.002+S.workers.length*25)*(has('boekhouder')?0.85:1));
+const wageDay=()=>S.workers.reduce((a,w)=>a+w.wage,0)*(S.overtime?1.3125:1)+(S.office.hired?S.office.wage:0)+Object.keys(S.staff).filter(has).reduce((a,k)=>a+S.staff[k].wage,0);
+const fixedDay=()=>wageDay()+(rentCost()+insurance()+S.loans.reduce((a,l)=>a+l.pay,0))/5;
+const SAFE=8;
+/* Hoeveel werkdagen kun je je vaste kosten nog betalen zonder nieuwe inkomsten? */
+const runway=(cost,wage)=>Math.floor(Math.max(0,S.cash+S.ready.reduce((a,r)=>a+r.pay,0)-(cost||0))/Math.max(1,fixedDay()+(wage||0)));
+const cap=()=>60+100*(S.up.opslag||0)+(S.up.vestiging?200:0);
+const slots=()=>4+3*(S.up.hal||0)+(S.up.vestiging?6:0);
 const stockTot=()=>Object.values(S.stock).reduce((a,b)=>a+b,0)+S.incoming.reduce((a,b)=>a+b.m2,0);
 const waste=()=>S.up.software?1.07:1.15;
 const matPrice=(m,sup)=>MATS[m].p*S.prices[m]*SUP[sup].m*(has('aankoper')?1-0.1*ef('aankoper'):1);
@@ -63,7 +76,12 @@ const UNL=[
  {l:5,tpl:['gevel']},
  {l:6,tpl:['resto'],up:['certificaat']},
  {l:8,mach:['waterjet'],tpl:['beeld']},
- {l:15,feat:['groeve']}
+ {l:11,tpl:['schouw']},
+ {l:12,mats:['travertijn'],mach:['draaibank'],tpl:['zuil']},
+ {l:15,feat:['groeve']},
+ {l:17,mats:['onyx'],tpl:['balie']},
+ {l:18,up:['vestiging']},
+ {l:20,up:['export']}
 ];
 function needLvl(kind,k){for(const u of UNL)if((u[kind]||[]).includes(k))return u.l;return 1}
 const unl=(kind,k)=>S.lvl>=needLvl(kind,k);

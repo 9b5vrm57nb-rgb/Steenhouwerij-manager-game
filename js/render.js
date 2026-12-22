@@ -47,7 +47,7 @@ const condC=v=>v>65?'g':v>35?'w':'b';
 function stepChips(j){return j.steps.map((s,i)=>`<span class="chip ${i<j.si?'done':i===j.si?'cur':''}">${OPS[s].n}</span>`).join(' ')}
 function offerWarn(o){const w=[];if(o.req&&!S.up[o.req])w.push('Vereist '+UPS[o.req].n);for(const s of new Set(o.steps)){const c=canStep(s);if(c==='machine')w.push(`${OPS[s].n}: geen machine (${OPS[s].mach.map(t=>MT[t].n).join(' of ')})`);else if(c==='up')w.push(`${OPS[s].n}: vereist ${UPS[OPS[s].req].n}`);else if(c==='skill')w.push(`${OPS[s].n}: niemand met vaardigheid ${SKN[OPS[s].sk]} ${OPS[s].min}+`)}const need=r1(o.m2*waste());if(need>cap())w.push(`Past niet in je opslag (${num(need)} m² nodig, max ${cap()} m²): bouw eerst een opslaghal`);else if(need+S.jobs.filter(j=>!j.mt).reduce((s,j)=>s+j.m2*waste(),0)>cap())w.push(`Samen met je andere opdrachten past dit niet in je opslag (${cap()} m²)`);else if(S.stock[o.mat]<need)w.push(`Te weinig ${MATS[o.mat].s} in voorraad (${num(need)} m² nodig, ${num(S.stock[o.mat])} aanwezig)`);return w}
 
-const MCOLS={zaag:'#339af0',kant:'#fab005',polijst:'#20c997',boucharde:'#845ef7',brander:'#ff6b4a',graveer:'#f06595',cnc:'#5c7cfa',waterjet:'#15aabf'};
+const MCOLS={zaag:'#339af0',kant:'#fab005',polijst:'#20c997',boucharde:'#845ef7',brander:'#ff6b4a',graveer:'#f06595',cnc:'#5c7cfa',waterjet:'#15aabf',draaibank:'#e8590c'};
 function scene(){
  const busy=new Set(S.jobs.map(j=>j.status.includes(' op ')?j.status.split(' op ')[1]:null));
  const bm={};S.jobs.forEach(j=>{if(j.status.includes(' op '))bm[j.status.split(' op ')[1]]=j.mat});
@@ -89,6 +89,7 @@ V.overzicht=()=>{
  S.jobs.filter(j=>j.status.startsWith('Wacht op materiaal')||j.status.startsWith('Geen machine')||j.status.startsWith('Vereist')||j.status.startsWith('Wacht op vakman')).forEach(j=>alerts.push(['warn',`${j.n}: ${j.status}`]));
  S.workers.filter(w=>w.morale<30).forEach(w=>alerts.push(['warn',`${w.name} is ontevreden (moraal ${Math.round(w.morale)})`]));
  S.workers.filter(w=>w.health<60).forEach(w=>alerts.push(['bad',`${w.name}: gezondheid ${Math.round(w.health)}% door stof`]));
+ const rw=runway();if(S.cash>=0&&rw<SAFE)alerts.push([rw<4?'bad':'warn',`Krap bij kas: je kunt je lonen en vaste kosten nog ${rw} ${rw===1?'werkdag':'werkdagen'} betalen zonder nieuwe inkomsten`]);
  if(S.cash<0)alerts.push(['bad','Je kas staat in het rood. Onder −€ 15.000 ga je failliet. Een lening bij de bank kan helpen.']);
  const lateN=S.jobs.filter(j=>S.day>j.deadline).length;
  const tile=(k,big,sub,warn)=>`<button class="tile" data-a="tab" data-t="${k}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg><span><b>${big}</b><small class="${warn?'bad':''}">${sub}</small></span></button>`;
@@ -241,7 +242,9 @@ V.werkplaats=()=>`<div class="sec"><h2>Werkplaats & investeringen</h2></div>
 V.financien=()=>{
  const ws=S.weeks.slice(-8);const lab={wage:'Lonen',mat:'Materiaal',energy:'Energie',maint:'Onderhoud',rent:'Huur',other:'Overige',loan:'Leningen',invest:'Investeringen'};
  const cur=S.week;
+ const rw=runway();
  return`<div class="sec"><h2>Financiën</h2></div>
+ <div class="card" style="margin-bottom:12px"><div class="row sp"><h3>Buffer</h3><b class="${rw<4?'bad':rw<SAFE?'warn':'ok'}">${rw>99?'99+':rw} werkdagen</b></div>${pbar(rw/20*100,rw<4?'b':rw<SAFE?'w':'g')}<div class="mut">Zo lang kun je alles betalen zonder nieuwe inkomsten. Vaste kosten: ${eur(fixedDay())} per werkdag, waarvan ${eur(wageDay())} loon. Mik op minstens ${SAFE} dagen.</div></div>
  <div class="grid"><div class="card"><h3>Kasverloop (laatste ${S.hist.length} dagen)</h3><canvas id="c2"></canvas></div>
  <div class="card"><h3>Deze week tot nu</h3><table><tbody><tr><td>Omzet</td><td class="n ok">${eur(cur.rev||0)}</td></tr>${Object.keys(lab).filter(k=>cur[k]).map(k=>`<tr><td>${lab[k]}</td><td class="n bad">${eur(-cur[k])}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="sec"><h2>Weekresultaten</h2></div>
@@ -306,11 +309,12 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <dt>Frijnen</dt><dd>Typisch voor arduin: met een beitel fijne evenwijdige groefjes kappen. Vakwerk met de hand.</dd>
  <dt>Boucharderen</dt><dd>Met een hamer met puntjes een ruw, stroef oppervlak maken. Goed voor buiten en trappen.</dd>
  <dt>Vlammen</dt><dd>Een vlam laat de toplaag van graniet afspringen. Ruw en antislip.</dd>
+ <dt>Draaien</dt><dd>Een blok steen draait rond terwijl een beitel of diamantschijf er een zuil, baluster of vaas uit haalt.</dd>
  <dt>Graveren</dt><dd>Letters en motieven inbrengen, met zandstraal, CNC of beitel. Nodig voor grafmonumenten en gedenkplaten.</dd>
  <dt>Kwartsstof</dt><dd>Zandsteen, kwartsiet en graniet bevatten veel kwarts. Het fijne stof kan longziekte (silicose) veroorzaken. Natbewerking, afzuiging en FFP3-maskers beschermen je team.</dd>
  </dl></div>
  <div class="sec"><h2>Tips om te starten</h2></div>
- <div class="card help"><p>1. Neem de eenvoudige arduin-opdrachten aan: die kun je meteen maken.</p><p>2. Tik op Bestel wat ik nodig heb (bij Voorraad of Productie) om ontbrekende steen meteen te bestellen. Arduin komt van de groeve in Henegouwen: dat is het goedkoopst.</p><p>Bij een offerte is +10% bijna altijd veilig. +35% lukt vooral bij vaste klanten of met een hoge reputatie.</p><p>3. Je zaag wordt snel de bottleneck: upgrade hem of koop een tweede.</p><p>4. Investeer vroeg in beschermingsmiddelen (€ 1.200): goedkoop en het voorkomt boetes.</p><p>5. Wil je grafmonumenten maken? Koop een graveerkast en neem een graveur aan. In oktober (voor Allerheiligen) zijn ze veel gevraagd.</p><p class="mut">Prijzen en tijden zijn vereenvoudigd voor het spel.</p></div>`;
+ <div class="card help"><p>1. Neem de eenvoudige arduin-opdrachten aan: die kun je meteen maken.</p><p>2. Tik op Bestel wat ik nodig heb (bij Voorraad of Productie) om ontbrekende steen meteen te bestellen. Arduin komt van de groeve in Henegouwen: dat is het goedkoopst.</p><p>Bij een offerte is +10% bijna altijd veilig. +35% lukt vooral bij vaste klanten of met een hoge reputatie.</p><p>3. Je zaag wordt snel de bottleneck: upgrade hem of koop een tweede.</p><p>Hou altijd een buffer van minstens 8 werkdagen in kas (zie Financiën): te snel uitbreiden is de snelste weg naar een faillissement.</p><p>4. Investeer vroeg in beschermingsmiddelen (€ 1.200): goedkoop en het voorkomt boetes.</p><p>5. Wil je grafmonumenten maken? Koop een graveerkast en neem een graveur aan. In oktober (voor Allerheiligen) zijn ze veel gevraagd.</p><p class="mut">Prijzen en tijden zijn vereenvoudigd voor het spel.</p></div>`;
 
 function render(force){
  header();

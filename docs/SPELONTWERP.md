@@ -16,6 +16,8 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 | Graniet | 120 | 1,5 | 1,5% | hoog | 2 |
 | Zandsteen | 55 | 0,7 | 4% | zeer hoog | 3 |
 | Kwartsiet | 160 | 1,8 | 2% | zeer hoog | 4 |
+| Travertijn | 85 | 0,7 | 4% | zeer laag | 12 |
+| Onyx | 260 | 0,75 | 6% | zeer laag | 17 |
 
 ## Niveaus en ontgrendelingen
 | Niveau | Ontgrendeld |
@@ -28,11 +30,18 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 | 6 | Restauraties; sales manager |
 | 8 | Waterstraalsnijder, beeldhouwwerk |
 | 10 | Volgende generatie mogelijk |
+| 11 | Schouwmantels |
+| 12 | Travertijn, draaibank, zuilen & balusters |
 | 15 | Eigen groeve |
+| 17 | Onyx, verlichte onthaalbalies |
+| 18 | Tweede vestiging |
+| 20 | Exportafdeling |
 
 ## Systemen
 - **Offertes**: −10% tot +35%; kans hangt af van klanttype, reputatie, band met de klant en bonussen. Tegenbod mogelijk.
 - **Snel bestellen**: vult aan wat aangenomen opdrachten te kort komen (arduin bij de groeve, de rest bij de groothandel), op Voorraad, Productie en na een getekende offerte.
+- **Reputatie**: tot 70 vol tempo, daarboven winst × 0,15 × ((100 − reputatie)/30)². Verlies telt altijd volledig.
+- **Kasbuffer**: aantal werkdagen dat je vaste kosten betaald zijn; onder 8 dagen waarschuwing, ook vóór een grote uitgave.
 - **Klanten**: Nieuw → Bekend (25) → Vaste klant (50) → Partner (75).
 - **Kantoor**: verkoper, boekhouder, marketeer, aankoper, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
 - **Vakmensen**: vaardigheden 0–5, karakter (Snel, Perfectionist, Leergierig, IJzersterk, Zorgvuldig, Gezellig), moraal, vermoeidheid, gezondheid.

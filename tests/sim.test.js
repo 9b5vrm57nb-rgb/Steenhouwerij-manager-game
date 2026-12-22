@@ -176,4 +176,40 @@ test('reservekopie: ongeldige of kwaadwillige kopie raakt je spel niet', () => {
   assert.ok(g.run(`readBackup(${JSON.stringify(oud)})`));
 });
 
+test('reputatie: tot 70 vlot, daarboven traag, verlies telt volledig', () => {
+  const g = loadGame();
+  g.run('S.rep=50;addRep(4)');
+  assert.strictEqual(g.S.rep, 54);
+  g.run('S.rep=68;addRep(4)');
+  assert.ok(g.S.rep > 70 && g.S.rep < 71);
+  g.run('S.rep=90;addRep(4)');
+  assert.ok(g.S.rep > 90 && g.S.rep < 90.5);
+  g.run('S.rep=90;addRep(-4)');
+  assert.strictEqual(g.S.rep, 86);
+});
+
+test('kaswaarschuwing: vraagt bevestiging, en daarna lukt het', () => {
+  const g = loadGame();
+  g.run("modalQ.length=0;modalOpen=false;S.cash=7600;act('ubuy',{k:'afzuiging'})");
+  assert.ok(!g.S.up.afzuiging, 'eerst een vraag');
+  assert.ok(g.run("$('#modal').innerHTML.includes('Krap bij kas')"));
+  g.run("act('ubuy',{k:'afzuiging',sure:1})");
+  assert.strictEqual(g.S.up.afzuiging, 1);
+  g.run("S.cash=90000;act('ubuy',{k:'nat'})");
+  assert.strictEqual(g.S.up.nat, 1, 'geen vraag met genoeg buffer');
+});
+
+test('nieuwe inhoud: zuilen na niveau 12 met draaibank, oude saves krijgen de nieuwe steen', () => {
+  const g = loadGame();
+  g.run("S.rep=80;S.lvl=20;S.up.hal=2;S.offers=[]");
+  assert.strictEqual(g.run("genOffer(false,'zuil')"), null, 'niet zonder draaibank');
+  g.run("addMachine('draaibank');S.workers[0].sk.cnc=3;S.workers[0].sk.kappen=3");
+  for (const t of ['zuil', 'schouw', 'balie']) assert.ok(g.run(`feasible(genOffer(false,'${t}'))`), t);
+  g.run("S.stock.onyx=99;S.jobs=[];accept(S.offers.find(o=>o.tpl==='balie'));for(let i=0;i<600&&!S.stats.done;i++){modalQ.length=0;tick()}");
+  assert.ok(g.S.stats.done >= 1, 'balie raakt klaar');
+  g.run('delete S.stock.onyx;delete S.prices.onyx;migrate()');
+  assert.strictEqual(g.S.stock.onyx, 0);
+  assert.strictEqual(g.S.prices.onyx, 1);
+});
+
 console.log(`\n${passed} test(s) geslaagd`);

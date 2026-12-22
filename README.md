@@ -16,8 +16,8 @@ Het spel bewaart automatisch in de browser (localStorage). Via Meer → Reservek
 
 ## Wat zit erin
 
-- **Opdrachten**: 13 soorten (vensterbanken, dorpels, werkbladen, grafmonumenten, gevels, restauraties, beeldhouwwerk, kerstcadeaus …) op 6 steensoorten.
-- **Productie**: echte bewerkingen (zagen, randafwerking, zoeten, polijsten, frijnen, boucharderen, vlammen, graveren, uitsparingen, plaatsen) op 8 soorten machines.
+- **Opdrachten**: 16 soorten (vensterbanken, dorpels, werkbladen, grafmonumenten, gevels, restauraties, beeldhouwwerk, kerstcadeaus …) op 8 steensoorten.
+- **Productie**: echte bewerkingen (zagen, randafwerking, zoeten, polijsten, frijnen, boucharderen, vlammen, graveren, uitsparingen, plaatsen) op 9 soorten machines.
 - **Offertes**: je kiest zelf je prijs; hoe hoger, hoe kleiner de kans dat de klant tekent.
 - **Personeel**: vakmensen met vaardigheden, karakter, moraal, vermoeidheid en gezondheid (kwartsstof!), plus een kantoor met verkoper, boekhouder, marketeer, aankoper, werkvoorbereider, preventieadviseur en sales manager.
 - **Progressie**: niveaus (snel tot 10, daarna trager, zonder maximum), ontgrendelingen, missies, doelen, vaste klanten, dagelijkse beloning, bonussen, speciale weken, een concurrent, een eigen groeve (niveau 15) en een volgende generatie met erfgoedpunten.

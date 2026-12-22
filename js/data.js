@@ -8,7 +8,9 @@ const MATS={
  graniet:{n:'Graniet',s:'Graniet',p:120,h:1.5,brk:0.015,q:0.8,c:'#2a2a2e'},
  zandsteen:{n:'Zandsteen',s:'Zandsteen',p:55,h:0.7,brk:0.04,q:1.0,c:'#c8a26a'},
  kalksteen:{n:'Franse kalksteen',s:'Kalksteen',p:75,h:0.75,brk:0.03,q:0.15,c:'#e3d7b6'},
- kwartsiet:{n:'Kwartsiet',s:'Kwartsiet',p:160,h:1.8,brk:0.02,q:1.0,c:'#b9c3c6'}
+ kwartsiet:{n:'Kwartsiet',s:'Kwartsiet',p:160,h:1.8,brk:0.02,q:1.0,c:'#b9c3c6'},
+ travertijn:{n:'Travertijn',s:'Travertijn',p:85,h:0.7,brk:0.04,q:0.1,c:'#d8bf94'},
+ onyx:{n:'Onyx (doorschijnend)',s:'Onyx',p:260,h:0.75,brk:0.06,q:0.05,c:'#e8a94f'}
 };
 const OPS={
  zagen:{n:'Zagen',mach:['zaag','waterjet','cnc'],sk:'zagen',b:0.9,d:1},
@@ -18,6 +20,7 @@ const OPS={
  frijnen:{n:'Frijnen (hand)',mach:null,sk:'kappen',b:2.4,d:1.5,min:1},
  boucharderen:{n:'Boucharderen',mach:['boucharde'],sk:'kappen',b:1.0,d:1.2},
  vlammen:{n:'Vlammen',mach:['brander'],sk:'polijsten',b:0.5,d:0.3},
+ draaien:{n:'Draaien',mach:['draaibank'],sk:'cnc',b:2.2,d:0.6,min:1},
  uitsparing:{n:'Uitsparing spoelbak',mach:['cnc','waterjet'],sk:'cnc',b:5,fx:1,d:0.4,min:1},
  graveren:{n:'Graveren',mach:['graveer','cnc'],sk:'graveren',b:6,fx:1,d:0.4,min:1},
  kappen:{n:'Profiel kappen (hand)',mach:null,sk:'kappen',b:4,d:2,min:2},
@@ -33,7 +36,8 @@ const MT={
  brander:{n:'Vlambrander',p:2500,d:'Gevlamd graniet: de hitte laat de toplaag afspringen.'},
  graveer:{n:'Zandstraal-graveerkast',p:6500,d:'Straalt letters en motieven in de steen.'},
  cnc:{n:'CNC-bewerkingscentrum',p:48000,sp:1.2,d:'Computergestuurd frezen: uitsparingen, randen, graveren en zagen.'},
- waterjet:{n:'Waterstraalsnijder',p:65000,sp:1.6,d:'Snijdt met water en abrasief: vrije vormen, bijna geen breuk.'}
+ waterjet:{n:'Waterstraalsnijder',p:65000,sp:1.6,d:'Snijdt met water en abrasief: vrije vormen, bijna geen breuk.'},
+ draaibank:{n:'Draaibank (CNC)',p:85000,d:'Draait zuilen, balusters en vazen uit één blok steen.'}
 };
 const UPS={
  afzuiging:{n:'Stofafzuiging',p:6000,d:'Zuigt fijn stof af aan de machines: 60% minder stofblootstelling.'},
@@ -47,26 +51,31 @@ const UPS={
  showroom:{n:'Showroom',p:20000,d:'+30% aanvragen, particulieren betalen 10% meer.'},
  bestelwagen:{n:'Bestelwagen met kraan',p:35000,d:'Nodig voor opdrachten met plaatsing ter plaatse.'},
  certificaat:{n:'Erkenning restauratie',p:5000,d:'Toegang tot restauratie van monumenten (je hebt ook een steenkapper nodig).'},
- zonnepanelen:{n:'Zonnepanelen',p:18000,d:'Energiekosten van machines −50%.'}
+ zonnepanelen:{n:'Zonnepanelen',p:18000,d:'Energiekosten van machines −50%.'},
+ vestiging:{n:'Tweede vestiging',p:250000,d:'+6 machineplaatsen, +200 m² opslag en +20% aanvragen. Kost € 1.500 extra huur per week.'},
+ export:{n:'Exportafdeling',p:90000,d:'Aannemers en instellingen uit het buitenland: hun opdrachten betalen 15% meer.'}
 };
 const SUP={
  groothandel:{n:'Natuursteengroothandel',m:1.15,days:2,min:1,mats:null},
  groeve:{n:'Groeve in Henegouwen',m:0.9,days:3,min:5,mats:['arduin']},
- import:{n:'Directe import (container)',m:0.8,days:12,min:20,mats:['marmer','graniet','zandsteen','kalksteen','kwartsiet']}
+ import:{n:'Directe import (container)',m:0.8,days:12,min:20,mats:['marmer','graniet','zandsteen','kalksteen','kwartsiet','travertijn','onyx']}
 };
 const fin=(m,o)=>{o=o.filter(f=>f!=='vlammen'||m==='graniet'||m==='kwartsiet');const ok=S?o.filter(f=>!canStep(f)):o;return pick(ok.length?ok:o)};
 const TPL=[
- {id:'vensterbank',n:'Vensterbanken',mats:['arduin','marmer','graniet','kalksteen'],m2:[0.8,3],dl:[8,16],cl:'part',min:0,w:10,easy:1,st:m=>['zagen','kanten',fin(m,['polijsten','zoeten'])]},
+ {id:'vensterbank',n:'Vensterbanken',mats:['arduin','marmer','graniet','kalksteen','travertijn'],m2:[0.8,3],dl:[8,16],cl:'part',min:0,w:10,easy:1,st:m=>['zagen','kanten',fin(m,['polijsten','zoeten'])]},
  {id:'dorpel',n:'Dorpels',mats:['arduin','graniet'],m2:[0.5,2],dl:[7,14],cl:'part',min:0,w:9,easy:1,st:m=>['zagen','kanten',fin(m,['zoeten','frijnen','boucharderen','zoeten'])]},
  {id:'trap',n:'Traptreden',mats:['arduin','marmer','graniet'],m2:[2,6],dl:[12,24],cl:'part',min:5,w:7,st:m=>['zagen','kanten',fin(m,['zoeten','polijsten','vlammen'])].concat(!canStep('plaatsen')&&Math.random()<0.4?['plaatsen']:[])},
  {id:'werkblad',n:'Keukenwerkblad',mats:['graniet','marmer','kwartsiet','arduin'],m2:[2,5],dl:[12,24],cl:'part',min:8,w:8,st:m=>{const s=['zagen','kanten',fin(m,['polijsten','zoeten'])];if(!canStep('uitsparing')&&Math.random()<0.7)s.push('uitsparing');if(!canStep('plaatsen')&&Math.random()<0.5)s.push('plaatsen');return s}},
- {id:'badkamer',n:'Badkamermeubel & douchevloer',mats:['marmer','kwartsiet','graniet'],m2:[1,3],dl:[10,20],cl:'part',min:15,w:5,st:m=>['zagen','kanten','polijsten','uitsparing']},
- {id:'vloer',n:'Vloertegels op maat',mats:['arduin','marmer','kalksteen','graniet'],m2:[10,40],dl:[15,32],cl:'aann',min:10,w:6,st:m=>['zagen',fin(m,['zoeten','polijsten','boucharderen','zoeten'])]},
+ {id:'badkamer',n:'Badkamermeubel & douchevloer',mats:['marmer','kwartsiet','graniet','travertijn','onyx'],m2:[1,3],dl:[10,20],cl:'part',min:15,w:5,st:m=>['zagen','kanten','polijsten','uitsparing']},
+ {id:'vloer',n:'Vloertegels op maat',mats:['arduin','marmer','kalksteen','graniet','travertijn'],m2:[10,40],dl:[15,32],cl:'aann',min:10,w:6,st:m=>['zagen',fin(m,['zoeten','polijsten','boucharderen','zoeten'])]},
  {id:'terras',n:'Terrastegels',mats:['arduin','graniet','zandsteen'],m2:[15,50],dl:[15,35],cl:'aann',min:12,w:6,se:mo=>(mo>=2&&mo<=7)?1.7:(mo>=10||mo<=1)?0.3:1,st:m=>['zagen',fin(m,['vlammen','boucharderen','frijnen'])]},
  {id:'graf',n:'Grafmonument',mats:['graniet','arduin','marmer'],m2:[1.5,4],dl:[15,30],cl:'part',min:5,w:5,se:mo=>mo===9?3.5:mo===8?1.8:1,st:m=>['zagen','kanten','polijsten','graveren']},
  {id:'gedenk',n:'Gedenkplaat',mats:['arduin','marmer'],m2:[0.3,1],dl:[7,15],cl:'inst',min:5,w:4,st:m=>['zagen',fin(m,['zoeten','polijsten']),'graveren']},
  {id:'gevel',n:'Gevelbekleding',mats:['arduin','kalksteen','zandsteen'],m2:[20,60],dl:[25,45],cl:'aann',min:30,w:4,se:mo=>(mo>=11||mo<=1)?0.6:1,st:m=>['zagen','kanten',fin(m,['zoeten','boucharderen'])]},
  {id:'resto',n:'Restauratie monument',mats:['zandsteen','kalksteen','arduin'],m2:[3,12],dl:[30,60],cl:'inst',min:40,w:3,req:'certificaat',st:m=>['zagen','kappen','frijnen']},
+ {id:'schouw',n:'Schouwmantel',mats:['marmer','arduin','kalksteen','travertijn'],m2:[1.5,4],dl:[18,32],cl:'part',min:45,w:4,se:mo=>(mo>=8||mo<=1)?1.6:0.8,st:m=>['zagen','kappen',fin(m,['polijsten','zoeten'])]},
+ {id:'zuil',n:'Zuilen & balusters',mats:['marmer','arduin','kalksteen','travertijn'],m2:[4,14],dl:[22,42],cl:'inst',min:55,w:5,st:m=>['zagen','draaien',fin(m,['polijsten','zoeten'])]},
+ {id:'balie',n:'Verlichte onthaalbalie',mats:['onyx'],m2:[3,8],dl:[22,40],cl:'aann',min:65,w:4,st:m=>['zagen','kanten','polijsten']},
  {id:'kerst',n:'Kerstcadeaus in steen',mats:['arduin','marmer'],m2:[0.3,1.2],dl:[5,10],cl:'part',min:0,w:0,st:m=>['zagen',fin(m,['zoeten','polijsten'])]},
  {id:'beeld',n:'Beeldhouwwerk / fontein',mats:['marmer','zandsteen','kalksteen'],m2:[0.5,2],dl:[30,50],cl:'part',min:55,w:2,st:m=>['zagen','beeldhouwen',m==='marmer'?'polijsten':'zoeten']}
 ];

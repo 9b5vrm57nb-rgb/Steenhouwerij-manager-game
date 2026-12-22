@@ -151,6 +151,7 @@ function genOffer(easy,force){
  const hours=estHours(steps,mat,m2);
  let pay=m2*MATS[mat].p*1.25+hours*CL[t.cl].r;
  if(t.cl==='part'&&S.up.showroom)pay*=1.1;
+ if(t.cl!=='part'&&S.up.export)pay*=1.15;
  pay*=R(0.9,1.2)*(0.9+S.rep/600)*(S.boost.vip?1.25:1)*(S.boost.gouden?1.2:1)*(S.boost.prijsoorlog?0.85:1)*(1+Math.min(0.5,S.legacy.pts*0.01))*(1+cr/1000);
  pay=Math.round(pay/10)*10;
  const days=Math.max(RI(t.dl[0],t.dl[1]),Math.ceil(hours/6)+3)+(cr>=50?3:0);
