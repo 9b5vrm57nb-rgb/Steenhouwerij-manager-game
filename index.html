@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steenhouwerij Manager</title>
+<meta name="claude:search" content="Een managementspel in de browser waarin je een steenhouwerij runt. Je neemt opdrachten aan zoals werkbladen, dorpels, grafmonumenten en restauraties, koopt natuursteen in, plant zagen, polijsten en frijnen op machines, en neemt vakmensen aan. Tycoon-simulatie met een blauwsteen-look, financiën, stofveiligheid en doelen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+ <div class="hw">
+  <div class="top">
+   <button class="burger" id="burger" aria-label="Menu openen" aria-expanded="false"><span></span></button>
+   <div class="ttl"><small>Steenhouwerij Manager</small><h1 id="hTitle">Overzicht</h1></div>
+   <div class="spd" role="group" aria-label="Snelheid">
+    <button id="sp0" data-s="0" aria-label="Pauze">❚❚</button>
+    <button id="sp1" data-s="1" aria-label="Normaal">▶</button>
+    <button id="sp2" data-s="2" aria-label="Snel">▶▶</button>
+    <button id="sp4" data-s="4" aria-label="Zeer snel">▶▶▶</button>
+   </div>
+  </div>
+  <div class="pills">
+   <div class="pill" id="cashPill"><small>Kas</small><b id="hCash">–</b></div>
+   <div class="pill"><small id="hDay">Datum</small><b id="hDate">–</b></div>
+   <div class="pill"><small>Reputatie</small><b id="hRep">–</b></div>
+   <div class="pill d"><small id="hLvl">Niveau 1</small><b id="hTeam">–</b><div class="lb"><i id="hXp"></i></div></div>
+  </div>
+ </div>
+</header>
+<div class="drawer-bg" id="dbg"></div>
+<aside class="drawer" id="drawer" aria-label="Menu">
+ <div class="dh"><h2>Mijn steenhouwerij</h2><p id="dSub"></p></div>
+ <nav class="dl" id="tabs"></nav>
+ <div class="df"><button data-a="snd" id="sndBtn">Geluid</button><button data-a="save">Bewaren</button><button data-a="new">Nieuw spel</button></div>
+</aside>
+
+<main id="main"><p>Laden…</p></main>
+<div id="modal"></div>
+<div id="toast"></div>
+<div class="fx" id="fx"></div>
+
+<script src="js/data.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/creation.js"></script>
+<script src="js/save.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

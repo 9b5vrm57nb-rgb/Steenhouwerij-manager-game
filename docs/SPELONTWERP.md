@@ -1,0 +1,46 @@
+# Spelontwerp – Steenhouwerij Manager
+
+## Kernlus
+Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machines en met de hand → opdracht klaar → innen → investeren in machines, mensen en veiligheid → hoger niveau → nieuwe ontgrendelingen.
+
+## Tijd
+- 1 speldag = 8 werkuren (10 met overuren). Weekends: geen productie, deadlines lopen door.
+- Lonen per werkdag; huur, verzekering en leningen op maandag.
+
+## Steensoorten
+| Steen | Prijs/m² | Hardheid | Breuk | Kwartsstof | Niveau |
+|---|---|---|---|---|---|
+| Arduin | 65 | 1,0 | 2% | laag | 1 |
+| Marmer | 95 | 0,8 | 5% | zeer laag | 1 |
+| Kalksteen | 75 | 0,75 | 3% | zeer laag | 1 |
+| Graniet | 120 | 1,5 | 1,5% | hoog | 2 |
+| Zandsteen | 55 | 0,7 | 4% | zeer hoog | 3 |
+| Kwartsiet | 160 | 1,8 | 2% | zeer hoog | 4 |
+
+## Niveaus en ontgrendelingen
+| Niveau | Ontgrendeld |
+|---|---|
+| 1 | Arduin, marmer, kalksteen; brugzaag, kantenpolijst, vlakpolijst, boucharde, vlambrander; vensterbanken, dorpels, trappen, vloeren; verkoper |
+| 2 | Graniet, graveerkast, grafmonumenten, gedenkplaten, werkbladen; boekhouder |
+| 3 | Zandsteen, terrassen, bestelwagen, zonnepanelen; marketeer |
+| 4 | Kwartsiet, CNC, badkamers, showroom; aankoper |
+| 5 | Gevelbekleding; werkvoorbereider, preventieadviseur |
+| 6 | Restauraties; sales manager |
+| 8 | Waterstraalsnijder, beeldhouwwerk |
+| 10 | Volgende generatie mogelijk |
+| 15 | Eigen groeve |
+
+## Systemen
+- **Offertes**: −10% tot +35%; kans hangt af van klanttype, reputatie, band met de klant en bonussen. Tegenbod mogelijk.
+- **Klanten**: Nieuw → Bekend (25) → Vaste klant (50) → Partner (75).
+- **Kantoor**: verkoper, boekhouder, marketeer, aankoper, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
+- **Vakmensen**: vaardigheden 0–5, karakter (Snel, Perfectionist, Leergierig, IJzersterk, Zorgvuldig, Gezellig), moraal, vermoeidheid, gezondheid.
+- **Veiligheid**: kwartsstof schaadt de gezondheid; afzuiging, natbewerking en PBM beschermen; maandelijkse inspectie.
+- **Missies**: 3 tegelijk, 1 per dag vervangen.
+- **Dagbeloning**: 7-dagenkalender, dag 7 = schatkist.
+- **Bonussen**: Turbo, Gouden deal, Klantenstroom, Meestershand, Koffie & koeken, Monteur.
+- **Speciale weken**: Lentebeurs (april), Bouwverlof-drukte (juli), Allerheiligen-rush (oktober), Kerstmarkt (december).
+- **Concurrent**: Van Rompaey kaapt aanvragen weg en start prijsoorlogen; reclamecampagnes helpen.
+- **Groeve**: 6/12/20 m² per werkdag aan € 15/m², overschot wordt verkocht.
+- **Offline opbrengst**: max. 8 uur, op basis van recente winst.
+- **Volgende generatie**: vanaf niveau 10; erfgoedpunten = omzet/€ 50.000 + niveaus boven 9. Elk punt +1% prijzen (max 50%) en € 1.000 startkapitaal.

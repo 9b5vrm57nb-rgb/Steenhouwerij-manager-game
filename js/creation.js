@@ -1,0 +1,131 @@
+/* Steenhouwerij Manager – creation.js
+ * Aanmaken van werknemers, machines en aanvragen; verkoper, aankoper, groeve, concurrent, rondleiding en offline opbrengst.
+ * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
+ */
+function mkWorker(role,sk,name){
+ const w={id:id(),name:name||pick(FN)+' '+pick(LN),role,sk:Object.assign({zagen:0,polijsten:0,kappen:0,cnc:0,graveren:0,plaatsen:0},sk),xp:{},morale:70,fat:0,health:100,off:0,why:'',hrs:0};
+ w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):'';
+ w.wage=Math.round(fair(w)*R(0.92,1.08));return w;
+}
+function genCands(){
+ S.cands=[];const n=RI(3,5);
+ for(let i=0;i<n;i++){const role=pick(Object.keys(ROLES));const sk={};for(const k in ROLES[role])sk[k]=RI(ROLES[role][k][0],ROLES[role][k][1]);S.cands.push(mkWorker(role,sk))}
+}
+function addMachine(type,cond){S.machines.push({id:id(),type,lvl:1,cond:cond||100,broken:false,used:0})}
+function estHours(steps,mat,m2){return steps.reduce((a,s)=>{const o=OPS[s];return a+o.b*(o.fx?1:m2)*(o.nh?1:MATS[mat].h)},0)}
+function tplOk(x){for(let i=0;i<10;i++){const ms=x.mats.filter(m=>unl('mats',m));if(!ms.length)return false;if(x.st(pick(ms)).every(s=>!canStep(s)))return true}return false}
+const feasible=o=>(!o.req||S.up[o.req])&&o.steps.every(s=>!canStep(s))&&o.m2*waste()<=cap();
+function officeDeal(o){
+ const of=S.office,c=client(o.client);of.st.offers++;
+ const p=Math.min(1,chance(o,of.mk)+0.04*of.lvl+(has('sales')?0.1*ef('sales'):0));
+ if(Math.random()<p){o.pay=Math.round(o.pay*(1+of.mk)/10)*10;accept(o);of.st.won++;of.st.val+=o.pay;log(`${of.name} (verkoper) sloot een deal: ${o.n} voor ${o.client}, ${eur(o.pay)}.`,'ok');if(of.mk<0)c.rel=clamp(c.rel+4,0,100)}
+ else{S.offers=S.offers.filter(x=>x!==o);of.st.lost++;c.rel=clamp(c.rel-1,0,100)}
+ of.xp++;if(of.lvl<5&&of.xp>=12*of.lvl){of.xp=0;of.lvl++;log(`${of.name} is een betere verkoper geworden (niveau ${of.lvl}).`,'ok')}
+}
+function officeBuy(){
+ const need={};S.jobs.forEach(j=>{if(!j.mt)need[j.mat]=(need[j.mat]||0)+j.m2*waste();if(j.extra)need[j.mat]=(need[j.mat]||0)+j.extra});
+ for(const m in need){
+  const inc=S.incoming.filter(i=>i.mat===m).reduce((a,b)=>a+b.m2,0);let q=Math.ceil(need[m]-S.stock[m]-inc);if(q<=0)continue;
+  const sup=m==='arduin'?'groeve':'groothandel';q=Math.max(q,SUP[sup].min);
+  if(stockTot()+q>cap())q=Math.floor(cap()-stockTot());if(q<SUP[sup].min)continue;
+  const cst=matPrice(m,sup)*q;if(S.cash-cst<2000)continue;
+  const who=has('aankoper')?S.staff.aankoper.name:S.office.name;spend('mat',cst,`${q} m² ${MATS[m].s} (besteld door ${who})`);S.incoming.push({mat:m,m2:q,arr:S.day+SUP[sup].days});cnt('buy_'+m,q);log(`${who} bestelde ${q} m² ${MATS[m].s}.`,'');
+ }
+}
+function loadDays(o){
+ const h={};const add=(s,v)=>h[s]=(h[s]||0)+Math.max(0,v);
+ S.jobs.forEach(j=>{for(let i=j.si;i<j.steps.length;i++)add(j.steps[i],j.need[i]-(i===j.si?j.prog:0))});
+ if(o)o.steps.forEach(s=>{const p=OPS[s];add(s,p.b*(p.fx?1:o.m2)*(p.nh?1:MATS[o.mat].h))});
+ const ws=S.workers.filter(w=>w.off<=0);if(!ws.length)return 99;
+ let tot=0,mx=0;
+ for(const s in h){const p=OPS[s];const el=ws.filter(w=>w.sk[p.sk]>=(p.min||0));if(!el.length)return 99;
+  const sp=el.reduce((a,w)=>a+0.6+0.15*w.sk[p.sk],0);let d=h[s]/(sp*7);
+  if(p.mach){const nm=S.machines.filter(m=>p.mach.includes(m.type)&&!m.broken).length;if(!nm)return 99;d=Math.max(d,h[s]/(nm*7*0.9))}
+  mx=Math.max(mx,d);tot+=h[s]}
+ return Math.max(mx,tot/(ws.length*7*0.9))*1.4;
+}
+function officeHour(){
+ const of=S.office;
+ if(has('aankoper')||(of.hired&&of.on&&of.buy))officeBuy();
+ if(!of.hired||!of.on)return;
+ let n=0;
+ for(const o of [...S.offers].sort((a,b)=>b.pay-a.pay)){
+  if(S.jobs.length>=of.max||n>=(has('sales')?3:2))break;
+  if(!feasible(o))continue;
+  const need=o.m2*waste()+S.jobs.filter(j=>!j.mt).reduce((s,j)=>s+j.m2*waste(),0)+(stockTot()-S.stock[o.mat]);if(need>cap())continue;
+  if(loadDays(o)+2>o.days)continue;
+  const short=Math.max(0,o.m2*waste()-S.stock[o.mat]);if(short*matPrice(o.mat,o.mat==='arduin'?'groeve':'groothandel')>S.cash-3000)continue;
+  officeDeal(o);n++;
+ }
+}
+const QPROD=[6,12,20],QUP=[60000,100000];
+function quarryDay(){
+ const q=S.quarry;if(!q.owned)return;
+ const prod=QPROD[q.lvl-1];spend('mat',prod*15,'Ontginning groeve');
+ const waiting=S.jobs.some(j=>!j.mt&&j.mat!==q.mat);
+ const room=waiting?0:Math.max(0,Math.min(cap()-stockTot(),cap()*0.5-S.stock[q.mat]));const keep=Math.min(prod,room);
+ S.stock[q.mat]=r1(S.stock[q.mat]+keep);q.tot+=prod;
+ const sur=r1(prod-keep);
+ if(sur>0&&q.sell){const v=Math.round(sur*MATS[q.mat].p*S.prices[q.mat]*0.8);earn(v,`Overschot groeve verkocht (${sur} m²)`);q.sold+=v}
+}
+function rivalDay(){
+ const r=S.rival;r.rep=clamp(r.rep+R(-0.3,0.6)+(r.rep<25+S.lvl*5?0.2:-0.3),5,95);
+ if(r.cd>0)r.cd--;
+ if(sopt('marketing')&&r.cd<=0&&r.rep>S.rep-15&&S.cash>campCost()*3){spend('other',campCost(),'Reclamecampagne (marketeer)');r.rep=clamp(r.rep-8,5,95);r.cd=14;addRep(2);log(`${S.staff.marketing.name} lanceerde een reclamecampagne tegen ${r.name}.`,'ok')}
+ if(S.offers.length&&Math.random()<Math.min(0.25,0.06*r.rep/Math.max(S.rep,10))*(has('marketing')?0.5:1)){const o=pick(S.offers);S.offers=S.offers.filter(x=>x!==o);r.stolen++;log(`${r.name} kaapte de aanvraag "${o.n}" van ${o.client} weg!`,'warn');toast(`${r.name} kaapte een aanvraag weg!`)}
+ if(!S.boost.prijsoorlog&&r.rep>S.rep-10&&Math.random()<0.012){S.boost.prijsoorlog=7;log(`Prijsoorlog! ${r.name} verlaagt zijn prijzen: nieuwe aanvragen betalen 7 dagen 15% minder.`,'bad')}
+}
+const TUT=[
+ ['Open het menu ☰, ga naar Aanvragen en tik op Offerte maken.',()=>S.jobs.length>0||S.stats.done>0],
+ ['Druk bovenaan op ▶ om de tijd te laten lopen.',()=>!S.paused||S.day>0],
+ ['Kijk in Productie hoe je opdracht stap voor stap vordert.',()=>S.seenProd],
+ ['Wacht tot een opdracht klaar is en tik op het Overzicht op Innen.',()=>(S.cnt.earn||0)>0],
+ ['Bestel steen bij Voorraad, zodat je nooit zonder valt.',()=>Object.keys(S.cnt).some(k=>k.startsWith('buy_'))],
+ ['Claim je eerste missie op het Overzicht.',()=>(S.cnt.claimed||0)>0]
+];
+function tutCheck(){if(S.tut>=TUT.length)return;while(S.tut<TUT.length&&TUT[S.tut][1]())S.tut++;if(S.tut>=TUT.length&&!S.tutDone){S.tutDone=1;earn(500,'Rondleiding voltooid');toast('Rondleiding klaar! +€ 500');confetti()}}
+const tutCard=()=>S.tut<TUT.length?`<div class="card tut"><div class="row sp"><b>Rondleiding ${S.tut+1}/${TUT.length}</b><button data-a="tutSkip">Overslaan</button></div><p style="margin:6px 0 0">${TUT[S.tut][0]}</p>${pbar(S.tut/TUT.length*100,'p')}</div>`:'';
+function offlineCheck(){
+ const last=S.lastSeen;S.lastSeen=Date.now();if(!last)return;
+ const mins=(Date.now()-last)/60000;if(mins<10)return;
+ const hrs=Math.min(8,mins/60);
+ const ws=S.weeks.slice(-4);const daily=ws.length?ws.reduce((a,w)=>a+(w.rev-w.cost),0)/ws.length/7:0;
+ const amt=Math.round(hrs*Math.max(daily*0.6,120*S.lvl)*(S.office.hired?1.25:1)/10)*10;
+ const xp=Math.round(hrs*8*Math.sqrt(S.lvl));
+ const h=Math.floor(mins/60),m=Math.round(mins%60);
+ showModal('Terwijl je weg was',`<div class="big" style="color:#e67700">${eur(amt)}</div><p style="text-align:center">Je was ${h?h+' u ':''}${m} min weg. Je team werkte gewoon door${S.office.hired?` en ${esc(S.office.name)} hield de klanten tevreden`:''}.</p><p class="mut" style="text-align:center">+${xp} XP · maximaal 8 uur telt mee</p>`,[{l:'Innen',p:1,f:()=>{earn(amt,'Opbrengst terwijl je weg was');gainXP(xp);coins();sound('coin')}}]);
+}
+function freshOffers(n){for(let i=0;i<n&&S.offers.length<10;i++)genOffer()}
+function canStep(s){const o=OPS[s];if(o.mach&&!S.machines.some(m=>o.mach.includes(m.type)))return 'machine';if(o.req&&!S.up[o.req])return 'up';if(!S.workers.some(w=>w.sk[o.sk]>=(o.min||0)))return 'skill';return ''}
+function genOffer(easy,force){
+ const mo=dateOf(S.day).m;
+ let pool=easy?TPL.filter(t=>t.easy):TPL.filter(t=>t.min<=S.rep+5&&unl('tpl',t.id)&&(!t.req||S.up[t.req]));
+ if(force)pool=TPL.filter(t=>t.id===force);
+ if(!pool.length)return null;
+ const ev=curEvent();const wt=x=>(x.w?x.w*(x.se?x.se(mo):1):0)*(ev&&ev.tpl[x.id]?ev.tpl[x.id]:1)+(!x.w&&ev&&ev.tpl[x.id]?ev.tpl[x.id]*2:0);
+ if(!pool.some(x=>wt(x)>0))return null;
+ let t,mat,steps,ok=false;
+ for(let tries=0;tries<30&&!ok;tries++){
+  t=wpick(pool,pool.map(wt));
+  const mats=t.mats.filter(m=>unl('mats',m));if(!mats.length)continue;
+  mat=easy&&mats.includes('arduin')&&Math.random()<0.75?'arduin':pick(mats);
+  steps=t.st(mat);
+  ok=steps.every(s=>!canStep(s));
+ }
+ if(!ok)return null;
+ let cn=pick(CL[t.cl].names);
+ const known=CL[t.cl].names.filter(n=>S.clients[n]&&S.clients[n].rel>=25);
+ if(known.length&&Math.random()<0.5)cn=wpick(known,known.map(n=>S.clients[n].rel));
+ const cr=S.clients[cn]?S.clients[cn].rel:0;
+ let m2=r1(R(t.m2[0],t.m2[1]));let big=false;
+ if(cr>=75&&Math.random()<0.35){m2=r1(m2*1.7);big=true}
+ m2=Math.max(0.3,Math.min(m2,r1(cap()*0.9/waste())));
+ const hours=estHours(steps,mat,m2);
+ let pay=m2*MATS[mat].p*1.25+hours*CL[t.cl].r;
+ if(t.cl==='part'&&S.up.showroom)pay*=1.1;
+ pay*=R(0.9,1.2)*(0.9+S.rep/600)*(S.boost.vip?1.25:1)*(S.boost.gouden?1.2:1)*(S.boost.prijsoorlog?0.85:1)*(1+Math.min(0.5,S.legacy.pts*0.01))*(1+cr/1000);
+ pay=Math.round(pay/10)*10;
+ const days=Math.max(RI(t.dl[0],t.dl[1]),Math.ceil(hours/6)+3)+(cr>=50?3:0);
+ const o={id:id(),tpl:t.id,n:(big?'Groot project: ':'')+t.n,client:cn,cl:t.cl,mat,m2,steps,pay,days,hours,exp:S.day+RI(3,6),req:t.req||''};
+ S.offers.push(o);return o;
+}
