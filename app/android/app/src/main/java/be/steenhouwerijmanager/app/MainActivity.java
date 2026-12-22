@@ -11,5 +11,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CloudSavePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        getWindow().setBackgroundDrawableResource(R.drawable.achtergrond);
     }
 }

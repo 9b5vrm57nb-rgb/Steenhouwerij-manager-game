@@ -48,7 +48,7 @@ const OFFICE={
  marketing:{n:'Marketeer',lvl:3,hire:2500,wage:280,c:'#f06595',d:'Meer aanvragen (+25%), de concurrent kaapt half zo vaak iets weg en kan zelf reclamecampagnes lanceren.',opt:'Automatische campagnes'},
  aankoper:{n:'Aankoper',lvl:4,hire:2000,wage:250,c:'#12b886',d:'Onderhandelt met leveranciers: alle steen 10% goedkoper. Bestelt zelf de steen die je opdrachten nodig hebben.'},
  planner:{n:'Werkvoorbereider',lvl:5,hire:2500,wage:270,c:'#f59f00',d:'Plant de productie op deadline, zet overuren aan als een opdracht te laat dreigt te komen en maakt het team 5% efficiënter.',opt:'Automatisch plannen'},
- technieker:{n:'Technieker',lvl:4,hire:2500,wage:250,c:'#5c7cfa',d:'Geeft machines onderhoud zodra hun conditie onder 50% zakt en herstelt ze als ze stuk zijn. Doet dat 20% goedkoper dan een externe firma.',opt:'Automatisch onderhoud'},
+ technieker:{n:'Technieker',lvl:4,hire:2500,wage:250,c:'#5c7cfa',d:'Geeft machines onderhoud zodra hun conditie onder 50% zakt en herstelt ze als ze stuk zijn. Doet dat 20% goedkoper dan een externe firma. Upgraden doe je zelf.',opt:'Automatisch onderhoud'},
  preventie:{n:'Preventieadviseur',lvl:5,hire:2000,wage:250,c:'#e03131',d:'Halveert ongevallen en ziekte, geeft oververmoeide vakmensen een rustdag en +5 moraal voor iedereen.'},
  sales:{n:'Sales manager',lvl:6,hire:4000,wage:340,c:'#7048e8',d:'Coacht je verkoper: +10% kans op een getekende offerte, 3 offertes per ronde en vaste klanten groeien 50% sneller.',need:'verkoper'}
 };

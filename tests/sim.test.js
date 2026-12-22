@@ -651,6 +651,7 @@ test('technieker: onderhoud onder 50%, herstellen als het stuk is', () => {
   g.run("act('stHire',{k:'technieker'});techRound()");
   assert.deepStrictEqual(g.S.machines.map((m) => [m.cond, m.broken]).join('|'), '100,false|50,false|60,false');
   assert.ok(g.run('maintCost(Object.assign({},S.machines[0],{cond:49}))') < duur, 'goedkoper');
+  assert.ok(g.S.machines.every((m) => m.lvl === 1), 'upgraden doet hij nooit');
   g.run("S.staff.technieker.auto=false;S.machines[0].cond=10;techRound()");
   assert.strictEqual(g.S.machines[0].cond, 10, 'uitgezet');
   g.run("S.staff.technieker.auto=true;S.cash=1000;techRound()");
