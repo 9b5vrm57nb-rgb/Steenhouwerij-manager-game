@@ -2,20 +2,44 @@
  * Tekenen van de interface: koptekst, werkplaats, grafieken en alle schermen.
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
+/* Aandachtsbolletje per scherm, voor het menu en de knoppenbalk ('' = niets). */
+function tabBadge(k){
+ switch(k){
+  case 'overzicht':return S.ready.length||'';
+  case 'orders':return S.offers.length||'';
+  case 'productie':{const n=S.jobs.filter(j=>S.day>j.deadline).length;return n?'!'+n:''}
+  case 'machines':return S.machines.some(m=>m.broken)?'!':'';
+  case 'groeve':return S.lvl>=QLVL&&!S.quarry.owned?'nieuw':'';
+  case 'bonussen':return (dailyReady()?1:0)+(S.crate?1:0)||'';
+  case 'doelen':return S.missions.filter(m=>mprog(m)>=m.goal).length||'';
+ }
+ return '';
+}
+/* Knoppenbalk onderaan (gsm). De knoppen worden één keer gemaakt en daarna enkel bijgewerkt, zodat een tik nooit verloren gaat. */
+const BAR=['overzicht','orders','productie','voorraad'];
+let barMade=false;
+function bottomBar(){
+ if(!barMade){
+  const btn=(k,a,ico,l)=>`<button id="bb_${k}" ${a} style="--c:${TC[k]||'#5f3dc4'}"><span class="bi"><svg viewBox="0 0 24 24">${ico}</svg><span class="bd" id="bd_${k}"></span></span>${l}</button>`;
+  $('#bbar').innerHTML=BAR.map(k=>btn(k,`data-a="tab" data-t="${k}"`,ICO[k],TABS.find(t=>t[0]===k)[1])).join('')+btn('meer','data-a="menu" aria-haspopup="true"','<path d="M4 7h16M4 12h16M4 17h16"/>','Meer');
+  barMade=true;
+ }
+ const set=(k,on,b)=>{const el=$('#bb_'+k);el.classList.toggle('on',on);if(k!=='meer')el.setAttribute('aria-current',on?'page':'false');const d=$('#bd_'+k);if(d.textContent!==String(b))d.textContent=b};
+ BAR.forEach(k=>set(k,S.tab===k,tabBadge(k)));
+ set('meer',!BAR.includes(S.tab),TABS.some(([k])=>!BAR.includes(k)&&k!=='groeve'&&tabBadge(k)!=='')?'!':'');
+}
 function header(){
  $('#hCash').textContent=eur(S.cash);$('#hCash').className=S.cash<0?'bad':'';
  const h=7+S.hour;$('#hDate').textContent=dateStr(S.day,1)+(weekend(S.day)?'':` ${String(h).padStart(2,'0')}u`);$('#hDay').textContent=weekend(S.day)?'Weekend':({0:'Maandag',1:'Dinsdag',2:'Woensdag',3:'Donderdag',4:'Vrijdag'})[S.day%7]+' · jaar '+dateOf(S.day).y;
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=S.xp+' / '+xpNeed(S.lvl)+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const late=S.jobs.filter(j=>S.day>j.deadline).length;
-const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg']];
+ const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg']];
  const lbl=Object.fromEntries(TABS);
- const nav=groups.map(g=>g.map(k=>{let b='';if(k==='orders'&&S.offers.length)b=S.offers.length;if(k==='productie'&&late)b='!'+late;if(k==='machines'&&S.machines.some(m=>m.broken))b='!';if(k==='groeve'&&S.lvl>=QLVL&&!S.quarry.owned)b='nieuw';if(k==='bonussen'){const c=(dailyReady()?1:0)+(S.crate?1:0);if(c)b=c}if(k==='doelen'){const c=S.missions.filter(m=>mprog(m)>=m.goal).length;if(c)b=c}return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
+ const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
  $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();
  $('#dSub').textContent=`${S.stats.done} opdrachten afgewerkt · ${Math.round(S.rep)} reputatie`;
- const att=S.offers.length+late+(S.machines.some(m=>m.broken)?1:0)+S.ready.length+(dailyReady()?1:0)+(S.crate?1:0)+S.missions.filter(m=>mprog(m)>=m.goal).length;
- $('#burger').classList.toggle('dot',att>0);
+ $('#burger').classList.toggle('dot',TABS.some(([k])=>k!=='groeve'&&tabBadge(k)!==''));bottomBar();
  if(nav!==lastNav){$('#tabs').innerHTML=nav;lastNav=nav}
 }
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${clamp(v,0,100)}%"></i></div>`;

@@ -76,7 +76,7 @@ function rivalDay(){
  if(!S.boost.prijsoorlog&&r.rep>S.rep-10&&Math.random()<0.012){S.boost.prijsoorlog=7;log(`Prijsoorlog! ${r.name} verlaagt zijn prijzen: nieuwe aanvragen betalen 7 dagen 15% minder.`,'bad')}
 }
 const TUT=[
- ['Open het menu ☰, ga naar Aanvragen en tik op Offerte maken.',()=>S.jobs.length>0||S.stats.done>0],
+ ['Ga naar Aanvragen (in de balk onderaan of het menu ☰) en tik op Offerte maken.',()=>S.jobs.length>0||S.stats.done>0],
  ['Druk bovenaan op ▶ om de tijd te laten lopen.',()=>!S.paused||S.day>0],
  ['Kijk in Productie hoe je opdracht stap voor stap vordert.',()=>S.seenProd],
  ['Wacht tot een opdracht klaar is en tik op het Overzicht op Innen.',()=>(S.cnt.earn||0)>0],

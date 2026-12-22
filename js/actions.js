@@ -12,6 +12,7 @@ function act(a,ds){
  const n=+ds.id;
  switch(a){
   case 'tab':S.tab=ds.t;if(ds.t==='productie')S.seenProd=1;menu(false);window.scrollTo(0,0);break;
+  case 'menu':menu(true);return;
   case 'accept':{const o=S.offers.find(x=>x.id===n);if(o)negotiate(o);break}
   case 'decline':{const o=S.offers.find(x=>x.id===n);if(o&&S.clients[o.client])S.clients[o.client].rel=clamp(S.clients[o.client].rel-1,0,100);S.offers=S.offers.filter(x=>x.id!==n);break}
   case 'up':{const i=S.jobs.findIndex(j=>j.id===n);if(i>0)[S.jobs[i-1],S.jobs[i]]=[S.jobs[i],S.jobs[i-1]];break}

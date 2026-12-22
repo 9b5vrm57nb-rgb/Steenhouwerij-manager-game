@@ -110,4 +110,15 @@ test('boekhouder: melding vraagt niet om te innen', () => {
   assert.strictEqual(g.S.ready.length, 0);
 });
 
+test('knoppenbalk: bolletjes volgen de spelstaat', () => {
+  const g = loadGame();
+  g.run("S.ready=[];S.offers=[S.offers[0]];header()");
+  assert.strictEqual(g.run("$('#bd_orders').textContent"), 1);
+  assert.strictEqual(g.run("$('#bd_overzicht').textContent"), '');
+  g.run("accept(S.offers[0]);S.jobs[0].deadline=-1;S.machines[0].broken=true;header()");
+  assert.strictEqual(g.run("$('#bd_orders').textContent"), '');
+  assert.strictEqual(g.run("$('#bd_productie').textContent"), '!1');
+  assert.strictEqual(g.run("$('#bd_meer').textContent"), '!');
+});
+
 console.log(`\n${passed} test(s) geslaagd`);
