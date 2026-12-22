@@ -35,6 +35,7 @@ js/simulation.js    De simulatie (uren, dagen, weken)
 js/actions.js       Acties van de speler
 js/modal.js         Pop-ups
 js/render.js        Tekenen van de interface
+js/projects.js      Grote projecten in fases, tekeningen en galerij
 js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien

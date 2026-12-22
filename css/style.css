@@ -125,6 +125,15 @@ select,input[type=number]{min-height:44px;border-radius:8px;border:1px solid var
 .mis small{color:var(--mut);font-size:13px}
 .ready{background:linear-gradient(135deg,#fff9db,#ffec99);border-color:#fcc419;box-shadow:0 4px 0 #fcc419}
 .ready .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.pj{background:linear-gradient(160deg,#fff,#f3f0ff);border-color:#b197fc;box-shadow:0 4px 0 #b197fc}
+.proj{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #fff;box-shadow:0 3px 0 var(--line)}
+.proj .todo *{fill:#ffffff66;stroke:#7a6f8a;stroke-width:1.2;stroke-dasharray:4 3}
+.proj .now{animation:build 1.6s infinite}.proj .now *{stroke:#d9480f;stroke-width:1.5}
+@keyframes build{50%{opacity:.35}}
+.phs{display:flex;gap:10px;padding:10px 0;border-bottom:2px dashed var(--line)}
+.phs .nr{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;background:#e5dbff;color:#5f3dc4;font-family:Fredoka,sans-serif;font-weight:700}
+.phs.done .nr{background:#12b886;color:#fff}.phs.cur .nr{background:var(--acc);color:#fff}
+.phs .tx{flex:1}.phs small{font-size:13px}
 .quick{background:linear-gradient(135deg,#fff,#ffe8cc);border-color:#ffc078;box-shadow:0 4px 0 #ffc078}
 .quick .it button,.ready .it button,.mis button{flex:none}
 .quick .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}

@@ -125,6 +125,13 @@ function offlineCheck(last=S.lastSeen){
 }
 function freshOffers(n){for(let i=0;i<n&&S.offers.length<10;i++)genOffer()}
 function canStep(s){const o=OPS[s];if(o.mach&&!S.machines.some(m=>o.mach.includes(m.type)))return 'machine';if(o.req&&!S.up[o.req])return 'up';if(!S.workers.some(w=>w.sk[o.sk]>=(o.min||0)))return 'skill';return ''}
+/* Richtprijs voor een opdracht: steen, werkuren, investeringen, reputatie en erfgoed. */
+function stdPay(cl,mat,m2,hours){
+ let pay=m2*MATS[mat].p*1.25+hours*CL[cl].r;
+ if(cl==='part'&&S.up.showroom)pay*=1.1;
+ if(cl!=='part'&&S.up.export)pay*=1.15;
+ return pay*(0.9+S.rep/600)*(1+Math.min(0.5,S.legacy.pts*0.01));
+}
 function genOffer(easy,force){
  const mo=dateOf(S.day).m;
  let pool=easy?TPL.filter(t=>t.easy):TPL.filter(t=>t.min<=S.rep+5&&unl('tpl',t.id)&&(!t.req||S.up[t.req]));
@@ -149,10 +156,7 @@ function genOffer(easy,force){
  if(cr>=75&&Math.random()<0.35){m2=r1(m2*1.7);big=true}
  m2=Math.max(0.3,Math.min(m2,r1(cap()*0.9/waste())));
  const hours=estHours(steps,mat,m2);
- let pay=m2*MATS[mat].p*1.25+hours*CL[t.cl].r;
- if(t.cl==='part'&&S.up.showroom)pay*=1.1;
- if(t.cl!=='part'&&S.up.export)pay*=1.15;
- pay*=R(0.9,1.2)*(0.9+S.rep/600)*(S.boost.vip?1.25:1)*(S.boost.gouden?1.2:1)*(S.boost.prijsoorlog?0.85:1)*(1+Math.min(0.5,S.legacy.pts*0.01))*(1+cr/1000);
+ let pay=stdPay(t.cl,mat,m2,hours)*R(0.9,1.2)*(S.boost.vip?1.25:1)*(S.boost.gouden?1.2:1)*(S.boost.prijsoorlog?0.85:1)*(1+cr/1000);
  pay=Math.round(pay/10)*10;
  const days=Math.max(RI(t.dl[0],t.dl[1]),Math.ceil(hours/6)+3)+(cr>=50?3:0);
  const o={id:id(),tpl:t.id,n:(big?'Groot project: ':'')+t.n,client:cn,cl:t.cl,mat,m2,steps,pay,days,hours,exp:S.day+RI(3,6),req:t.req||''};

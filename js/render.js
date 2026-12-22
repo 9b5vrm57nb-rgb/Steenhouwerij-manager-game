@@ -8,6 +8,7 @@ function tabBadge(k){
   case 'overzicht':return S.ready.length||'';
   case 'orders':return S.offers.length||'';
   case 'productie':{const n=S.jobs.filter(j=>S.day>j.deadline).length;return n?'!'+n:''}
+  case 'projecten':return S.projOffer&&!S.project?1:'';
   case 'machines':return S.machines.some(m=>m.broken)?'!':'';
   case 'groeve':return S.lvl>=QLVL&&!S.quarry.owned?'nieuw':'';
   case 'bonussen':return (dailyReady()?1:0)+(S.crate?1:0)||'';
@@ -34,7 +35,7 @@ function header(){
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=S.xp+' / '+xpNeed(S.lvl)+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
+ const groups=[['overzicht','orders','productie','klanten','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
  const lbl=Object.fromEntries(TABS);
  const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
  $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();
@@ -100,6 +101,7 @@ V.overzicht=()=>{
  const bonusCard=(dailyReady()||S.crate||act.length)?`<div class="card" style="margin-top:12px"><div class="row sp"><h3>Bonussen</h3><div class="row">${dailyReady()?'<button class="p glow" data-a="dailyShow">Dagbeloning</button>':''}${S.crate?'<button class="y glow" data-a="crate">Pakket openen</button>':''}</div></div>${act.length?`<div class="row" style="margin-top:6px">${act.map(bchip).join('')}</div>`:''}</div>`:'';
  return`${scene()}
  ${evCard}
+ ${projMini()}
  ${bonusCard}
  ${readyCard}
  ${missionsCard()}
@@ -299,6 +301,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Productie:</b> elke opdracht gaat stap voor stap. Per uur werkt één vakman op één machine aan één opdracht. Opdrachten bovenaan krijgen voorrang. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
+ <p><b>Grote projecten:</b> vanaf niveau 10 vraagt een stad of kerk je voor een groot gebouw. Je werkt in fases, krijgt een voorschot en wordt per fase betaald. Is alles op tijd klaar, dan krijg je een bonus van 25%.</p>
  <p><b>Gezondheid:</b> stof schaadt je vakmensen. In het weekend herstellen ze een beetje, met verlof veel sneller. Zonder afzuiging, natbewerking en beschermingsmiddelen gaat het sneller achteruit dan ze herstellen.</p>
  </div>
  <div class="sec"><h2>Bewerkingen in het echt</h2></div>

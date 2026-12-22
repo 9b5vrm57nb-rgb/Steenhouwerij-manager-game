@@ -76,6 +76,7 @@ const UNL=[
  {l:5,tpl:['gevel']},
  {l:6,tpl:['resto'],up:['certificaat']},
  {l:8,mach:['waterjet'],tpl:['beeld']},
+ {l:10,feat:['project']},
  {l:11,tpl:['schouw']},
  {l:12,mats:['travertijn'],mach:['draaibank'],tpl:['zuil']},
  {l:15,feat:['groeve']},
@@ -86,7 +87,7 @@ const UNL=[
 function needLvl(kind,k){for(const u of UNL)if((u[kind]||[]).includes(k))return u.l;return 1}
 const unl=(kind,k)=>S.lvl>=needLvl(kind,k);
 const tplName=k=>TPL.find(x=>x.id===k).n;
-function unlockList(u){return[...(u.mats||[]).map(k=>'Steen: '+MATS[k].n),...(u.mach||[]).map(k=>'Machine: '+MT[k].n),...(u.tpl||[]).map(k=>'Opdracht: '+tplName(k)),...(u.up||[]).map(k=>'Investering: '+UPS[k].n),...(u.feat||[]).map(k=>'Nieuw: je eigen groeve')]}
+function unlockList(u){return[...(u.mats||[]).map(k=>'Steen: '+MATS[k].n),...(u.mach||[]).map(k=>'Machine: '+MT[k].n),...(u.tpl||[]).map(k=>'Opdracht: '+tplName(k)),...(u.up||[]).map(k=>'Investering: '+UPS[k].n),...(u.feat||[]).map(k=>k==='project'?'Nieuw: grote projecten':'Nieuw: je eigen groeve')]}
 function client(n){S.clients[n]??={rel:0,jobs:0,rev:0};return S.clients[n]}
 const TIER=r=>r>=75?'Partner':r>=50?'Vaste klant':r>=25?'Bekend':'Nieuw';
 const TIERC={Nieuw:'#868e96',Bekend:'#339af0','Vaste klant':'#12b886',Partner:'#f08c00'};

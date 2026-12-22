@@ -46,7 +46,7 @@ function finish(j){
  if(late)S.streak=0;else{S.streak++;pay*=1+Math.min(0.1,S.streak*0.01)}
  let msg=`Afgewerkt: ${j.n} voor ${j.client}. ${STAR(st)} (kwaliteit ${Math.round(q)}%).`;
  if(q<45){pay*=0.8;addRep(-3);msg+=' De klant klaagt en krijgt 20% korting.'}
- addRep(1+(q-65)/12-late*1.5+(st===3?1:0));
+ addRep(1+(q-65)/12-(j.proj?Math.min(5,late*1.5):late*1.5)+(st===3?1:0));
  if(late){S.stats.late++;msg+=` ${late} dag(en) te laat, reeks verbroken.`}else if(S.streak>1)msg+=` Reeks op tijd: ${S.streak}!`;
  S.stats.done++;if(j.tpl==='resto')S.stats.resto++;
  {const c=client(j.client),before=TIER(c.rel);{let g=st*5-2;if(g>0&&has('sales'))g*=1.5;c.rel=clamp(c.rel+g-late*6-(q<45?10:0),0,100)}c.jobs++;c.rev+=Math.round(pay);const after=TIER(c.rel);
@@ -56,6 +56,7 @@ function finish(j){
  S.ready.push({id:j.id,n:j.n,client:j.client,pay,st,d:S.day,xp:Math.round(12+pay/60)});
  const auto=sopt('boekhouder');
  if(auto){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
+ if(j.proj)phaseDone(j,st,late);
  log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! ${auto?`${eur(pay)} is geïnd.`:'Tik op Innen.'}`);sound('done');
 }
 function endDay(){
@@ -88,7 +89,7 @@ function endDay(){
  const mo=dateOf(S.day).m;
  if(S.frost>0)S.frost--;else if((mo>=11||mo<=1)&&Math.random()<0.15){S.frost=RI(1,3);log('Vorst: de komende dagen kan er niet geplaatst worden.','warn')}
  for(const k in S.boost){S.boost[k]--;if(S.boost[k]<=0)delete S.boost[k]}
- syncEvent();
+ syncEvent();projectDay();
  if(S.day%7===0)weekly();
  if(dateOf(S.day).d===1)monthly();
  if(!weekend(S.day)&&Math.random()<0.07)randomEvent();

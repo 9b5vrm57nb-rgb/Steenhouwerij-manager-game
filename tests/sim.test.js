@@ -212,4 +212,43 @@ test('nieuwe inhoud: zuilen na niveau 12 met draaibank, oude saves krijgen de ni
   assert.strictEqual(g.S.prices.onyx, 1);
 });
 
+test('groot project: haalbaar, voorschot, fases na elkaar, bonus en galerij', () => {
+  const g = loadGame();
+  assert.strictEqual(g.run('genProject()'), null, 'niet voor niveau 10');
+  g.run('S.lvl=16;S.cash=500000');
+  for (const k of ['plein', 'stadhuis', 'station', 'kathedraal']) for (let i = 0; i < 40; i++) {
+    const p = g.run(`genProject('${k}')`);
+    assert.ok(p.phases.length >= 3 && p.phases.length <= 5, k);
+    for (const f of p.phases) assert.ok(g.run(`feasible(${JSON.stringify({ steps: f.steps, m2: f.m2 })})`), k + ' ' + f.n);
+  }
+  for (const k of g.run('Object.keys(PROJ)')) assert.strictEqual(g.run(`PROJ.${k}.ph.every(f=>PDRAW.${k}.p[f.k])`), true, 'tekening ' + k);
+  g.run("S.jobs=[];S.offers=[];S.projOffer=genProject('stadhuis')");
+  const total = g.run('projTotal(S.projOffer)'), cash = g.S.cash;
+  g.run("act('pjStart',{})");
+  assert.strictEqual(g.S.cash - cash, g.S.project.adv);
+  assert.strictEqual(g.S.jobs.length, 1);
+  const n = g.S.project.phases.length;
+  g.run('V.projecten();V.overzicht()');
+  g.run("S.jobs[0].deadline=S.day-1;finish(S.jobs[0]);S.jobs=S.jobs.filter(j=>!j.fin)");
+  assert.strictEqual(g.S.project.at, 1);
+  assert.strictEqual(g.S.jobs.length, 1, 'volgende fase start vanzelf');
+  const bonus = g.run('projBonus(S.project)');
+  assert.ok(Math.abs(bonus - total * 0.25 * (1 - 1 / n)) < 10, 'late fase verkleint bonus');
+  g.run('while(S.project){finish(S.jobs[0]);S.jobs=S.jobs.filter(j=>!j.fin)}');
+  assert.strictEqual(g.S.jobs.length, 0);
+  assert.strictEqual(g.S.gallery.length, 1);
+  assert.ok(g.S.led.some((l) => l.a === bonus && l.t.startsWith('Projectbonus')));
+  g.run('V.projecten()');
+});
+
+test('groot project stopzetten levert nooit winst op, en overleeft een reservekopie', () => {
+  const g = loadGame();
+  g.run("S.lvl=16;S.cash=100000;S.jobs=[];S.projOffer=genProject('plein');startProject()");
+  assert.ok(g.run(`(d=>d&&d.project.key)(readBackup(${JSON.stringify(g.run('backupText()'))}))`) === 'plein');
+  g.run("modalQ.length=0;modalOpen=false;act('cancel',{id:String(S.jobs[0].id)})");
+  assert.ok(g.S.project, 'eerst een vraag');
+  assert.ok(g.run('stopCost()>S.project.adv'));
+  g.run('delete S.project;delete S.projOffer;delete S.projNext;delete S.gallery;migrate();V.projecten();projectDay()');
+});
+
 console.log(`\n${passed} test(s) geslaagd`);
