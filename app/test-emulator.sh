@@ -4,13 +4,21 @@
 set -euo pipefail
 DEBUG="$1"; RELEASE="$2"; ID=be.steenhouwerijmanager.app; API=${API:-35}
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+# avdmanager en emulator moeten dezelfde map gebruiken
+export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-$API;google_apis;x86_64"
 yes | sdkmanager --licenses > /dev/null 2>&1 || true
 sdkmanager "emulator" "$IMG" > /dev/null
 echo no | avdmanager create avd -f -n gsm -k "$IMG" -d pixel_6 > /dev/null
 emulator -avd gsm -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-timeout 300 adb wait-for-device
-for _ in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+EMU=$!
+klaar() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; }
+for _ in $(seq 1 120); do
+  klaar && break
+  kill -0 $EMU 2>/dev/null || { echo "::error::De emulator is gestopt"; tail -30 emulator.log; exit 1; }
+  sleep 3
+done
+klaar || { echo "::error::De emulator start niet op"; tail -40 emulator.log; adb devices; exit 1; }
 adb shell settings put global window_animation_scale 0
 foto() { adb exec-out screencap -p > "$1.png"; }
 start() { # $1 = naam van het logboek
