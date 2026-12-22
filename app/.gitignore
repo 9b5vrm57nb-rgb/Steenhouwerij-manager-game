@@ -1,0 +1,6 @@
+node_modules/
+www/
+uit/
+*.log
+/*.png
+/*.jpg

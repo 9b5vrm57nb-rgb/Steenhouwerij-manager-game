@@ -1,6 +1,6 @@
 # De iPhone-app uitbrengen
 
-Het spel zelf staat in de hoofdmap. In `ios-app/` zit enkel de verpakking (Capacitor) die er een iPhone- en iPad-app van maakt. Je hebt geen Mac nodig: GitHub bouwt de app.
+Het spel zelf staat in de hoofdmap. In `app/` zit enkel de verpakking (Capacitor) die er een iPhone- en iPad-app van maakt (voor Android: zie ANDROID.md). Je hebt geen Mac nodig: GitHub bouwt de app.
 
 ## Wat vanzelf gebeurt
 - **iPhone-app testen** (`ios-test.yml`): bij elke wijziging op een werkbranch bouwt een Mac van GitHub de app, start ze in een iPhone-simulator en controleert of ze werkt. Geen Apple-account nodig.

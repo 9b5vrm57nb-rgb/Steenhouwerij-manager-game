@@ -17,7 +17,7 @@ Steenhouwerij Manager: een managementspel in de browser. Puur HTML/CSS/JavaScrip
 - Effecten van personeel/bonussen: gebruik `has('rol')`, `sopt('rol')`, `S.boost.<naam>`.
 - Ontgrendelingen per niveau: tabel `UNL` + `unl(kind,key)` / `needLvl(kind,key)`.
 
-- `ios-app/` is enkel de verpakking als iPhone-app (Capacitor, met eigen dependencies); het spel zelf blijft zonder dependencies. Wat enkel in de app geldt, staat in js/native.js achter `isNative()`. Zie docs/APPSTORE.md.
+- `app/` is enkel de verpakking als app voor iPhone en Android (Capacitor, met eigen dependencies); het spel zelf blijft zonder dependencies. Wat enkel in de app geldt, staat in js/native.js achter `isNative()`. Zie docs/APPSTORE.md en docs/ANDROID.md.
 
 ## Balans
 - XP-curve: `xpNeed()` – snel tot niveau 10, daarna +60% per niveau tot niveau 14, vanaf dan +22% per niveau, geen maximum.

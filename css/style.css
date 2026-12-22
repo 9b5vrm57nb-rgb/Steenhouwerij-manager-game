@@ -19,7 +19,7 @@ button.y{background:var(--yel);border-color:#f08c00;color:#5c3b00}
 button:disabled{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#5f3dc4,#3b5bdb 60%,#1c7ed6);color:#fff;box-shadow:0 4px 0 #2b1f8f33;border-radius:0 0 22px 22px}
+header{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#5f3dc4,#3b5bdb 60%,#1c7ed6);color:#fff;box-shadow:0 4px 0 #2b1f8f33;border-radius:0 0 22px 22px}
 .hw{max-width:1100px;margin:0 auto;padding:8px 12px 10px}
 .top{display:flex;align-items:center;gap:10px}
 .burger{width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:14px;background:#ffffff26;display:grid;place-items:center;flex:none}
@@ -50,12 +50,12 @@ body.menu .drawer{transform:none}body.menu .drawer-bg{opacity:1;pointer-events:a
 .dl button.on{background:var(--pan2);color:var(--accd)}
 .dl button .bd{margin-left:auto;background:var(--acc);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px;font-weight:700}
 .dl hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
-.df{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.df{padding:10px 10px calc(10px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
 .df button{flex:1 1 40%;padding-left:6px;padding-right:6px;white-space:nowrap}
 
 .bbar{display:none}
 @media(max-width:700px){
- .bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fff;border-top:3px solid var(--line);border-radius:20px 20px 0 0;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px #0002}
+ .bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fff;border-top:3px solid var(--line);border-radius:20px 20px 0 0;padding:5px 6px calc(5px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));box-shadow:0 -4px 14px #0002}
  .bbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:3px 0;border:0;background:transparent;color:var(--mut);font-size:12px;line-height:1.1;border-radius:14px}
  .bbar button:active:not(:disabled){border:0}
  .bi{position:relative;display:block}
@@ -181,7 +181,7 @@ button.ph:active:not(:disabled){transform:none;background:#fff8e6;border:0}
 .sortb{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .sortb select{flex:1 1 150px;border-radius:14px;border:2px solid var(--line);font-weight:700}
 .sortb button.on{background:var(--ok);border-color:#087f5b;color:#fff}
-.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:45}
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));z-index:45}
 .upd button{box-shadow:0 6px 18px #0005;white-space:nowrap}
 .vl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
 .vl li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
@@ -198,4 +198,4 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4p
 .doc h2{font-size:20px;margin:20px 0 6px}.doc p,.doc ul{margin:6px 0}.doc .back{display:inline-block;padding:12px 18px;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;border-bottom:4px solid var(--accd)}
 .doc header{padding:16px}.doc header h1{max-width:760px;margin:0 auto;font-size:24px}.doc main{max-width:760px;padding-bottom:40px!important}
 .df .lk{flex:1 1 40%;min-height:44px;border:0;background:none;color:#5f3dc4;font-size:14px;text-decoration:underline;padding:4px 0}
-.doc header{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.doc header{padding-top:calc(16px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}

@@ -1,7 +1,0 @@
-{
-  "appId": "be.steenhouwerijmanager.app",
-  "appName": "Steenhouwerij",
-  "webDir": "www",
-  "backgroundColor": "#fff3dc",
-  "ios": { "contentInset": "never" }
-}

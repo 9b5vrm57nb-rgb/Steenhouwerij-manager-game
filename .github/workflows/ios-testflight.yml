@@ -25,10 +25,10 @@ jobs:
           umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/sleutel.p8"
       - run: npm test
       - name: Spel klaarzetten
-        working-directory: ios-app
+        working-directory: app
         run: npm ci --no-audit --no-fund && npm run sync
       - name: Bouwen en ondertekenen
-        working-directory: ios-app/ios/App
+        working-directory: app/ios/App
         run: |
           VERSIE=$(node -p "require('../../../package.json').version")
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \

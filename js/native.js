@@ -1,10 +1,13 @@
 /* Steenhouwerij Manager – native.js
- * Enkel voor de echte app (ios-app/): bewaren op het toestel en in iCloud, trillen en de herinnering aan je dagbeloning.
+ * Enkel voor de echte app (map app/): bewaren op het toestel en in de cloud, trillen, meldingen en de terugknop van Android.
  * In de browser doet dit bestand niets.
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
 const CAP=globalThis.Capacitor;
 const isNative=()=>!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const isAndroid=()=>isNative()&&CAP.getPlatform()==='android';
+/* iPhone: iCloud. Android: de gewone reservekopie van het toestel, die vanzelf gaat. */
+const cloudTxt=()=>isAndroid()?'in de reservekopie van je Google-account als die aanstaat':'in je iCloud als die aanstaat';
 const PLUGS={};
 const plug=n=>PLUGS[n]??=CAP.registerPlugin(n);
 /* Roept een plugin aan; als dat niet lukt, speelt het spel gewoon verder. */
@@ -72,8 +75,8 @@ function planReminder(){
  if(!isNative()||!S||!S.rem)return;
  const [a,b]=remindTimes(new Date(),!dailyReady());
  nat('LocalNotifications','schedule',{notifications:[
-  {id:1,title:'Je dagbeloning ligt klaar',body:'Haal ze op en kijk hoe je steenhouwerij het doet.',schedule:{at:a}},
-  {id:2,title:'Je team mist je',body:'Er wachten nieuwe aanvragen en een dagbeloning.',schedule:{at:b}}]});
+  {id:1,title:'Je dagbeloning ligt klaar',body:'Haal ze op en kijk hoe je steenhouwerij het doet.',schedule:{at:a},isExactNotification:false},
+  {id:2,title:'Je team mist je',body:'Er wachten nieuwe aanvragen en een dagbeloning.',schedule:{at:b},isExactNotification:false}]});
 }
 const dropReminder=()=>isNative()&&nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2}]});
 function toggleReminder(){
@@ -95,10 +98,22 @@ if(isNative()){
  /* iCloud levert soms pas na het opstarten, bv. op een nieuw toestel */
  try{plug('CloudSave').addListener('cloudChanged',r=>{const d=parseSave(r&&r.cloud);if(S&&d)considerCloud(d)})}catch(e){}
 }
+/* Terugknop van Android: eerst sluiten wat openstaat, dan naar het Overzicht, en pas dan de app naar de achtergrond. */
+function goBack(){
+ if(document.body.classList.contains('menu'))return menu(false);
+ if(modalOpen)return mini?stopHand():undefined;/* een venster vraagt een keuze */
+ if(S&&S.tab!=='overzicht')return act('tab',{t:'overzicht'});
+ save();nat('App','minimizeApp');
+}
+if(isAndroid()){
+ try{plug('App').addListener('backButton',goBack)}catch(e){}
+ /* paarse kop: lichte tekens bovenaan; witte knoppenbalk: donkere tekens onderaan */
+ nat('SystemBars','setStyle',{style:'DARK',bar:'StatusBar'});nat('SystemBars','setStyle',{style:'LIGHT',bar:'NavigationBar'});
+}
 /* Controle bij het testen in de simulator (alleen in een testversie). */
 async function nativeSelfTest(){
  if(!isNative()||!CAP.DEBUG)return;
  const t=JSON.stringify(S);await nat('CloudSave','save',{text:t,cloud:false});
  const r=await nat('CloudSave','load'),h=await nat('Haptics','impact',{style:'LIGHT'}),p=await nat('LocalNotifications','checkPermissions');
- console.log('ZELFTEST '+JSON.stringify({versie:VERSION,gid:S.gid,dag:S.day,kas:S.cash,bewaard:!!r&&r.local===t,trillen:h!==null,meldingen:p&&p.display,breedte:innerWidth,hoogte:innerHeight,kop:Math.round($('header').getBoundingClientRect().height),lettertype:document.fonts.check('600 16px Fredoka'),app:$('#appBtn').hidden}));
+ console.log('ZELFTEST '+JSON.stringify({versie:VERSION,toestel:CAP.getPlatform(),onder:getComputedStyle($('#bbar')).paddingBottom,gid:S.gid,dag:S.day,kas:S.cash,bewaard:!!r&&r.local===t,trillen:h!==null,meldingen:p&&p.display,breedte:innerWidth,hoogte:innerHeight,kop:Math.round($('header').getBoundingClientRect().height),lettertype:document.fonts.check('600 16px Fredoka'),app:$('#appBtn').hidden}));
 }

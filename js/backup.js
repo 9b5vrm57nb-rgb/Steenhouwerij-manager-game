@@ -63,7 +63,7 @@ function backupAge(){
  const n=Math.floor((Date.now()-S.backupAt)/864e5);return`Laatste reservekopie: <b>${n<=0?'vandaag':n===1?'gisteren':n+' dagen geleden'}</b>`;
 }
 V.reserve=()=>`<div class="sec"><h2>${isNative()?'Spel overzetten':'Reservekopie'}</h2></div>
- ${isNative()?`<div class="card"><h3>Je spel wordt vanzelf bewaard</h3><p class="mut">Op dit toestel, en in je iCloud als die aanstaat. Een kopie maken hoeft dus niet. Wil je je spel naar een ander toestel of naar de browser brengen, gebruik dan deze code.</p><button class="p" data-a="bkCopy">Code kopiëren</button></div>`:`<div class="card"><h3>Kopie maken</h3><p class="mut">Je spel zit enkel in deze browser. Wis je de browsergegevens of neem je een andere gsm, dan ben je het kwijt. Met een kopie zet je het zo weer terug.</p><p>${backupAge()}</p>
+ ${isNative()?`<div class="card"><h3>Je spel wordt vanzelf bewaard</h3><p class="mut">Op dit toestel, en ${cloudTxt()}. Een kopie maken hoeft dus niet. Wil je je spel naar een ander toestel of naar de browser brengen, gebruik dan deze code.</p><button class="p" data-a="bkCopy">Code kopiëren</button></div>`:`<div class="card"><h3>Kopie maken</h3><p class="mut">Je spel zit enkel in deze browser. Wis je de browsergegevens of neem je een andere gsm, dan ben je het kwijt. Met een kopie zet je het zo weer terug.</p><p>${backupAge()}</p>
  <div class="row"><button class="p" data-a="bkSave">Bestand bewaren</button><button data-a="bkCopy">Code kopiëren</button></div></div>`}
  <div class="card" style="margin-top:12px"><h3>Kopie terugzetten</h3><p class="mut">Kies je bestand, of plak je code hieronder. Je ziet eerst wat erin zit voor er iets verandert.</p>
  <button class="p" data-a="bkPick">Bestand kiezen</button>
