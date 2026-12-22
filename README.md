@@ -44,6 +44,7 @@ js/season.js        Seizoenen in de tekening van de werkplaats
 js/rival.js         Verhaal rond Van Rompaey en aanbestedingen
 js/events.js        Gebeurtenissen en noodkrediet
 js/app.js           Installeren als app en nieuwe versies
+privacy.html        Privacyverklaring en contact
 sw.js               Service worker: spelen zonder internet
 manifest.webmanifest, icons/, fonts/  Voor de app
 js/versions.js      Scherm Versies: wijzigingen per versie

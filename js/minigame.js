@@ -78,7 +78,7 @@ function endHand(){
  GAME[step].draw();
  $('#mnTxt').innerHTML=`<span class="stars" style="font-size:30px">${STAR(st)}</span><br><b style="color:var(--ink);font-size:18px">Score ${score}: ${r.q?`+${r.q} kwaliteit`:'geen extra kwaliteit'}${r.xp?` en +${r.xp} XP`:''}</b><br>${score>=95?'Meesterwerk!':score>=85?'Prachtig werk!':score>=60?'Mooi gedaan.':'Oefening baart kunst. Je team maakt het netjes af.'}`;
  miniButtons([{l:'Klaar',p:1,f:closeHand}]);$('#mnBtns button').focus();
- sound(st===3?'lvl':'done');if(score>=95)confetti();
+ sound(st===3?'lvl':'done');buzz(st===3?[30,60,30,60,60]:30);if(score>=95)confetti();
 }
 function slab(x,h,mat){
  x.clearRect(0,0,320,h);x.fillStyle=MATS[mat].c;x.beginPath();x.roundRect?x.roundRect(0,0,320,h,16):x.rect(0,0,320,h);x.fill();
@@ -97,7 +97,7 @@ function startFrijnen(){
 }
 function strike(){
  if(!mini||mini.over)return;mini.started=true;
- const err=chiselAt(performance.now())-mini.target,v=strokePts(err);mini.pts.push({err,v});sound(v>=90?'coin':'tik');
+ const err=chiselAt(performance.now())-mini.target,v=strokePts(err);mini.pts.push({err,v});sound(v>=90?'coin':'tik');buzz(v>=90?25:v>=50?12:[8,40,8]);
  if(mini.pts.length>=STROKES)return endHand();
  newTarget();
 }
@@ -130,7 +130,7 @@ function startGraveren(){
   for(let i=1;i<=n;i++){const m=q?[q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n]:p;l.push(m);mini.pts.push(m)}
  };
  c.addEventListener('pointerdown',e=>{if(!mini||mini.over)return;e.preventDefault();c.setPointerCapture?.(e.pointerId);on=true;if(!mini.started){mini.started=true;miniButtons([{l:'Klaar',p:1,f:stopHand}])}mini.lines.push([]);add(at(e));drawGraveren()});
- c.addEventListener('pointermove',e=>{if(!on||!mini||mini.over)return;for(const v of(e.getCoalescedEvents?.()||[]).concat(e))add(at(v));drawGraveren()});
+ c.addEventListener('pointermove',e=>{if(!on||!mini||mini.over)return;for(const v of(e.getCoalescedEvents?.()||[]).concat(e))add(at(v));const p=at(e);if(!mini.guide.some(g=>Math.hypot(g[0]-p[0],g[1]-p[1])<=13))buzzSlow(12);drawGraveren()});
  const up=()=>{if(!on)return;on=false;if(mini&&!mini.over&&traceScore(mini.guide,mini.pts).cover>=0.98)endHand()};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 }
@@ -160,7 +160,7 @@ function startPolijsten(){
  let last=null,t0=0;
  const run=now=>{if(mini!==g||g.over)return;g.left=Math.max(0,PTIME-(now-t0)/1000);drawPolijsten();if(g.left<=0)return endHand();requestAnimationFrame(run)};
  c.addEventListener('pointerdown',e=>{if(mini!==g||g.over)return;e.preventDefault();c.setPointerCapture?.(e.pointerId);last=at(e);if(!g.started){g.started=true;miniButtons([{l:'Klaar',p:1,f:stopHand}]);t0=performance.now();requestAnimationFrame(run)}});
- c.addEventListener('pointermove',e=>{if(!last||mini!==g||g.over)return;for(const v of(e.getCoalescedEvents?.()||[]).concat(e)){const p=at(v);rub(g.cells,last,p);last=p}if(g.cells.every(v=>v>=1))endHand()});
+ c.addEventListener('pointermove',e=>{if(!last||mini!==g||g.over)return;for(const v of(e.getCoalescedEvents?.()||[]).concat(e)){const p=at(v);rub(g.cells,last,p);last=p}if(g.cells[clamp(Math.floor(last[1]/PCELL),0,PY-1)*PX+clamp(Math.floor(last[0]/PCELL),0,PX-1)]>2.6)buzzSlow(20);if(g.cells.every(v=>v>=1))endHand()});
  const up=()=>{last=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 }
 function drawPolijsten(){

@@ -6,6 +6,11 @@
  * v = nummer, d = datum, n = titel, l = wijzigingen: [soort, tekst] met soort 'n' (nieuw), 'b' (beter) of 'f' (fout opgelost).
  */
 const VERSIONS=[
+ {v:'2.3',d:'22 december 2026',n:'Klaar voor meer',l:[
+  ['b','Je spel wordt nu op twee plaatsen in je toestel bewaard. Raakt de ene leeg, dan neemt het spel de andere.'],
+  ['n','Je gsm trilt mee bij het minispel, op toestellen die dat kunnen. Je zet het uit in het menu.'],
+  ['n','Privacyverklaring en contact, onderaan in het menu.'],
+  ['b','Steden en bedrijven hebben verzonnen namen gekregen. Je band met je klanten blijft behouden.']]},
  {v:'2.2',d:'22 december 2026',n:'Versies',l:[
   ['n','Dit scherm: per versie lees je wat er veranderd is.'],
   ['n','Na een update zie je in het menu een bolletje bij Versies.']]},

@@ -61,6 +61,7 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 - **Moeilijkheid**: vanaf niveau 4 betalen klanten 1% minder per niveau (max. 6% vanaf niveau 9) en stijgt de huur met € 50 per week per niveau.
 - **Noodkrediet**: onder −€ 15.000 één keer per spel een krediet tot +€ 12.000 in kas, 12% rente, 52 weken, −8 reputatie, geen andere leningen. Onder −€ 40.000 of bij een tweede keer: failliet.
 - **Seizoenen** (js/season.js): sneeuw, bloesems, vlaggetjes, bladeren en kerstlichtjes in de tekening van de werkplaats.
+- **Bewaren** (js/save.js): in localStorage én in IndexedDB; bij het opstarten wint de recentste. Namen van steden, instellingen en bedrijven zijn verzonnen.
 - **App** (js/app.js, sw.js): installeerbaar en speelbaar zonder internet. Een nieuwe versie wordt in één keer klaargezet en dan gemeld.
 - **Groeve** (js/quarry.js): vanaf niveau 15. Eerste steensoort € 120.000, elke volgende € 75.000. Per steensoort 6/12/20 m² per werkdag aan € 15/m² (uitbreiden € 60.000 en € 100.000), andere steen winnen € 5.000. Levert eerst wat opdrachten nodig hebben, dan een voorraad (samen max. 60% van de opslag); het overschot wordt verkocht aan 80% van de marktprijs.
 - **Faillissement / nieuw spel**: erfgoedpunten en generatie blijven behouden.

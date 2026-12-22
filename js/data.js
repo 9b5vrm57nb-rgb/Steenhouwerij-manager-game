@@ -81,9 +81,11 @@ const TPL=[
 ];
 const CL={
  part:{r:76,names:['Familie Peeters','Familie Janssens','Mevr. Maes','Dhr. Jacobs','Familie Willems','Mevr. Claes','Dhr. Goossens','Familie Wouters','Mevr. De Smet','Dhr. Dubois','Familie Mertens','Mevr. Vermeulen','Familie Aerts','Dhr. Smets']},
- aann:{r:63,names:['Bouwbedrijf Van Damme','Aannemer Hermans','Renovatie Lambrecht','Architect Vandenberghe','Projectontwikkeling Schelde','Bouwgroep Kempen','Interieur De Backer']},
- inst:{r:84,names:['Stad Mechelen','Kerkfabriek Sint-Rombout','Gemeente Lier','Abdij van Averbode','Stad Leuven','Provincie Antwerpen','Kerkfabriek O.-L.-Vrouw']}
+ aann:{r:63,names:['Bouwbedrijf De Truweel','Aannemer Metselbeek','Renovatie Het Nieuwe Dak','Architect Van der Lijn','Projectontwikkeling Steenwaard','Bouwgroep Heiderand','Interieur Binnenste']},
+ inst:{r:84,names:['Stad Steenrode','Kerkfabriek Sint-Arduinus','Gemeente Marmerbeke','Abdij van Kappelrode','Stad Beitelgem','Provincie Schelderijk','Kerkfabriek Sint-Marmerius']}
 };
+/* Vroeger stonden hier bestaande steden en bedrijven. Oude spellen krijgen de nieuwe namen in migrateNames(). */
+const RENAMED={'Bouwbedrijf Van Damme':'Bouwbedrijf De Truweel','Aannemer Hermans':'Aannemer Metselbeek','Renovatie Lambrecht':'Renovatie Het Nieuwe Dak','Architect Vandenberghe':'Architect Van der Lijn','Projectontwikkeling Schelde':'Projectontwikkeling Steenwaard','Bouwgroep Kempen':'Bouwgroep Heiderand','Interieur De Backer':'Interieur Binnenste','Stad Mechelen':'Stad Steenrode','Kerkfabriek Sint-Rombout':'Kerkfabriek Sint-Arduinus','Gemeente Lier':'Gemeente Marmerbeke','Abdij van Averbode':'Abdij van Kappelrode','Stad Leuven':'Stad Beitelgem','Provincie Antwerpen':'Provincie Schelderijk','Kerkfabriek O.-L.-Vrouw':'Kerkfabriek Sint-Marmerius'};
 const FN=['Jan','Pieter','Lotte','Tom','Wim','Els','Koen','Bram','Lisa','Jef','Marie','Stijn','Ruben','Hanne','Dirk','Nora','Arne','Ines','Wout','Yusuf','Mehmet','Fatima','Lucas','Emma','Senne','Fien'];
 const LN=['Peeters','Janssens','Jacobs','Mertens','Willems','Claes','Goossens','Wouters','De Smet','Dubois','Hermans','Aerts','Lambrecht','Van den Broeck','Verhoeven','Smets','Coppens','Martens','Bogaerts','Van Dyck'];
 const ROLES={

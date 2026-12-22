@@ -8,6 +8,7 @@ $('#dbg').addEventListener('click',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.addEventListener('click',e=>{
  lastPt={x:e.clientX||innerWidth/2,y:e.clientY||innerHeight/2};
+ if(!S)return;/* het spel is nog aan het laden */
  const b=e.target.closest('[data-a]');
  if(b&&!b.disabled){
   if(b.dataset.a==='trainSel'){const sel=document.getElementById('tr'+b.dataset.id);if(sel&&sel.value){act('train',{id:b.dataset.id,k:sel.value})}return}
@@ -39,7 +40,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#main'))interacting=true},true);
 document.addEventListener('pointerup',()=>setTimeout(()=>interacting=false,30),true);
 document.addEventListener('pointercancel',()=>interacting=false,true);
-document.addEventListener('keydown',e=>{if(e.key!==' '||modalOpen)return;if(e.target.closest?.('input,select,textarea,button')&&!e.target.closest('.spd'))return;e.preventDefault();S.paused=!S.paused;header()});
+document.addEventListener('keydown',e=>{if(e.key!==' '||modalOpen||!S)return;if(e.target.closest?.('input,select,textarea,button')&&!e.target.closest('.spd'))return;e.preventDefault();S.paused=!S.paused;header()});
 
 function loop(){
  checkAway();
@@ -52,11 +53,20 @@ function loop(){
 }
 /* Oude saves aanvullen met velden die er later bij kwamen. */
 function migrate(){
- S.verSeen??='';S.backupAt??=0;S.story??=newStory();S.rescue??=false;S.evLast??=[];S.osort??='nieuw';S.okan??=false;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
- if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+ S.vib??=true;S.verSeen??='';S.backupAt??=0;S.story??=newStory();S.rescue??=false;S.evLast??=[];S.osort??='nieuw';S.okan??=false;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
+ if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();migrateNames();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
 }
-function start(d){
- if(d&&d.v===1&&d.workers)S=d;else{const l=loadLS();if(l&&l.v===1)S=l;else newGame()}
+/* Oude spellen: bestaande namen van steden en bedrijven vervangen door verzonnen namen, met behoud van de band. */
+function migrateNames(){
+ const f=o=>{if(o&&Object.hasOwn(RENAMED,o.client))o.client=RENAMED[o.client]};
+ for(const k of Object.keys(S.clients))if(Object.hasOwn(RENAMED,k)){
+  const a=S.clients[k],b=S.clients[RENAMED[k]];
+  S.clients[RENAMED[k]]=b?{...a,...b,rel:Math.max(a.rel,b.rel),jobs:a.jobs+b.jobs,rev:a.rev+b.rev}:a;delete S.clients[k];
+ }
+ [...S.offers,...S.jobs,...S.ready,...S.gallery,S.project,S.projOffer,S.story.tender&&S.story.tender.o].forEach(f);
+}
+function start(d,fromDB){
+ if(d&&d.v===1&&d.workers)S=d;else{const l=newestSave(loadLS(),fromDB);if(l)S=l;else newGame()}
  S.paused=true;migrate();
  window.claude?.hot?.snapshot?.(()=>S);
  render(true);
@@ -69,4 +79,6 @@ function start(d){
  setInterval(save,20000);
  try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>start(d));
+else if(hasDB())loadDB().then(x=>start({},x));
+else start(window.claude?.hot?.data??{});

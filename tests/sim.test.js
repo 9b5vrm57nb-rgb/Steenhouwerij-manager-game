@@ -589,6 +589,29 @@ test('versies: lijst klopt, en het bolletje verdwijnt na het lezen', () => {
   assert.ok(v.every((x) => g.run('V.versies()').includes(x + ' · ')));
 });
 
+test('verzonnen namen: oude spellen behouden hun klanten', () => {
+  const g = loadGame();
+  const names = g.run('Object.values(CL).flatMap(c=>c.names)');
+  assert.strictEqual(new Set(names).size, names.length);
+  for (const [a, b] of Object.entries(g.run('RENAMED'))) assert.ok(names.includes(b) && !names.includes(a), a);
+  g.run("S.clients={'Stad Leuven':{rel:60,jobs:4,rev:900},'Stad Mechelen':{rel:20,jobs:1,rev:100},'Stad Steenrode':{rel:30,jobs:2,rev:50},'Mevr. Maes':{rel:5,jobs:1,rev:9}};S.offers[0].client='Stad Leuven';S.story.tender={o:{client:'Gemeente Lier'}};migrateNames();migrateNames()");
+  assert.deepStrictEqual(JSON.parse(g.run('JSON.stringify(S.clients)')), { 'Stad Beitelgem': { rel: 60, jobs: 4, rev: 900 }, 'Stad Steenrode': { rel: 30, jobs: 3, rev: 150 }, 'Mevr. Maes': { rel: 5, jobs: 1, rev: 9 } });
+  assert.strictEqual(g.S.offers[0].client, 'Stad Beitelgem');
+  assert.strictEqual(g.S.story.tender.o.client, 'Gemeente Marmerbeke');
+});
+
+test('bewaren op twee plaatsen: de recentste geldige kopie wint', () => {
+  const g = loadGame();
+  const n = (a, b) => g.run(`(x=>x&&x.k)(newestSave(${a},${b}))`);
+  const s = (k, t) => `{v:1,workers:[],k:'${k}',lastSeen:${t}}`;
+  assert.strictEqual(n(s('ls', 5), s('db', 9)), 'db');
+  assert.strictEqual(n(s('ls', 9), s('db', 5)), 'ls');
+  assert.strictEqual(n(s('ls', 5), s('db', 5)), 'ls');
+  assert.strictEqual(n('null', s('db', 1)), 'db');
+  assert.strictEqual(n('{v:1}', s('db', 1)), 'db', 'beschadigd telt niet');
+  assert.strictEqual(n('null', 'null'), null);
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

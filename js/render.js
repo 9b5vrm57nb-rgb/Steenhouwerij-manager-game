@@ -41,7 +41,7 @@ function header(){
  const groups=[['overzicht','orders','productie','klanten','rivaal','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve','versies']];
  const lbl=Object.fromEntries(TABS);
  const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
- $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();
+ $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';$('#vibBtn').textContent=S.vib===false?'Trillen: uit':'Trillen: aan';$('#vibBtn').hidden=!canBuzz();tutCheck();
  $('#dSub').textContent=`${S.stats.done} opdrachten afgewerkt · ${Math.round(S.rep)} reputatie`;
  $('#burger').classList.toggle('dot',TABS.some(([k])=>k!=='groeve'&&tabBadge(k)!==''));bottomBar();
  if(nav!==lastNav){$('#tabs').innerHTML=nav;lastNav=nav}
@@ -283,6 +283,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Concurrent:</b> bij aanbestedingen bied je tegen Van Rompaey op. De laagste prijs wint, maar een goede naam telt mee. Win er genoeg, dan kun je hem overnemen of vrede sluiten. Vakmensen die jij hebt opgeleid, laten zich niet wegkapen.</p>
  <p><b>Moeilijkheid:</b> de eerste drie niveaus zijn rustig. Daarna onderhandelen klanten scherper (tot 6% lagere prijzen vanaf niveau 9) en stijgt je huur met ${eur(RENT_STEP)} per week per niveau. Een goede reputatie en vaste klanten maken dat weer goed.</p>
  <p><b>Noodkrediet:</b> zak je onder −€ 15.000, dan redt de bank je één keer, tegen strenge voorwaarden.</p>
+ <p><b>Privacy:</b> je spel blijft op je eigen toestel en we verzamelen niets. <a href="privacy.html">Lees de privacyverklaring</a>.</p>
  <p><b>Als app:</b> via Meer → Als app zet je het spel op je startscherm. Dan speel je ook zonder internet.</p>
  <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
