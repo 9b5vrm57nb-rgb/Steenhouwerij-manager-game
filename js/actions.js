@@ -34,7 +34,7 @@ function act(a,ds){
  const n=+ds.id;
  if(warnTight(a,ds))return;
  switch(a){
-  case 'tab':S.tab=ds.t;if(ds.t==='productie')S.seenProd=1;menu(false);window.scrollTo(0,0);break;
+  case 'tab':S.tab=ds.t;if(ds.t==='productie')S.seenProd=1;if(ds.t==='versies')S.verSeen=VERSION;menu(false);window.scrollTo(0,0);break;
   case 'menu':menu(true);return;
   case 'accept':{const o=S.offers.find(x=>x.id===n);if(o)negotiate(o);break}
   case 'decline':{const o=S.offers.find(x=>x.id===n);if(o&&S.clients[o.client])S.clients[o.client].rel=clamp(S.clients[o.client].rel-1,0,100);S.offers=S.offers.filter(x=>x.id!==n);break}

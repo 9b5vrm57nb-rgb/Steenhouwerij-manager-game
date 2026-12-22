@@ -183,3 +183,11 @@ button.ph:active:not(:disabled){transform:none;background:#fff8e6;border:0}
 .sortb button.on{background:var(--ok);border-color:#087f5b;color:#fff}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:45}
 .upd button{box-shadow:0 6px 18px #0005;white-space:nowrap}
+.vl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.vl li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.vl .chip{flex:none;width:82px;text-align:center;padding:2px 0}
+summary{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:18px}
+summary .pn{flex:1}summary b{display:block;font-family:Fredoka,sans-serif;font-size:17px;line-height:1.2}summary small{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+summary .chev{color:var(--mut)}details[open] .chev{transform:rotate(180deg)}

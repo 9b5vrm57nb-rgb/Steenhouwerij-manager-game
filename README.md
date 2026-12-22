@@ -46,6 +46,7 @@ js/events.js        Gebeurtenissen en noodkrediet
 js/app.js           Installeren als app en nieuwe versies
 sw.js               Service worker: spelen zonder internet
 manifest.webmanifest, icons/, fonts/  Voor de app
+js/versions.js      Scherm Versies: wijzigingen per versie
 js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien

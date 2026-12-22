@@ -9,6 +9,7 @@ function tabBadge(k){
   case 'orders':return S.offers.length||'';
   case 'productie':{const n=S.jobs.filter(j=>S.day>j.deadline).length;return n?'!'+n:''}
   case 'rivaal':return S.story.tender||S.story.ch===4?1:'';
+  case 'versies':return S.verSeen!==VERSION?'nieuw':'';
   case 'projecten':return S.projOffer&&!S.project?1:'';
   case 'personeel':return S.workers.filter(w=>proofState(w)==='klaar').length||'';
   case 'machines':return S.machines.some(m=>m.broken)?'!':'';
@@ -37,7 +38,7 @@ function header(){
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=num(S.xp)+' / '+num(xpNeed(S.lvl))+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const groups=[['overzicht','orders','productie','klanten','rivaal','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
+ const groups=[['overzicht','orders','productie','klanten','rivaal','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve','versies']];
  const lbl=Object.fromEntries(TABS);
  const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
  $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();

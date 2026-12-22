@@ -574,6 +574,21 @@ test('app: alle bestanden staan in index.html, de harness en sw.js', () => {
   assert.ok(!/https?:\/\//.test(read('index.html').replace(/<meta[^>]*>/g, '')), 'geen externe bestanden');
 });
 
+test('versies: lijst klopt, en het bolletje verdwijnt na het lezen', () => {
+  const g = loadGame();
+  const v = g.run('VERSIONS.map(x=>x.v)');
+  assert.strictEqual(require('../package.json').version, g.run('VERSION') + '.0');
+  const nr = (s) => s.split('.').reduce((a, x) => a * 1000 + +x, 0);
+  assert.ok(v.every((x, i) => !i || nr(x) < nr(v[i - 1])), 'nieuwste eerst, geen dubbele');
+  assert.ok(g.run('VERSIONS.every(x=>x.n&&x.d&&x.l.length&&x.l.every(([k,t])=>VKIND[k]&&t))'));
+  assert.strictEqual(g.run("tabBadge('versies')"), '', 'nieuw spel: geen bolletje');
+  g.run('delete S.verSeen;migrate()');
+  assert.strictEqual(g.run("tabBadge('versies')"), 'nieuw');
+  g.run("act('tab',{t:'versies'})");
+  assert.strictEqual(g.run("tabBadge('versies')"), '');
+  assert.ok(v.every((x) => g.run('V.versies()').includes(x + ' · ')));
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

@@ -26,4 +26,5 @@ Steenhouwerij Manager: een managementspel in de browser. Puur HTML/CSS/JavaScrip
 1. Lees de relevante bestanden voor je iets wijzigt.
 2. Draai `npm test` na elke wijziging; alle tests moeten slagen.
 3. Test visueel in een smal scherm (± 390 px breed): het spel wordt vooral op een gsm gespeeld.
-4. Houd het speels en kleurrijk (Fredoka/Nunito, felle kleuren, dikke knoppen, animaties met respect voor `prefers-reduced-motion`).
+4. Zet elke wijziging die de speler merkt bovenaan in `VERSIONS` (js/versions.js), in gewone taal, en pas `version` in package.json aan.
+5. Houd het speels en kleurrijk (Fredoka/Nunito, felle kleuren, dikke knoppen, animaties met respect voor `prefers-reduced-motion`).
