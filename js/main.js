@@ -27,6 +27,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='qMat'&&!S.quarry.owned){S.quarry.mat=e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lAmt'){S.bank.amt=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lWk'){S.bank.wk=+e.target.value;e.target.blur();render(true)}
+ if(e.target.id==='bkFile'){const f=e.target.files[0];if(f)f.text().then(importText,()=>importText(''));e.target.value=''}
  if(e.target.id==='bQty')e.target.value=S.buy.qty;
 });
 /* Niet hertekenen bij het typen van een aantal: anders verdwijnt de knop Bestellen onder je vinger. */
@@ -36,7 +37,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#main'))interacting=true},true);
 document.addEventListener('pointerup',()=>setTimeout(()=>interacting=false,30),true);
 document.addEventListener('pointercancel',()=>interacting=false,true);
-document.addEventListener('keydown',e=>{if(e.key!==' '||modalOpen)return;if(e.target.closest?.('input,select,button')&&!e.target.closest('.spd'))return;e.preventDefault();S.paused=!S.paused;header()});
+document.addEventListener('keydown',e=>{if(e.key!==' '||modalOpen)return;if(e.target.closest?.('input,select,textarea,button')&&!e.target.closest('.spd'))return;e.preventDefault();S.paused=!S.paused;header()});
 
 function loop(){
  checkAway();
@@ -47,9 +48,13 @@ function loop(){
  }
  setTimeout(loop,S&&!S.paused?Math.round(650/S.speed):250);
 }
+/* Oude saves aanvullen met velden die er later bij kwamen. */
+function migrate(){
+ S.backupAt??=0;if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',lvl:1,sell:true,tot:0,sold:0};S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+}
 function start(d){
  if(d&&d.v===1&&d.workers)S=d;else{const l=loadLS();if(l&&l.v===1)S=l;else newGame()}
- S.paused=true;if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',lvl:1,sell:true,tot:0,sold:0};S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+ S.paused=true;migrate();
  window.claude?.hot?.snapshot?.(()=>S);
  render(true);
  if(S.over)showBankrupt();
@@ -59,5 +64,6 @@ function start(d){
  if(dailyReady()&&!S.over)showDaily();
  loop();
  setInterval(save,20000);
+ try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

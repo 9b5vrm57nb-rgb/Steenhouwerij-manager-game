@@ -34,7 +34,7 @@ function header(){
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=S.xp+' / '+xpNeed(S.lvl)+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg']];
+ const groups=[['overzicht','orders','productie','klanten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','bonussen','uitleg','reserve']];
  const lbl=Object.fromEntries(TABS);
  const nav=groups.map(g=>g.map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
  $('#hTitle').textContent=lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';tutCheck();
@@ -315,7 +315,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
 function render(force){
  header();
  const ae=document.activeElement;
- if(!force&&(interacting||(ae&&$('#main').contains(ae)&&/INPUT|SELECT/.test(ae.tagName))))return;
+ if(!force&&(interacting||(ae&&$('#main').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))))return;
  const html=tutCard()+V[S.tab]();
  if(html===lastHTML&&!force)return;
  lastHTML=html;

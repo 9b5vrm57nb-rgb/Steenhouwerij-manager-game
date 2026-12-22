@@ -143,4 +143,37 @@ test('snel bestellen: precies genoeg, geen dubbele bestelling, binnen de opslag'
   assert.strictEqual(g.S.cash, 10);
 });
 
+test('reservekopie: bestand en code geven hetzelfde spel terug', () => {
+  const g = loadGame();
+  for (let i = 0; i < 400; i++) g.run('modalQ.length=0;tick()');
+  g.run('S.legacy={pts:7,gen:3}');
+  const json = g.run('backupText()'), code = g.run('toCode(backupText())');
+  for (const t of [json, code]) {
+    const h = loadGame({ kopie: t });
+    h.run("applyBackup(readBackup(localStorage.getItem('kopie')))");
+    for (const k of ['day', 'cash', 'lvl', 'xp', 'uid']) assert.strictEqual(h.S[k], g.S[k], k);
+    assert.strictEqual(h.S.legacy.pts, 7);
+    assert.strictEqual(h.S.workers.length, g.S.workers.length);
+    for (let i = 0; i < 200; i++) h.run('modalQ.length=0;tick()');
+    assert.ok(h.run('prevGame()'), 'vorig spel bewaard om ongedaan te maken');
+  }
+});
+
+test('reservekopie: ongeldige of kwaadwillige kopie raakt je spel niet', () => {
+  const g = loadGame();
+  g.run('S.cash=4242');
+  const good = JSON.parse(g.run('backupText()'));
+  const variant = (fn) => { const c = JSON.parse(JSON.stringify(good)); fn(c.staat); return JSON.stringify(c); };
+  const bad = ['', 'hallo', '{}', 'null', 'SM1:@@@', '{"v":1,"workers":[]}'.slice(0, -1),
+    variant((s) => { s.cash = 'veel'; }), variant((s) => { s.jobs = {}; }), variant((s) => { s.v = 9; }),
+    variant((s) => { s.workers = [{}]; }), variant((s) => { s.machines[0].type = 'raket'; })];
+  for (const t of bad) assert.strictEqual(g.run(`readBackup(${JSON.stringify(t)})`), null, t.slice(0, 40));
+  assert.strictEqual(g.S.cash, 4242);
+  const evil = variant((s) => { s.workers[0].name = '<img src=x onerror="alert(1)">'; s.missions[0].col = '"><script>'; });
+  assert.ok(!/[<>"']/.test(g.run(`(d=>d.workers[0].name+d.missions[0].col)(readBackup(${JSON.stringify(evil)}))`)));
+  // oude save zonder nieuwere velden blijft werken
+  const oud = variant((s) => { for (const k of ['staff', 'quarry', 'backupAt', 'legacy', 'clients', 'office']) delete s[k]; });
+  assert.ok(g.run(`readBackup(${JSON.stringify(oud)})`));
+});
+
 console.log(`\n${passed} test(s) geslaagd`);

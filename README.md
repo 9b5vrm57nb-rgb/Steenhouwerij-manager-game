@@ -12,7 +12,7 @@ npm start            # of: python3 -m http.server 8000
 
 en ga naar <http://localhost:8000>.
 
-Het spel bewaart automatisch in de browser (localStorage).
+Het spel bewaart automatisch in de browser (localStorage). Via Meer → Reservekopie bewaar je je spel als bestand of code en zet je het terug.
 
 ## Wat zit erin
 
@@ -35,6 +35,7 @@ js/simulation.js    De simulatie (uren, dagen, weken)
 js/actions.js       Acties van de speler
 js/modal.js         Pop-ups
 js/render.js        Tekenen van de interface
+js/backup.js        Reservekopie maken en terugzetten
 js/main.js          Invoer, spellus, opstarten
 tests/              Speltests die in Node draaien
 docs/SPELONTWERP.md Overzicht van alle systemen en getallen

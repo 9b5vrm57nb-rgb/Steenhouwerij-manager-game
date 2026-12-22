@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ORDER = ['data', 'helpers', 'creation', 'save', 'simulation', 'actions', 'modal', 'render', 'main'];
+const ORDER = ['data', 'helpers', 'creation', 'save', 'simulation', 'actions', 'modal', 'render', 'backup', 'main'];
 
 function fakeEl() {
   return {
@@ -20,13 +20,14 @@ function loadGame(store = {}) {
   const els = {};
   const ctx = {
     console, Math, JSON, Date, Object, Array, Set, Map, Number, String, Promise,
+    TextEncoder, TextDecoder, Uint8Array, btoa, atob,
     setTimeout() {}, setInterval() {}, clearTimeout() {},
     requestAnimationFrame() {},
     addEventListener() {},
     matchMedia: () => ({ matches: true }),
     getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
     innerWidth: 400, innerHeight: 800,
-    localStorage: { getItem: (k) => store[k] ?? null, setItem() {} },
+    localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
     document: {
       querySelector: (s) => (els[s] ??= fakeEl()), getElementById: () => null, addEventListener() {},
       activeElement: null, hidden: false, createElement: fakeEl,

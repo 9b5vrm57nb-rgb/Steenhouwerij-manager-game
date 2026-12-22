@@ -57,7 +57,12 @@ function act(a,ds){
   case 'loan':{const amt=S.bank.amt,wk=S.bank.wk,o=loanOffer(amt,wk);if(!o.ok)return toast(o.why);showModal('Lening aangaan?',`<p>Je leent <b>${eur(amt)}</b> over <b>${wk} weken</b> aan <b>${pct(o.rate)}</b> rente per jaar.</p><p>Je betaalt elke maandag ${eur(o.pay)} terug, in totaal ${eur(o.pay*wk)} (waarvan ${eur(o.pay*wk-amt)} rente).</p>`,[{l:'Lening tekenen',p:1,f:()=>{S.loans.push({amt,pay:o.pay,left:wk,wk,rate:o.rate});S.cash+=amt;S.led.unshift({d:S.day,t:'Lening ontvangen',a:amt});log(`Lening van ${eur(amt)} ontvangen. Aflossing ${eur(o.pay)} per week gedurende ${wk} weken.`,'ok')}},{l:'Annuleren'}]);break}
   case 'payoff':{const i=+ds.i,l=S.loans[i];if(!l)break;const c=payoffCost(l);if(S.cash<c)return toast('Niet genoeg geld om af te lossen');spend('loan',c,'Lening vervroegd afgelost');S.loans.splice(i,1);log(`Lening vervroegd afgelost voor ${eur(c)}.`,'ok');break}
   case 'new':menu(false);showModal('Nieuw spel?',`<p>Je huidige steenhouwerij gaat verloren.</p>${legacyNote()}`,[{l:'Opnieuw beginnen',p:1,f:()=>{restart();render()}},{l:'Annuleren'}]);break;
-  case 'save':save();menu(false);toast('Spel bewaard in deze browser');break;
+  case 'save':{const ok=save();menu(false);toast(ok?'Spel bewaard in deze browser':'Bewaren lukt niet in deze browser. Maak een reservekopie!');break}
+  case 'bkSave':downloadBackup();break;
+  case 'bkCopy':copyBackup();return;
+  case 'bkPick':$('#bkFile').click();return;
+  case 'bkPaste':{const t=$('#bkCode').value;if(!t.trim())return toast('Plak eerst je code in het vak');importText(t);return}
+  case 'bkUndo':importText(prevGame()||'');return;
  }
  render(true);
 }
