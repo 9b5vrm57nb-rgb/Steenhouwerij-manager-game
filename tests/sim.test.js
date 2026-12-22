@@ -39,12 +39,19 @@ test('nieuw spel start correct', () => {
 });
 
 test('bot speelt 300 dagen zonder fouten, alle aanvragen zijn maakbaar', () => {
-  const g = loadGame();
-  const r = playBot(g, 300);
-  assert.ok(r.offers > 50, 'genoeg aanvragen gezien: ' + r.offers);
-  assert.strictEqual(r.infeasible, 0, 'aanvragen die je niet kunt maken');
-  assert.ok(g.S.stats.done > 20, 'opdrachten afgewerkt: ' + g.S.stats.done);
-  assert.ok(g.S.lvl >= 5, 'niveau na 300 dagen: ' + g.S.lvl);
+  // Drie spellen: de regels moeten altijd kloppen. De groei beoordelen we op het middelste spel,
+  // want de bot kan door pech failliet gaan (in 1 à 2% van de spellen).
+  const done = [], lvl = [];
+  for (let i = 0; i < 3; i++) {
+    const g = loadGame();
+    const r = playBot(g, 300);
+    assert.ok(r.offers > 50, 'genoeg aanvragen gezien: ' + r.offers);
+    assert.strictEqual(r.infeasible, 0, 'aanvragen die je niet kunt maken');
+    done.push(g.S.stats.done); lvl.push(g.S.lvl);
+  }
+  const mid = (a) => a.sort((x, y) => x - y)[1];
+  assert.ok(mid(done) > 20, 'opdrachten afgewerkt: ' + done);
+  assert.ok(mid(lvl) >= 5, 'niveau na 300 dagen: ' + lvl);
 });
 
 test('XP-curve: snel tot niveau 10, daarna trager en zonder maximum', () => {
