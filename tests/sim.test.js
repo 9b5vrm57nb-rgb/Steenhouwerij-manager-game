@@ -52,6 +52,7 @@ test('XP-curve: snel tot niveau 10, daarna trager en zonder maximum', () => {
   const need = (l) => g.run(`xpNeed(${l})`);
   for (let l = 1; l < 60; l++) assert.ok(need(l + 1) > need(l), 'stijgend bij ' + l);
   assert.ok(need(11) / need(10) > need(9) / need(8), 'groeit sneller na niveau 10');
+  assert.ok(need(14) / need(13) > 1.5 && need(16) / need(15) < 1.3, 'steil tot 14, daarna gelijkmatig');
   assert.ok(Number.isFinite(need(100)), 'geen maximumniveau');
 });
 

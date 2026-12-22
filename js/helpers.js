@@ -191,7 +191,7 @@ function syncEvent(){
  if(!e&&S.ev){S.ev=null}
 }
 const evProg=()=>{if(!S.ev)return 0;const e=EVENTS.find(x=>x.id===S.ev.id);return Math.min(e.goal,(S.cnt[S.ev.key]||0)-S.ev.base)};
-const xpNeed=l=>l<10?Math.round(50*l**1.35):Math.round(1120*1.22**(l-9));
+const xpNeed=l=>l<10?Math.round(50*l**1.35):Math.round(1120*1.6**Math.min(5,l-9)*1.22**Math.max(0,l-14));
 const QLVL=15;
 function cnt(k,v){S.cnt[k]=(S.cnt[k]||0)+(v||1)}
 const mprog=m=>Math.min(m.goal,(S.cnt[m.key]||0)-m.base);

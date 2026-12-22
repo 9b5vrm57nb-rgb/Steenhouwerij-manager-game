@@ -18,7 +18,7 @@ Steenhouwerij Manager: een managementspel in de browser. Puur HTML/CSS/JavaScrip
 - Ontgrendelingen per niveau: tabel `UNL` + `unl(kind,key)` / `needLvl(kind,key)`.
 
 ## Balans
-- XP-curve: `xpNeed()` – snel tot niveau 10, daarna +22% per niveau, geen maximum.
+- XP-curve: `xpNeed()` – snel tot niveau 10, daarna +60% per niveau tot niveau 14, vanaf dan +22% per niveau, geen maximum.
 - Na een balanswijziging: draai `npm test` en controleer met een bot (zie `tests/sim.test.js`) hoe snel geld en niveaus groeien. Richtwaarden: niveau 10 na ±4 speelmaanden, niveau 15 na ±1 speeljaar.
 - Aanvragen moeten altijd maakbaar zijn met de huidige machines, investeringen en vakmensen (`feasible()`); de test controleert dit.
 
