@@ -10,7 +10,7 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r1=v=>Math.round(v*10)/10;
 const num=v=>r1(v).toLocaleString('nl-BE');
-const eur=v=>(v<0?'−':'')+'€ '+Math.abs(Math.round(v)).toLocaleString('nl-BE');
+const eur=v=>(v<0?'−':'')+'€\u00a0'+Math.abs(Math.round(v)).toLocaleString('nl-BE');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function dateOf(day){let y=1,m=2,d=day;while(d>=ML[m]){d-=ML[m];m++;if(m>11){m=0;y++}}return{y,m,d:d+1,wd:day%7}}
 function dateStr(day,short){const t=dateOf(day);return short?`${t.d} ${MONTHS[t.m].slice(0,3)}`:`${WD[t.wd]} ${t.d} ${MONTHS[t.m]}, jaar ${t.y}`}
@@ -91,13 +91,13 @@ function tryOffer(o,mk){
  if(!S.offers.includes(o))return;
  const c=client(o.client);
  if(Math.random()<chance(o,mk)){
-  o.pay=Math.round(o.pay*(1+mk)/10)*10;accept(o);
+  o.pay=Math.round(o.pay*(1+mk)/10)*10;accept(o);offerStone(o.mat);
   if(mk<0){c.rel=clamp(c.rel+4,0,100);toast(`${o.client} is blij met je korting ♥`)}
   else if(mk>=0.2){toast(`Getekend aan een topprijs: ${eur(o.pay)}!`);fxText('Topprijs!','#7048e8');sound('coin')}
   else toast('Offerte getekend!');
  }else if(mk>=0.1&&Math.random()<0.55){
   const cp=Math.round(o.pay*(1+mk/2)/10)*10;
-  showModal('Tegenbod',`<p style="text-align:center">${esc(o.client)} vindt ${eur(o.pay*(1+mk))} te duur, maar wil wel tekenen voor <b>${eur(cp)}</b>.</p>`,[{l:'Akkoord '+eur(cp),p:1,f:()=>{o.pay=cp;accept(o);toast('Offerte getekend!')}},{l:'Nee, laat maar',f:()=>{S.offers=S.offers.filter(x=>x!==o);c.rel=clamp(c.rel-2,0,100)}}]);
+  showModal('Tegenbod',`<p style="text-align:center">${esc(o.client)} vindt ${eur(o.pay*(1+mk))} te duur, maar wil wel tekenen voor <b>${eur(cp)}</b>.</p>`,[{l:'Akkoord '+eur(cp),p:1,f:()=>{o.pay=cp;accept(o);toast('Offerte getekend!');offerStone(o.mat)}},{l:'Nee, laat maar',f:()=>{S.offers=S.offers.filter(x=>x!==o);c.rel=clamp(c.rel-2,0,100)}}]);
  }else{S.offers=S.offers.filter(x=>x!==o);c.rel=clamp(c.rel-2,0,100);toast(`${o.client} gaat naar een andere steenhouwer.`)}
 }
 const ITEMS={

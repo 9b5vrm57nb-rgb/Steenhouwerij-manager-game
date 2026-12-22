@@ -123,6 +123,9 @@ select,input[type=number]{min-height:44px;border-radius:8px;border:1px solid var
 .mis small{color:var(--mut);font-size:13px}
 .ready{background:linear-gradient(135deg,#fff9db,#ffec99);border-color:#fcc419;box-shadow:0 4px 0 #fcc419}
 .ready .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.quick{background:linear-gradient(135deg,#fff,#ffe8cc);border-color:#ffc078;box-shadow:0 4px 0 #ffc078}
+.quick .it button,.ready .it button,.mis button{flex:none}
+.quick .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .tut{margin-bottom:12px;background:linear-gradient(135deg,#e5dbff,#d0ebff);border-color:#b197fc;box-shadow:0 4px 0 #b197fc}
 .evc{color:#fff;border-color:#fff8;box-shadow:0 4px 0 #0002}.evc .mut,.evc p{color:#fff}.evc h3{font-size:20px}
 .iic{display:inline-grid;place-items:center;border-radius:12px;color:#fff;font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;flex:none}

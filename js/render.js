@@ -156,6 +156,7 @@ V.klanten=()=>{
 };
 V.productie=()=>{
  return`<div class="sec"><h2>Productie</h2><span class="mut">Bovenaan = voorrang. Elke werkdag ${S.overtime?10:8} uur.</span></div>
+ ${quickCard()}
  ${S.jobs.length?S.jobs.map((j,i)=>{const left=j.deadline-S.day;const pct=j.need[j.si]?j.prog/j.need[j.si]*100:0;const tot=(j.si+pct/100)/j.steps.length*100;return`<div class="card" style="margin-bottom:10px">
   <div class="row sp"><h3>${i+1}. ${esc(j.n)}</h3><b>${eur(j.pay)}</b></div>
   <div class="mut">${esc(j.client)} · <span class="sw" style="background:${MATS[j.mat].c}"></span>${MATS[j.mat].s} ${num(j.m2)} m² · ${left>=0?`nog ${left} dag(en)`:`<span class="bad">${-left} dag(en) te laat</span>`}</div>
@@ -165,11 +166,19 @@ V.productie=()=>{
   <div class="row" style="margin-top:6px"><button data-a="up" data-id="${j.id}" aria-label="Hoger">▲</button><button data-a="down" data-id="${j.id}" aria-label="Lager">▼</button><button data-a="cancel" data-id="${j.id}">Annuleren</button></div>
  </div>`}).join(''):'<div class="card">Niets in productie. Neem aanvragen aan bij het tabblad Aanvragen.</div>'}`;
 };
+function quickCard(){
+ const plan=orderPlan();if(!plan.length)return'';
+ const ok=plan.filter(p=>p.q>0),tot=ok.reduce((a,p)=>a+p.cost,0);
+ return`<div class="card quick" style="margin-bottom:12px"><h3>Steen te kort</h3>${plan.map(p=>`<div class="it"><span><span class="sw" style="background:${MATS[p.mat].c}"></span><b>${MATS[p.mat].s}</b> · ${num(p.short)} m² te kort<br><small class="mut">${p.q?`${p.q} m² · ${SUP[p.sup].n} · ${p.days} dagen`:'<span class="bad">Geen plaats in je opslag</span>'}</small></span>${p.q&&plan.length>1?`<button data-a="quick" data-k="${p.mat}" ${S.cash<p.cost?'disabled':''}>${eur(p.cost)}</button>`:''}</div>`).join('')}
+ ${ok.length?`<button class="p" style="width:100%;margin-top:6px" data-a="quick" ${S.cash<tot?'disabled':''}>Bestel wat ik nodig heb · ${eur(tot)}</button>${S.cash<tot?'<div class="wl bad">Niet genoeg geld om alles te bestellen.</div>':''}`:'<div class="wl mut">Verkoop steen die je niet nodig hebt of bouw een opslaghal.</div>'}
+ ${autoBuy()?'<div class="wl mut">Je kantoor bestelt dit ook zelf, zolang er genoeg geld in kas is.</div>':''}</div>`;
+}
 const buyTotal=()=>eur(matPrice(S.buy.mat,S.buy.sup)*S.buy.qty);
 V.voorraad=()=>{
  const b=S.buy,sp=SUP[b.sup];const ok=!sp.mats||sp.mats.includes(b.mat);
- const reserved={};S.jobs.filter(j=>!j.mt).forEach(j=>reserved[j.mat]=(reserved[j.mat]||0)+r1(j.m2*waste()));
+ const reserved=stoneNeeds();
  return`<div class="sec"><h2>Voorraad</h2><span class="mut">Opslag ${num(stockTot())} / ${cap()} m² (incl. onderweg)</span></div>
+ ${quickCard()}
  <div class="card"><table class="st"><thead><tr><th>Steen · marktprijs</th><th class="n">Voorraad</th><th class="n">Nodig</th><th></th></tr></thead><tbody>
  ${Object.keys(MATS).map(k=>`<tr><td><span class="sw" style="background:${MATS[k].c}"></span>${MATS[k].s}<br><small class="${S.prices[k]>1.08?'bad':S.prices[k]<0.92?'ok':'mut'}">${eur(MATS[k].p*S.prices[k])}/m²</small></td><td class="n">${num(S.stock[k])} m²</td><td class="n ${reserved[k]>S.stock[k]?'bad':''}">${reserved[k]?num(reserved[k])+' m²':'–'}</td><td class="n">${S.stock[k]>=1?`<button data-a="sellStock" data-k="${k}" title="Verkoop 10 m² aan 70% van de marktprijs">Verkoop</button>`:''}</td></tr>`).join('')}
  </tbody></table><p class="mut">"Nodig" = wat je aangenomen opdrachten nog moeten gebruiken, inclusief ${Math.round((waste()-1)*100)}% zaagverlies.</p></div>
@@ -301,7 +310,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <dt>Kwartsstof</dt><dd>Zandsteen, kwartsiet en graniet bevatten veel kwarts. Het fijne stof kan longziekte (silicose) veroorzaken. Natbewerking, afzuiging en FFP3-maskers beschermen je team.</dd>
  </dl></div>
  <div class="sec"><h2>Tips om te starten</h2></div>
- <div class="card help"><p>1. Neem de eenvoudige arduin-opdrachten aan: die kun je meteen maken.</p><p>2. Bestel arduin bij de groeve in Henegouwen: dat is het goedkoopst.</p><p>Bij een offerte is +10% bijna altijd veilig. +35% lukt vooral bij vaste klanten of met een hoge reputatie.</p><p>3. Je zaag wordt snel de bottleneck: upgrade hem of koop een tweede.</p><p>4. Investeer vroeg in beschermingsmiddelen (€ 1.200): goedkoop en het voorkomt boetes.</p><p>5. Wil je grafmonumenten maken? Koop een graveerkast en neem een graveur aan. In oktober (voor Allerheiligen) zijn ze veel gevraagd.</p><p class="mut">Prijzen en tijden zijn vereenvoudigd voor het spel.</p></div>`;
+ <div class="card help"><p>1. Neem de eenvoudige arduin-opdrachten aan: die kun je meteen maken.</p><p>2. Tik op Bestel wat ik nodig heb (bij Voorraad of Productie) om ontbrekende steen meteen te bestellen. Arduin komt van de groeve in Henegouwen: dat is het goedkoopst.</p><p>Bij een offerte is +10% bijna altijd veilig. +35% lukt vooral bij vaste klanten of met een hoge reputatie.</p><p>3. Je zaag wordt snel de bottleneck: upgrade hem of koop een tweede.</p><p>4. Investeer vroeg in beschermingsmiddelen (€ 1.200): goedkoop en het voorkomt boetes.</p><p>5. Wil je grafmonumenten maken? Koop een graveerkast en neem een graveur aan. In oktober (voor Allerheiligen) zijn ze veel gevraagd.</p><p class="mut">Prijzen en tijden zijn vereenvoudigd voor het spel.</p></div>`;
 
 function render(force){
  header();

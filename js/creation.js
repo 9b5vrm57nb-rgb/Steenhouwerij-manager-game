@@ -22,15 +22,43 @@ function officeDeal(o){
  else{S.offers=S.offers.filter(x=>x!==o);of.st.lost++;c.rel=clamp(c.rel-1,0,100)}
  of.xp++;if(of.lvl<5&&of.xp>=12*of.lvl){of.xp=0;of.lvl++;log(`${of.name} is een betere verkoper geworden (niveau ${of.lvl}).`,'ok')}
 }
-function officeBuy(){
- const need={};S.jobs.forEach(j=>{if(!j.mt)need[j.mat]=(need[j.mat]||0)+j.m2*waste();if(j.extra)need[j.mat]=(need[j.mat]||0)+j.extra});
- for(const m in need){
-  const inc=S.incoming.filter(i=>i.mat===m).reduce((a,b)=>a+b.m2,0);let q=Math.ceil(need[m]-S.stock[m]-inc);if(q<=0)continue;
-  const sup=m==='arduin'?'groeve':'groothandel';q=Math.max(q,SUP[sup].min);
-  if(stockTot()+q>cap())q=Math.floor(cap()-stockTot());if(q<SUP[sup].min)continue;
-  const cst=matPrice(m,sup)*q;if(S.cash-cst<2000)continue;
-  const who=has('aankoper')?S.staff.aankoper.name:S.office.name;spend('mat',cst,`${q} m² ${MATS[m].s} (besteld door ${who})`);S.incoming.push({mat:m,m2:q,arr:S.day+SUP[sup].days});cnt('buy_'+m,q);log(`${who} bestelde ${q} m² ${MATS[m].s}.`,'');
+/* Steen die de aangenomen opdrachten nog moeten gebruiken, per steensoort (incl. zaagverlies en vervangplaten). */
+function stoneNeeds(){
+ const n={};S.jobs.forEach(j=>{const q=(j.mt?0:r1(j.m2*waste()))+(j.extra||0);if(q>0)n[j.mat]=r1((n[j.mat]||0)+q)});return n;
+}
+/* Besteladvies: wat is er te kort (na voorraad en leveringen onderweg), bij wie en voor hoeveel? q=0 betekent: geen plaats in de opslag. */
+function orderPlan(){
+ const need=stoneNeeds(),plan=[];let room=Math.floor(r1(cap()-stockTot()));
+ for(const mat in need){
+  const inc=S.incoming.filter(i=>i.mat===mat).reduce((a,b)=>a+b.m2,0),short=r1(need[mat]-S.stock[mat]-inc);if(short<=0)continue;
+  let sup=mat==='arduin'?'groeve':'groothandel';if(room<SUP[sup].min)sup='groothandel';
+  const q=Math.max(0,Math.min(room,Math.max(Math.ceil(short),SUP[sup].min)));room-=q;
+  plan.push({mat,short,sup,q,cost:matPrice(mat,sup)*q,days:SUP[sup].days});
  }
+ return plan;
+}
+function placeOrder(mat,sup,q,desc){
+ spend('mat',matPrice(mat,sup)*q,desc||`${q} m² ${MATS[mat].s} (${SUP[sup].n})`);S.incoming.push({mat,m2:q,arr:S.day+SUP[sup].days});cnt('buy_'+mat,q);
+}
+const autoBuy=()=>has('aankoper')||(S.office.hired&&S.office.on&&S.office.buy);
+function officeBuy(){
+ for(const p of orderPlan()){
+  if(!p.q||S.cash-p.cost<2000)continue;
+  const who=has('aankoper')?S.staff.aankoper.name:S.office.name;placeOrder(p.mat,p.sup,p.q,`${p.q} m² ${MATS[p.mat].s} (besteld door ${who})`);log(`${who} bestelde ${p.q} m² ${MATS[p.mat].s}.`,'');
+ }
+}
+/* Snel bestellen: alles wat te kort is, of enkel één steensoort. */
+function quickOrder(mat){
+ const plan=orderPlan().filter(p=>p.q>0&&(!mat||p.mat===mat));if(!plan.length)return;
+ if(S.cash<plan.reduce((a,p)=>a+p.cost,0))return toast('Niet genoeg geld');
+ plan.forEach(p=>placeOrder(p.mat,p.sup,p.q));
+ toast('Besteld: '+plan.map(p=>`${p.q} m² ${MATS[p.mat].s}`).join(', '));
+}
+/* Na een getekende offerte: meteen de ontbrekende steen aanbieden (niet als je kantoor dat zelf doet). */
+function offerStone(mat){
+ if(autoBuy())return;
+ const p=orderPlan().find(x=>x.mat===mat);if(!p||!p.q||S.cash<p.cost)return;
+ showModal('Steen bestellen?',`<p style="text-align:center">Getekend! Je komt nog <b>${num(p.short)} m² ${MATS[mat].s}</b> te kort voor je opdrachten.</p><p class="mut" style="text-align:center">${p.q} m² bij ${SUP[p.sup].n} · levering over ${p.days} dagen</p>`,[{l:'Bestellen '+eur(p.cost),p:1,f:()=>quickOrder(mat)},{l:'Later'}]);
 }
 function loadDays(o){
  const h={};const add=(s,v)=>h[s]=(h[s]||0)+Math.max(0,v);
@@ -46,7 +74,7 @@ function loadDays(o){
 }
 function officeHour(){
  const of=S.office;
- if(has('aankoper')||(of.hired&&of.on&&of.buy))officeBuy();
+ if(autoBuy())officeBuy();
  if(!of.hired||!of.on)return;
  let n=0;
  for(const o of [...S.offers].sort((a,b)=>b.pay-a.pay)){

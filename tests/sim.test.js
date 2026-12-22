@@ -121,4 +121,26 @@ test('knoppenbalk: bolletjes volgen de spelstaat', () => {
   assert.strictEqual(g.run("$('#bd_meer').textContent"), '!');
 });
 
+test('snel bestellen: precies genoeg, geen dubbele bestelling, binnen de opslag', () => {
+  const g = loadGame();
+  const job = (mat, m2) => `S.jobs.push({id:id(),n:'x',client:'y',mat:'${mat}',m2:${m2},steps:['zagen'],need:[1],si:0,prog:0,mt:0,extra:0,status:'',deadline:99});`;
+  g.run('S.jobs=[];S.incoming=[];S.stock.arduin=1;S.cash=30000;' + job('arduin', 10) + job('marmer', 2));
+  const cash = g.S.cash;
+  g.run("act('quick',{})");
+  // 15% zaagverlies: 11,5 - 1 = 10,5 -> 11 m² arduin en 2,3 -> 3 m² marmer
+  assert.strictEqual(g.S.incoming.map((i) => i.mat + i.m2).join(), 'arduin11,marmer3');
+  assert.ok(g.S.cash < cash);
+  assert.strictEqual(g.run('orderPlan().length'), 0, 'niets meer te kort');
+  g.run("act('quick',{})");
+  assert.strictEqual(g.S.incoming.length, 2, 'niet dubbel besteld');
+  // bijna volle opslag: nooit over de limiet, klein restje bij de groothandel
+  g.run('S.incoming=[];S.stock.arduin=0;S.stock.graniet=cap()-3;act("quick",{k:"arduin"})');
+  assert.strictEqual(g.S.incoming.map((i) => i.mat + i.m2).join(), 'arduin3');
+  assert.ok(g.run('stockTot()<=cap()'));
+  // te weinig geld: er gebeurt niets
+  g.run('S.incoming=[];S.stock.graniet=0;S.cash=10;act("quick",{})');
+  assert.strictEqual(g.S.incoming.length, 0);
+  assert.strictEqual(g.S.cash, 10);
+});
+
 console.log(`\n${passed} test(s) geslaagd`);

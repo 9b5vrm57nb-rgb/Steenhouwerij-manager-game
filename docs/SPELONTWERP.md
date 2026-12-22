@@ -32,6 +32,7 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 
 ## Systemen
 - **Offertes**: −10% tot +35%; kans hangt af van klanttype, reputatie, band met de klant en bonussen. Tegenbod mogelijk.
+- **Snel bestellen**: vult aan wat aangenomen opdrachten te kort komen (arduin bij de groeve, de rest bij de groothandel), op Voorraad, Productie en na een getekende offerte.
 - **Klanten**: Nieuw → Bekend (25) → Vaste klant (50) → Partner (75).
 - **Kantoor**: verkoper, boekhouder, marketeer, aankoper, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
 - **Vakmensen**: vaardigheden 0–5, karakter (Snel, Perfectionist, Leergierig, IJzersterk, Zorgvuldig, Gezellig), moraal, vermoeidheid, gezondheid.
