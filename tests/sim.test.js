@@ -105,6 +105,30 @@ test('grijze knop zegt hoeveel je te kort komt; personeel klapt open', () => {
   assert.ok(g.run('V.personeel()').includes('te kort'));
 });
 
+test('samen werken: helpers op grote opdrachten, maar elke opdracht eerst één man', () => {
+  const g = loadGame();
+  const job = (step, need) => `({id:id(),n:'x',client:'Stad Lier',cl:'inst',tpl:'terras',mat:'arduin',m2:9,pay:1000,steps:['${step}','kanten'],need:[${need},5],si:0,prog:0,mt:1,extra:0,qa:0,qw:0,status:'',deadline:99})`;
+  g.run("for(const k in MT)MT[k].sp=1;S.workers=[1,2,3,4].map(()=>{const w=mkWorker('Zager',{zagen:3,kappen:3},'Jan Test');w.trait='';w.morale=70;return w});S.machines=S.machines.filter(m=>m.type==='zaag')");
+  const team = (jobs) => { g.run(`S.jobs=[${jobs.join()}];workHour()`); return g.run('S.jobs.map(j=>j.team.length).join()'); };
+  assert.strictEqual(team([job('frijnen', 15)]), '1', 'kleine klus: één man');
+  assert.strictEqual(team([job('frijnen', 20)]), '2');
+  assert.strictEqual(team([job('frijnen', 80)]), '3');
+  assert.strictEqual(team([job('frijnen', 80), job('frijnen', 80)]), '3,1', 'iedereen eerst één man');
+  assert.strictEqual(team([job('frijnen', 80), job('frijnen', 80), job('frijnen', 80), job('frijnen', 80)]), '1,1,1,1');
+  assert.strictEqual(team([job('zagen', 80)]), '1', 'één zaag: geen helper');
+  g.run("addMachine('zaag')");
+  assert.strictEqual(team([job('zagen', 80)]), '2', 'tweede zaag: wel een helper');
+  assert.ok(g.run('S.jobs[0].mids[0]!==S.jobs[0].mids[1]'));
+  g.run('S.workers.forEach((w,i)=>{if(i)w.sk.kappen=1})');
+  assert.strictEqual(team([job('frijnen', 80)]), '1', 'helper moet het vak kennen');
+  // tempo: twee man is 1,8 keer zo snel
+  g.run('S.workers.forEach(w=>{w.sk.kappen=3;w.fat=0;w.health=100;w.xp={}})');
+  g.run(`S.jobs=[${job('frijnen', 20)}];workHour()`); const two = g.S.jobs[0].prog;
+  g.run(`S.jobs=[${job('frijnen', 15)}];workHour()`); const one = g.S.jobs[0].prog;
+  assert.ok(Math.abs(two / one - 1.8) < 0.01, 'tempo ' + two / one);
+  g.run("V.productie();V.overzicht()");
+});
+
 test('bewaren en laden geeft dezelfde staat', () => {
   const g = loadGame();
   for (let i = 0; i < 200; i++) g.run('tick()');

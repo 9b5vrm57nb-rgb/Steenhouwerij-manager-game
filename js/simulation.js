@@ -2,39 +2,67 @@
  * De simulatie: werkuren, afwerken van opdrachten, einde van de dag, week en maand, gebeurtenissen.
  * Klassiek script: deelt de globale scope met de andere bestanden in js/ (zie index.html voor de volgorde).
  */
+/* Samen werken: vanaf een stap van 16 uur werk mag er iemand bij, vanaf 40 uur nog iemand. */
+const CREW_PACE=[1,0.8,0.7],CREW_SK=2;
+const crewMax=j=>j.need[j.si]>=40?3:j.need[j.si]>=16?2:1;
+const nameList=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
+/* Beste vrije machine voor een bewerking. */
+const freeMach=(o,used)=>S.machines.filter(x=>o.mach.includes(x.type)&&!x.broken&&!used.has(x.id)).sort((a,b)=>(b.lvl*(MT[b.type].sp||1))-(a.lvl*(MT[a.type].sp||1)))[0];
+const freeWorker=(o,used,min)=>S.workers.filter(w=>!used.has(w.id)&&w.off<=0&&w.sk[o.sk]>=min).sort((a,b)=>b.sk[o.sk]-a.sk[o.sk])[0];
+/* Eén vakman werkt één uur aan de huidige stap van een opdracht. */
+function workOne(j,w,m,pace){
+ const s=j.steps[j.si],o=OPS[s],sk=w.sk[o.sk];
+ let rate=(0.6+0.15*sk)*(1-Math.max(0,w.fat-60)/100)*(0.8+w.morale/250)*(w.trait==='snel'?1.2:w.trait==='perfect'?0.85:1)*(has('planner')?1.05:1)*mentorSlow(w)*pace;
+ if(S.boost.turbo)rate*=1.5;
+ if(m){rate*=(1+0.25*(m.lvl-1))*(MT[m.type].sp||1)*(m.cond<30?0.8:1);if(s==='zagen'&&S.up.kraan)rate*=1.1}
+ let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
+ q=clamp(q+(S.boost.kwaliteit?15:0),5,100);
+ j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.team.push(w.id);if(m)j.mids.push(m.id);
+ w.hrs++;
+ learnHour(w,o.sk,rate);
+ const dust=o.d*MATS[j.mat].q*(S.up.afzuiging?0.4:1)*(S.up.nat&&m?0.7:1);
+ S.week.dust=(S.week.dust||0)+dust;
+ w.health=clamp(w.health-dust*0.08*(S.up.pbm?0.5:1),0,100);
+ if(Math.random()<0.0006*(1+w.fat/50)*(S.up.pbm?0.5:1)*(w.trait==='zorg'?0.5:1)*(has('preventie')?0.5:1)){w.off=RI(3,12);w.why='Arbeidsongeval';spend('other',800,'Arbeidsongeval '+w.name);addRep(-1);log(`Ongeval! ${w.name} is ${w.off} dagen afwezig.`,'bad')}
+ if(m){m.used++;m.cond=clamp(m.cond-0.3*MATS[j.mat].h*(S.up.nat?0.85:1),0,100);
+  spend('energy',4*m.lvl*(S.up.zonnepanelen?0.5:1));
+  if(m.cond<50&&Math.random()<(50-m.cond)/1500){m.broken=true;log(`Storing: ${MT[m.type].n} is kapot. Laat hem herstellen.`,'bad')}}
+ if(j.prog>=j.need[j.si]){
+  if(s==='zagen'&&Math.random()<MATS[j.mat].brk*(S.up.kraan?0.5:1)*(1.3-sk*0.12)*(m&&m.type==='waterjet'?0.3:1)*(w.trait==='zorg'?0.5:1)){
+   j.prog=j.need[j.si]*0.6;j.extra=r1(Math.max(0.3,j.m2*0.3));S.stats.broken++;log(`Plaat gebroken bij het zagen (${j.n}, ${MATS[j.mat].s}). Er is ${num(j.extra)} m² extra nodig.`,'bad');
+  }else{j.si++;j.prog=0;if(j.si>=j.steps.length)finish(j)}
+ }
+}
 function workHour(){
- const usedM=new Set(),usedW=new Set();
+ const usedM=new Set(),usedW=new Set(),big=[];
+ /* Eerst krijgt elke opdracht één vakman, in volgorde van voorrang. */
  for(const j of S.jobs){
+  j.team=[];j.mids=[];
   if(j.extra>0){if(S.stock[j.mat]>=j.extra){S.stock[j.mat]=r1(S.stock[j.mat]-j.extra);j.extra=0}else{j.status='Wacht op materiaal (vervangplaat)';continue}}
   if(!j.mt){const need=r1(j.m2*waste());if(S.stock[j.mat]>=need){S.stock[j.mat]=r1(S.stock[j.mat]-need);j.mt=1;S.week.matUse=(S.week.matUse||0)+need}else{j.status=`Wacht op materiaal (${num(need)} m² ${MATS[j.mat].s})`;continue}}
   const s=j.steps[j.si],o=OPS[s];
   if(o.req&&!S.up[o.req]){j.status='Vereist: '+UPS[o.req].n;continue}
   if(s==='plaatsen'&&S.frost>0){j.status='Vorst: plaatsen niet mogelijk';continue}
   let m=null;
-  if(o.mach){const ms=S.machines.filter(x=>o.mach.includes(x.type)&&!x.broken&&!usedM.has(x.id)).sort((a,b)=>(b.lvl*(MT[b.type].sp||1))-(a.lvl*(MT[a.type].sp||1)));if(!ms.length){j.status=S.machines.some(x=>o.mach.includes(x.type))?'Wacht op vrije machine':'Geen machine: '+o.mach.map(t=>MT[t].n).join(' of ');continue}m=ms[0]}
-  const ws=S.workers.filter(w=>!usedW.has(w.id)&&w.off<=0&&w.sk[o.sk]>=(o.min||0)).sort((a,b)=>b.sk[o.sk]-a.sk[o.sk]);
-  if(!ws.length){j.status='Wacht op vakman ('+SKN[o.sk]+')';continue}
-  const w=ws[0],sk=w.sk[o.sk];
-  let rate=(0.6+0.15*sk)*(1-Math.max(0,w.fat-60)/100)*(0.8+w.morale/250)*(w.trait==='snel'?1.2:w.trait==='perfect'?0.85:1)*(has('planner')?1.05:1)*mentorSlow(w);
-  if(S.boost.turbo)rate*=1.5;
-  if(m){rate*=(1+0.25*(m.lvl-1))*(MT[m.type].sp||1)*(m.cond<30?0.8:1);if(s==='zagen'&&S.up.kraan)rate*=1.1}
-  let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
-  q=clamp(q+(S.boost.kwaliteit?15:0),5,100);
-  j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.status=`${o.n}: ${w.name.split(' ')[0]}${m?' op '+MT[m.type].n:''}`;j.who=w.id;
-  usedW.add(w.id);w.hrs++;
-  learnHour(w,o.sk,rate);
-  const dust=o.d*MATS[j.mat].q*(S.up.afzuiging?0.4:1)*(S.up.nat&&m?0.7:1);
-  S.week.dust=(S.week.dust||0)+dust;
-  w.health=clamp(w.health-dust*0.08*(S.up.pbm?0.5:1),0,100);
-  if(Math.random()<0.0006*(1+w.fat/50)*(S.up.pbm?0.5:1)*(w.trait==='zorg'?0.5:1)*(has('preventie')?0.5:1)){w.off=RI(3,12);w.why='Arbeidsongeval';spend('other',800,'Arbeidsongeval '+w.name);addRep(-1);log(`Ongeval! ${w.name} is ${w.off} dagen afwezig.`,'bad')}
-  if(m){usedM.add(m.id);m.used++;m.cond=clamp(m.cond-0.3*MATS[j.mat].h*(S.up.nat?0.85:1),0,100);
-   spend('energy',4*m.lvl*(S.up.zonnepanelen?0.5:1));
-   if(m.cond<50&&Math.random()<(50-m.cond)/1500){m.broken=true;log(`Storing: ${MT[m.type].n} is kapot. Laat hem herstellen.`,'bad')}}
-  if(j.prog>=j.need[j.si]){
-   if(s==='zagen'&&Math.random()<MATS[j.mat].brk*(S.up.kraan?0.5:1)*(1.3-sk*0.12)*(m&&m.type==='waterjet'?0.3:1)*(w.trait==='zorg'?0.5:1)){
-    j.prog=j.need[j.si]*0.6;j.extra=r1(Math.max(0.3,j.m2*0.3));S.stats.broken++;log(`Plaat gebroken bij het zagen (${j.n}, ${MATS[j.mat].s}). Er is ${num(j.extra)} m² extra nodig.`,'bad');
-   }else{j.si++;j.prog=0;if(j.si>=j.steps.length)finish(j)}
+  if(o.mach){m=freeMach(o,usedM);if(!m){j.status=S.machines.some(x=>o.mach.includes(x.type))?'Wacht op vrije machine':'Geen machine: '+o.mach.map(t=>MT[t].n).join(' of ');continue}}
+  const w=freeWorker(o,usedW,o.min||0);
+  if(!w){j.status='Wacht op vakman ('+SKN[o.sk]+')';continue}
+  j.status=`${o.n}: ${w.name.split(' ')[0]}${m?' op '+MT[m.type].n:''}`;
+  usedW.add(w.id);if(m)usedM.add(m.id);
+  const si=j.si,mx=crewMax(j);
+  workOne(j,w,m,1);
+  if(mx>1&&!j.fin&&j.si===si&&!j.extra)big.push([j,mx,m]);
+ }
+ /* Wie dan nog vrij is, springt bij op een grote opdracht (met een eigen machine als dat nodig is). */
+ for(const [j,mx,first] of big){
+  const si=j.si,o=OPS[j.steps[si]];
+  for(let n=1;n<mx&&!j.fin&&j.si===si&&!j.extra;n++){
+   const m=o.mach?freeMach(o,usedM):null,w=freeWorker(o,usedW,Math.max(CREW_SK,o.min||0));
+   if(!w||(o.mach&&!m))break;
+   usedW.add(w.id);if(m)usedM.add(m.id);
+   workOne(j,w,m,CREW_PACE[n]);
   }
+  if(j.team.length>1)j.status=`${o.n}: ${nameList(j.team.map(id=>S.workers.find(w=>w.id===id).name.split(' ')[0]))}${first?' op '+MT[first.type].n:''}`;
  }
  S.jobs=S.jobs.filter(j=>!j.fin);
 }

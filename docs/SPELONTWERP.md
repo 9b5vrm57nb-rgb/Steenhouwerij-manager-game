@@ -38,6 +38,7 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 | 20 | Exportafdeling |
 
 ## Systemen
+- **Samen werken**: elke opdracht krijgt eerst één vakman. Vrije vakmensen (vaardigheid 2+) helpen daarna mee aan een stap van minstens 16 uur (2 mensen, ×1,8) of 40 uur (3 mensen, ×2,5). Bij machinewerk heeft elke helper een eigen vrije machine nodig.
 - **Offertes**: −10% tot +35%; kans hangt af van klanttype, reputatie, band met de klant en bonussen. Tegenbod mogelijk.
 - **Snel bestellen**: vult aan wat aangenomen opdrachten te kort komen (arduin bij de groeve, de rest bij de groothandel), op Voorraad, Productie en na een getekende offerte.
 - **Reputatie**: tot 70 vol tempo, daarboven winst × 0,15 × ((100 − reputatie)/30)². Verlies telt altijd volledig.

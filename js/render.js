@@ -53,21 +53,20 @@ function offerWarn(o){const w=[];if(o.req&&!S.up[o.req])w.push('Vereist '+UPS[o.
 
 const MCOLS={zaag:'#339af0',kant:'#fab005',polijst:'#20c997',boucharde:'#845ef7',brander:'#ff6b4a',graveer:'#f06595',cnc:'#5c7cfa',waterjet:'#15aabf',draaibank:'#e8590c'};
 function scene(){
- const busy=new Set(S.jobs.map(j=>j.status.includes(' op ')?j.status.split(' op ')[1]:null));
- const bm={};S.jobs.forEach(j=>{if(j.status.includes(' op '))bm[j.status.split(' op ')[1]]=j.mat});
+ const bm={};S.jobs.forEach(j=>(j.mids||[]).forEach(i=>{bm[i]=j.mat}));/* welke machine bewerkt welke steen */
  const ms=S.machines.slice(0,12),cols=4,mw=84,mh=52,top=104;
  const n=Math.max(ms.length,Math.min(slots(),12)),rows=Math.ceil(n/cols),H=top+rows*(mh+28)+14;
  const pos=i=>[18+(i%cols)*(mw+10),top+Math.floor(i/cols)*(mh+28)];
- const items=ms.map((m,i)=>{const[x,y]=pos(i);const on=busy.has(MT[m.type].n)&&!S.paused;const c=MCOLS[m.type];
-  const slab=on&&bm[MT[m.type].n]?`<rect x="${mw/2-16}" y="-9" width="32" height="8" rx="2" fill="${MATS[bm[MT[m.type].n]].c}" stroke="#0006"><animate attributeName="x" values="${mw/2-22};${mw/2-10};${mw/2-22}" dur="1.4s" repeatCount="indefinite"/></rect>`:'';
-  const trip=on&&bm[MT[m.type].n]?`<rect width="14" height="6" rx="1.5" fill="${MATS[bm[MT[m.type].n]].c}" stroke="#0006"><animateMotion dur="${(2.2+i*0.3).toFixed(1)}s" repeatCount="indefinite" path="M${320-x} ${92-y} Q${(320-x+mw/2)/2} ${-30} ${mw/2-7} -6"/><animate attributeName="opacity" values="0;1;1;0" dur="${(2.2+i*0.3).toFixed(1)}s" repeatCount="indefinite"/></rect>`:'';
+ const items=ms.map((m,i)=>{const[x,y]=pos(i);const on=bm[m.id]&&!S.paused;const c=MCOLS[m.type];
+  const slab=on&&bm[m.id]?`<rect x="${mw/2-16}" y="-9" width="32" height="8" rx="2" fill="${MATS[bm[m.id]].c}" stroke="#0006"><animate attributeName="x" values="${mw/2-22};${mw/2-10};${mw/2-22}" dur="1.4s" repeatCount="indefinite"/></rect>`:'';
+  const trip=on&&bm[m.id]?`<rect width="14" height="6" rx="1.5" fill="${MATS[bm[m.id]].c}" stroke="#0006"><animateMotion dur="${(2.2+i*0.3).toFixed(1)}s" repeatCount="indefinite" path="M${320-x} ${92-y} Q${(320-x+mw/2)/2} ${-30} ${mw/2-7} -6"/><animate attributeName="opacity" values="0;1;1;0" dur="${(2.2+i*0.3).toFixed(1)}s" repeatCount="indefinite"/></rect>`:'';
   return`<g transform="translate(${x},${y})">${trip}<rect y="4" width="${mw}" height="${mh}" rx="12" fill="#0002"/><rect width="${mw}" height="${mh}" rx="12" fill="${m.broken?'#adb5bd':c}"/><rect x="6" y="6" width="${mw-12}" height="14" rx="6" fill="#fff6"/><circle cx="${mw/2}" cy="${mh/2+6}" r="12" fill="#fff" stroke="#0002" stroke-width="2"/>${slab}${on?`<g><path d="M${mw/2} ${mh/2-4}v20M${mw/2-10} ${mh/2+6}h20" stroke="${c}" stroke-width="4" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 ${mw/2} ${mh/2+6}" to="360 ${mw/2} ${mh/2+6}" dur=".7s" repeatCount="indefinite"/></g><circle cx="${mw-10}" cy="8" r="3" fill="#fff"><animate attributeName="cy" values="8;-8" dur=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".6s" repeatCount="indefinite"/></circle><circle cx="12" cy="10" r="2.5" fill="#fff"><animate attributeName="cy" values="10;-6" dur=".8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".8s" repeatCount="indefinite"/></circle>`:m.broken?`<text x="${mw/2}" y="${mh/2+11}" font-size="16" text-anchor="middle" font-weight="700" fill="#e03131">!</text>`:`<circle cx="${mw/2}" cy="${mh/2+6}" r="4" fill="${c}"/>`}<rect x="8" y="${mh-7}" width="${(mw-16)}" height="4" rx="2" fill="#0003"/><rect x="8" y="${mh-7}" width="${(mw-16)*m.cond/100}" height="4" rx="2" fill="#fff"/><text x="${mw/2}" y="${mh+17}" fill="#5c3b00" font-size="11.5" font-weight="700" text-anchor="middle">${MT[m.type].k}${m.lvl>1?' '+'★'.repeat(m.lvl-1):''}</text></g>`}).join('');
  const free=Array.from({length:Math.max(0,n-ms.length)},(_,k)=>{const[x,y]=pos(ms.length+k);return`<rect x="${x}" y="${y}" width="${mw}" height="${mh}" rx="12" fill="#ffffff55" stroke="#d9a441" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+mw/2}" y="${y+mh/2+6}" fill="#b07d1c" font-size="20" text-anchor="middle" font-weight="700">+</text>`}).join('');
  const st=Object.entries(S.stock).filter(([k,v])=>v>0);
  const gap=Math.min(13,84/Math.max(1,st.length));
  const slabs=st.map(([k,v],i)=>{const h=Math.min(44,12+v*0.7);return`<rect x="${308+i*gap}" y="${92-h}" width="${gap-3}" height="${h}" rx="2" fill="${MATS[k].c}" stroke="#0004"/>`}).join('');
  const hats=['#fcc419','#ff6b4a','#4dabf7','#38d9a9','#f06595','#845ef7'];
- const ppl=S.workers.filter(w=>w.off<=0).slice(0,9).map((w,i)=>{const busyW=S.jobs.some(j=>j.who===w.id&&j.status.includes(w.name.split(' ')[0]))&&!S.paused;return`<g transform="translate(${20+i*22},70)">${busyW?'<animateTransform attributeName="transform" type="translate" values="'+(20+i*22)+',70;'+(20+i*22)+',66;'+(20+i*22)+',70" dur=".5s" repeatCount="indefinite"/>':''}<rect x="1" y="11" width="14" height="13" rx="5" fill="${hats[i%6]}"/><circle cx="8" cy="7" r="6" fill="#ffd8a8"/><path d="M1 5a7 6 0 0114 0z" fill="#fcc419" stroke="#e67700"/><circle cx="6" cy="8" r="1" fill="#2b2140"/><circle cx="10" cy="8" r="1" fill="#2b2140"/></g>`}).join('');
+ const ppl=S.workers.filter(w=>w.off<=0).slice(0,9).map((w,i)=>{const busyW=S.jobs.some(j=>(j.team||[]).includes(w.id))&&!S.paused;return`<g transform="translate(${20+i*22},70)">${busyW?'<animateTransform attributeName="transform" type="translate" values="'+(20+i*22)+',70;'+(20+i*22)+',66;'+(20+i*22)+',70" dur=".5s" repeatCount="indefinite"/>':''}<rect x="1" y="11" width="14" height="13" rx="5" fill="${hats[i%6]}"/><circle cx="8" cy="7" r="6" fill="#ffd8a8"/><path d="M1 5a7 6 0 0114 0z" fill="#fcc419" stroke="#e67700"/><circle cx="6" cy="8" r="1" fill="#2b2140"/><circle cx="10" cy="8" r="1" fill="#2b2140"/></g>`}).join('');
  const t=dateOf(S.day).m,winter=t>=11||t<=1;
  return`<svg class="scene" viewBox="0 0 400 ${H}" role="img" aria-label="Je werkplaats"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${winter?'#a5d8ff':'#74c0fc'}"/><stop offset="1" stop-color="#d0ebff"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#sk)"/><circle cx="360" cy="26" r="16" fill="#ffd43b"/><g fill="#fff" opacity=".9"><ellipse cx="250" cy="24" rx="26" ry="9"><animate attributeName="cx" values="230;270;230" dur="20s" repeatCount="indefinite"/></ellipse><ellipse cx="120" cy="40" rx="20" ry="7"/></g><path d="M0 62 L200 34 L400 62Z" fill="#e8590c"/><rect y="60" width="400" height="${H-60}" fill="#ffe8a3"/><rect y="60" width="400" height="6" fill="#d9480f"/><rect y="${H-12}" width="400" height="12" fill="#e0a75e"/><text x="16" y="56" fill="#fff" font-family="Fredoka,sans-serif" font-size="13" font-weight="700">STEENHOUWERIJ · NIV. ${S.lvl}${winter?' · winter':''}</text>${ppl}<rect x="302" y="94" width="92" height="5" rx="2" fill="#8d5a2b"/>${slabs}${items}${free}</svg>`;
 }
@@ -148,6 +147,13 @@ V.klanten=()=>{
  <div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px">${['Nieuw','Bekend','Vaste klant','Partner'].map((tr,i)=>`<span class="chip" style="background:${TIERC[tr]};color:#fff">${tr} ${[0,25,50,75][i]}+</span>`).join('')}</div><p class="mut" style="margin:8px 0 0">Elke opdracht met drie sterren versterkt je band. Te laat leveren of slecht werk kost punten.</p></div>
  ${list.length?`<div class="grid">${list.map(([n,c])=>{const tr=TIER(c.rel);const nx=[25,50,75,100].find(x=>x>c.rel);return`<div class="card"><div class="row sp"><h3>${esc(n)}</h3><span class="chip" style="background:${TIERC[tr]};color:#fff">${tr}</span></div><div class="mut">${{part:'Particulier',aann:'Aannemer',inst:'Instelling'}[type(n)]||''} · ${c.jobs} opdracht(en) · ${eur(c.rev)}</div>${pbar(c.rel,c.rel>=50?'g':'p')}<div class="mut">${Math.round(c.rel)}/100${nx&&nx<100?` · nog ${Math.ceil(nx-c.rel)} tot ${TIER(nx)}`:''}</div><div class="wl">${perk[tr]}</div></div>`}).join('')}</div>`:'<div class="card">Nog geen klanten. Werk opdrachten af en bouw een band op.</div>'}`;
 };
+/* Werken er meerdere mensen aan, of zou dat kunnen? */
+function crewLine(j){
+ const mx=crewMax(j),n=(j.team||[]).length;if(mx<2||!n)return'';
+ if(n>1)return`<div class="wl ok">👷 ${n} mensen werken samen: ongeveer ×${num(CREW_PACE.slice(0,n).reduce((a,b)=>a+b))} zo snel</div>`;
+ const o=OPS[j.steps[j.si]];
+ return`<div class="wl mut">Grote klus: tot ${mx} mensen kunnen samenwerken. Extra nodig: een vrije vakman met ${SKN[o.sk].toLowerCase()} ${Math.max(CREW_SK,o.min||0)}+${o.mach?' en een vrije machine':''}.</div>`;
+}
 V.productie=()=>{
  return`<div class="sec"><h2>Productie</h2><span class="mut">Bovenaan = voorrang. Elke werkdag ${S.overtime?10:8} uur.</span></div>
  ${quickCard()}
@@ -157,7 +163,7 @@ V.productie=()=>{
   <div class="row" style="margin:6px 0">${stepChips(j)}</div>
   ${pbar(tot)}
   <div class="mut">Huidige stap ${Math.round(pct)}% · ${esc(j.status)}${j.qw?` · kwaliteit ${Math.round(jobQuality(j))}%`:''}${handBonus(j)?` <span class="ok">(+${handBonus(j)} door jou)</span>`:''}</div>
-  ${handSteps(j).map(s=>`<button class="y" style="margin-top:6px" data-a="hand" data-id="${j.id}" data-k="${s}">${HANDS[s].b} · tot +${HAND_MAX} kwaliteit</button>`).join(' ')}
+  ${crewLine(j)}${handSteps(j).map(s=>`<button class="y" style="margin-top:6px" data-a="hand" data-id="${j.id}" data-k="${s}">${HANDS[s].b} · tot +${HAND_MAX} kwaliteit</button>`).join(' ')}
   <div class="row" style="margin-top:6px"><button data-a="up" data-id="${j.id}" aria-label="Hoger">▲</button><button data-a="down" data-id="${j.id}" aria-label="Lager">▼</button><button data-a="cancel" data-id="${j.id}">Annuleren</button></div>
  </div>`}).join(''):'<div class="card">Niets in productie. Neem aanvragen aan bij het tabblad Aanvragen.</div>'}`;
 };
@@ -258,7 +264,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Doel:</b> bouw je kleine atelier uit tot een meester-steenhouwerij met reputatie 90 en € 250.000 in kas.</p>
  <p><b>De kringloop:</b> aanvragen aannemen → steen inkopen → stappen afwerken op machines en met de hand → leveren en betaald worden → investeren in machines, mensen en veiligheid.</p>
  <p><b>Tijd:</b> een werkdag heeft 8 uur (10 met overuren). In het weekend wordt er niet gewerkt, maar deadlines lopen door. Lonen betaal je elke werkdag, huur en leningen op maandag.</p>
- <p><b>Productie:</b> elke opdracht gaat stap voor stap. Per uur werkt één vakman op één machine aan één opdracht. Opdrachten bovenaan krijgen voorrang. Een machine of vakman die vastzit, zie je in de status.</p>
+ <p><b>Productie:</b> elke opdracht gaat stap voor stap. Elke opdracht krijgt eerst één vakman, en bovenaan krijgt voorrang. Wie dan nog vrij is, helpt mee aan een grote klus: tot drie mensen samen. Bij machinewerk heeft elke helper een eigen vrije machine nodig. Een machine of vakman die vastzit, zie je in de status.</p>
  <p><b>Kwaliteit:</b> hangt af van de vaardigheid van de vakman, het niveau en de conditie van de machine en vermoeidheid. Boven 70% krijg je een bonus, onder 45% klaagt de klant.</p>
  <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd of gegraveerd worden, dan kun je dat bij Productie één keer zelf doen. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
  <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>
