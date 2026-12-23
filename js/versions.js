@@ -6,6 +6,11 @@
  * v = nummer, d = datum, n = titel, l = wijzigingen: [soort, tekst] met soort 'n' (nieuw), 'b' (beter) of 'f' (fout opgelost).
  */
 const VERSIONS=[
+ {v:'2.7',d:'23 december 2026',n:'De werkplaats leeft',l:[
+  ['n','Je hoort de zaag, de beitel en de machines terwijl je team werkt.'],
+  ['n','Rustige muziek, met voor elk seizoen een eigen klank.'],
+  ['b','Nieuwe geluiden voor munten, feestjes en het minispel.'],
+  ['n','Bij Meer → Geluid regel je effecten, werkplaats en muziek apart.']]},
  {v:'2.6',d:'23 december 2026',n:'De familie',l:[
   ['n','Stamboom: geef je zaak door aan een van drie opvolgers, elk met een eigen talent. Je ziet alle generaties met hun portret.'],
   ['n','Kies hoe moeilijk je het wilt: Rustig, Gewoon of Meester. Dat doe je bij een nieuw spel of een nieuwe generatie.'],

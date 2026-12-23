@@ -84,7 +84,8 @@ function act(a,ds){
   case 'evClaim':{const e=S.ev&&EVENTS.find(x=>x.id===S.ev.id);if(!e||evProg()<e.goal)break;const c=dc(e.cash);earn(c,'Beloning '+e.n);addItem(e.item);S.evDone[e.id+S.ev.y]=1;S.ev=null;confetti();sound('lvl');coins();log(`${e.n} voltooid: ${eur(c)} en de bonus ${ITEMS[e.item].n}!`,'ok');break}
   case 'rem':toggleReminder();return;
   case 'vib':S.vib=S.vib===false;toast(S.vib?'Trillen aan':'Trillen uit');buzz(40);break;
-  case 'snd':S.sound=!S.sound;toast(S.sound?'Geluid aan':'Geluid uit');break;
+  case 'snd':showSound();return;
+  case 'sndAll':toggleSound();return;
   case 'tutSkip':S.tut=99;break;
   case 'gen':askHeir();return;
   case 'sellStock':{const k=ds.k,q=Math.min(10,S.stock[k]);if(q<=0)break;const v=Math.round(q*MATS[k].p*S.prices[k]*0.7);S.stock[k]=r1(S.stock[k]-q);earn(v,`${num(q)} m² ${MATS[k].s} verkocht`);toast(`${num(q)} m² ${MATS[k].s} verkocht voor ${eur(v)}`);break}

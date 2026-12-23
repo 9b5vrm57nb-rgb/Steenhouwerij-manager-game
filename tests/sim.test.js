@@ -767,6 +767,20 @@ test('weekopdracht: elke week een andere, met eerlijke bekers', () => {
   assert.ok(!/undefined|NaN/.test(g.run('cupShelf()+weekCard()')));
 });
 
+test('geluid: werkplaats volgt het echte werk, en alles kan uit', () => {
+  const g = loadGame();
+  for (const s of g.run('Object.keys(OPS)')) if (s !== 'plaatsen') assert.ok(g.run(`OPSOUND['${s}']`), s + ' heeft een geluid');
+  g.run("modalQ.length=0;nextModal();S.paused=false;S.day=1;S.jobs=[{steps:['zagen','frijnen'],si:0,team:[1,2]},{steps:['frijnen'],si:0,team:[3]},{steps:['polijsten'],si:0,team:[]}]");
+  assert.strictEqual(g.run('JSON.stringify(workLevels())'), '{"zaag":2,"beitel":1}');
+  g.run('S.day=5'); assert.strictEqual(g.run('JSON.stringify(workLevels())'), '{}', 'stil in het weekend');
+  g.run('S.day=1;S.paused=true'); assert.strictEqual(g.run('JSON.stringify(workLevels())'), '{}');
+  g.run("setVol('fx',250);setVol('mus','x');setVol('__proto__',5)");
+  assert.strictEqual(g.run('JSON.stringify(S.vol)'), '{"fx":100,"work":40,"mus":0}');
+  g.run('S.jobs=[];restart()'); assert.strictEqual(g.S.vol.fx, 100, 'instelling blijft bij een nieuw spel');
+  g.run('delete S.vol;migrate();sound("coin");audioTick();act("snd",{});act("sndAll",{})');
+  assert.strictEqual(g.S.sound, false);
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

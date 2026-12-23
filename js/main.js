@@ -19,6 +19,7 @@ document.addEventListener('click',e=>{
  if(s){const v=+s.dataset.s;if(v===0)S.paused=true;else{S.paused=false;S.speed=v}render(true)}
 });
 document.addEventListener('change',e=>{
+ if(e.target.dataset?.vol)tryVol(e.target.dataset.vol);
  if(e.target.id==='bMat'){S.buy.mat=e.target.value;if(e.target.value==='arduin')S.buy.sup='groeve';else if(S.buy.sup==='groeve')S.buy.sup='groothandel';e.target.blur();render(true)}
  if(e.target.id==='bSup'){S.buy.sup=e.target.value;e.target.blur();render(true)}
  if(e.target.id==='ofOn'){S.office.on=e.target.value==='1';e.target.blur();render(true)}
@@ -36,6 +37,7 @@ document.addEventListener('change',e=>{
 });
 /* Niet hertekenen bij het typen van een aantal: anders verdwijnt de knop Bestellen onder je vinger. */
 document.addEventListener('input',e=>{
+ if(e.target.dataset?.vol)setVol(e.target.dataset.vol,e.target.value);
  if(e.target.id==='bQty'){S.buy.qty=clamp(Math.round(+e.target.value||1),1,200);const t=$('#bTot');if(t)t.textContent=buyTotal()}
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#main'))interacting=true},true);
@@ -50,12 +52,13 @@ function loop(){
   const live=['overzicht','productie','personeel','machines'].includes(S.tab);
   if((live&&tickN%2===0)||tickN%6===0)render();else header();
  }
+ audioTick();
  setTimeout(loop,S&&!S.paused?Math.round(650/S.speed):250);
 }
 /* Oude saves aanvullen met velden die er later bij kwamen. */
 function migrate(){
  S.gid??=newId();S.cloudSkips??=[];S.rem??=false;S.vib??=true;S.verSeen??='';S.backupAt??=0;S.story??=newStory();S.rescue??=false;S.evLast??=[];S.osort??='nieuw';S.okan??=false;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
- if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();migrateNames();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};migrateFamily();S.cups??=[];wk();[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+ if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();migrateNames();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.vol??={...VOL0};S.tut??=99;S.legacy??={pts:0,gen:1};migrateFamily();S.cups??=[];wk();[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
 }
 /* Oude spellen: bestaande namen van steden en bedrijven vervangen door verzonnen namen, met behoud van de band. */
 function migrateNames(){

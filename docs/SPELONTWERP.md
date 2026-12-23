@@ -67,6 +67,7 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 - **Weekopdracht** (js/weekly.js): negen uitdagingen, elke echte week één, voor iedereen dezelfde. Brons, zilver en goud geven geld (dc 1.500/3.000/6.000), 30/60/120 XP en bij brons en goud een bonus.
 - **Moeilijkheid (gewoon)**: vanaf niveau 4 betalen klanten 1% minder per niveau (max. 6% vanaf niveau 9) en stijgt de huur met € 50 per week per niveau.
 - **Noodkrediet**: onder −€ 15.000 één keer per spel een krediet tot +€ 12.000 in kas, 12% rente, 52 weken, −8 reputatie, geen andere leningen. Onder −€ 40.000 of bij een tweede keer: failliet.
+- **Geluid** (js/audio.js): alles ter plekke gemaakt met Web Audio, zonder bestanden. Drie volumes: effecten 70, werkplaats 40, muziek 30. De werkplaats volgt de bewerkingen die echt bezig zijn; stil bij pauze, in het weekend en als er een venster openstaat. Muziek per seizoen in een eigen toonaard.
 - **Seizoenen** (js/season.js): sneeuw, bloesems, vlaggetjes, bladeren en kerstlichtjes in de tekening van de werkplaats.
 - **Bewaren** (js/save.js): in localStorage én in IndexedDB; bij het opstarten wint de recentste. Namen van steden, instellingen en bedrijven zijn verzonnen.
 - **App** (js/app.js, sw.js): installeerbaar en speelbaar zonder internet. Een nieuwe versie wordt in één keer klaargezet en dan gemeld.
