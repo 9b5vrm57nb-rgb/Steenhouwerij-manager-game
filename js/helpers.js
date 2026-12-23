@@ -30,8 +30,8 @@ function addRep(v){
 /* Vaste kosten: per week (huur, verzekering, leningen) en gemiddeld per werkdag (met lonen). */
 /* Moeilijkheid: tot niveau 3 rustig, daarna onderhandelen klanten scherper en stijgt de huur met je zaak mee. */
 const HARD_LVL=3,RENT_STEP=50;
-const squeeze=()=>clamp((S.lvl-HARD_LVL)*0.01,0,0.06);
-const rentCost=()=>650+RENT_STEP*Math.max(0,S.lvl-HARD_LVL)+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0)+(S.up.vestiging?1500:0)+(S.story.end==='over'?500:0);
+const squeeze=()=>clamp((S.lvl-HARD_LVL)*0.01,0,0.06)*dif().sq;
+const rentCost=()=>650+RENT_STEP*dif().sq*Math.max(0,S.lvl-HARD_LVL)+500*(S.up.hal||0)+250*(S.up.opslag||0)+(S.up.showroom?300:0)+(S.up.vestiging?1500:0)+(S.story.end==='over'?500:0);
 const insurance=()=>Math.round((120+S.machines.reduce((a,m)=>a+MT[m.type].p,0)*0.002+S.workers.length*25)*(has('boekhouder')?0.85:1));
 const wageDay=()=>S.workers.reduce((a,w)=>a+w.wage,0)*(S.overtime?1.3125:1)+(S.office.hired?S.office.wage:0)+Object.keys(S.staff).filter(has).reduce((a,k)=>a+S.staff[k].wage,0);
 const fixedDay=()=>wageDay()+(rentCost()+insurance()+S.loans.reduce((a,l)=>a+l.pay,0))/5;
@@ -43,7 +43,7 @@ const cap=()=>60+100*(S.up.opslag||0)+(S.up.vestiging?200:0)+(S.story.end==='ove
 const slots=()=>4+3*(S.up.hal||0)+(S.up.vestiging?6:0)+(S.story.end==='over'?3:0);
 const stockTot=()=>Object.values(S.stock).reduce((a,b)=>a+b,0)+S.incoming.reduce((a,b)=>a+b.m2,0);
 const waste=()=>(S.up.software?1.07:1.15)-(has('magazijnier')?0.04*ef('magazijnier'):0);
-const matPrice=(m,sup)=>MATS[m].p*S.prices[m]*SUP[sup].m*(has('aankoper')?1-0.1*ef('aankoper'):1);
+const matPrice=(m,sup)=>MATS[m].p*S.prices[m]*SUP[sup].m*(tal('neus')?0.88:1)*(has('aankoper')?1-0.1*ef('aankoper'):1);
 const OFFICE={
  boekhouder:{n:'Boekhouder',lvl:2,hire:1500,wage:240,c:'#339af0',d:'Stuurt facturen meteen uit, zodat klanten dezelfde dag betalen. Verzekeringen 15% goedkoper.',opt:'Automatisch innen'},
  marketing:{n:'Marketeer',lvl:3,hire:2500,wage:280,c:'#f06595',d:'Meer aanvragen (+25%), de concurrent kaapt half zo vaak iets weg en kan zelf reclamecampagnes lanceren.',opt:'Automatische campagnes'},
@@ -64,7 +64,7 @@ const maintCost=m=>Math.round(MT[m.type].p*0.02*(1+(100-m.cond)/50)*techPrice())
 const repairCost=m=>Math.round(MT[m.type].p*0.08*techPrice());
 /* Machines gaan tot niveau 5; de laatste twee upgrades komen later vrij. */
 const MACH_MAX=5,MACH_LVL={4:12,5:16};
-const mupCost=m=>Math.round(MT[m.type].p*0.4*m.lvl);
+const mupCost=m=>Math.round(machPrice(m.type)*0.4*m.lvl);
 const mupNeed=m=>MACH_LVL[m.lvl+1]||1;
 const fair=w=>(w.role==='Leerling'?130:180)+25*Object.values(w.sk).reduce((a,b)=>a+b,0);
 const pct=r=>(r*100).toFixed(1).replace('.',',')+'%';
@@ -109,7 +109,7 @@ function client(n){S.clients[n]??={rel:0,jobs:0,rev:0};return S.clients[n]}
 const TIER=r=>r>=75?'Partner':r>=50?'Vaste klant':r>=25?'Bekend':'Nieuw';
 const TIERC={Nieuw:'#868e96',Bekend:'#339af0','Vaste klant':'#12b886',Partner:'#f08c00'};
 const campCost=()=>Math.round(2500*(1+S.lvl*0.25)/100)*100;
-const legacyGain=()=>Math.floor(S.stats.rev/50000)+Math.max(0,S.lvl-9);
+const legacyGain=()=>Math.floor((Math.floor(S.stats.rev/50000)+Math.max(0,S.lvl-9))*dif().leg);
 const tierChip=n=>{const c=S.clients[n];if(!c||c.rel<25)return'';const tr=TIER(c.rel);return`<span class="chip" style="background:${TIERC[tr]};color:#fff">♥︎ ${tr}</span>`};
 function chance(o,mk){
  if(mk<=0)return 1;
@@ -232,7 +232,7 @@ function newMission(){
 }
 function fillMissions(){while(S.missions.length<3)S.missions.push(newMission())}
 function gainXP(x){
- S.xp+=x;
+ S.xp+=Math.round(x*dif().xp*(tal('leer')?1.15:1));
  while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const r=300*S.lvl;earn(r,'Bonus niveau '+S.lvl);const li=randItem();addItem(li);addRep(2);log(`Niveau ${S.lvl} bereikt! Bonus ${eur(r)}.`,'ok');
   confetti();sound('lvl');showModal(`Niveau ${S.lvl}!`,`<div class="big">${S.lvl}</div><p style="text-align:center">Je steenhouwerij groeit! Je krijgt <b>${eur(r)}</b>, <b>+2 reputatie</b> en de bonus <b>${ITEMS[li].n}</b>.</p>${(()=>{const u=UNL.find(x=>x.l===S.lvl);return u?`<div class="card" style="margin-top:10px;background:#f3f0ff;border-color:#d0bfff;box-shadow:0 4px 0 #d0bfff"><b>Nieuw vrijgespeeld:</b>${unlockList(u).map(x=>`<div>✦ ${x}</div>`).join('')}</div>`:'<p class="mut" style="text-align:center">Missies worden groter en leveren meer op.</p>'})()}`,[{l:'Joepie!',p:1}])}
 }

@@ -43,7 +43,7 @@ function pickMotif(lvl){const l=Object.keys(MOTIF_INFO).filter(k=>MOTIF_INFO[k].
 function finishHand(j,step,score,extra){
  j.hand=Object.assign({},j.hand,{[step]:score});
  const q=Math.round(score/100*HAND_MAX),xp=Math.round(score/100*(10+(extra||0)));
- cnt('hand');if(score>=95)cnt('handtop');if(xp)gainXP(xp);
+ cnt('hand');weekHand(score);if(score>=95)cnt('handtop');if(xp)gainXP(xp);
  log(`Jij deed zelf het ${OPS[step].n.toLowerCase().replace(' (hand)','')} voor ${j.client}: score ${score}, +${q} kwaliteit.`,'ok');
  return{q,xp};
 }

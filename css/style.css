@@ -199,3 +199,19 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4p
 .doc header{padding:16px}.doc header h1{max-width:760px;margin:0 auto;font-size:24px}.doc main{max-width:760px;padding-bottom:40px!important}
 .df .lk{flex:1 1 40%;min-height:44px;border:0;background:none;color:#5f3dc4;font-size:14px;text-decoration:underline;padding:4px 0}
 .doc header{padding-top:calc(16px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
+.modal .keuze{display:grid;gap:8px}
+.modal .keuze button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;line-height:1.3}
+.modal .keuze button.p{background:#fff4e6;border-color:var(--acc);color:var(--ink)}
+.keuze .pt{flex:none;min-width:46px;height:auto;min-height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px}
+.keuze .px{flex:1}.keuze .px b{font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}.keuze .px small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.tree{display:grid;gap:22px}
+.tr{display:flex;gap:14px;align-items:center;position:relative}
+.tr:not(:last-child)::after{content:'';position:absolute;left:35px;top:calc(50% + 36px);height:calc(100% - 72px + 22px);width:4px;border-radius:2px;background:var(--line)}
+.tr .tp{flex:none;width:74px;display:grid;place-items:center;position:relative;z-index:1}.tr .tx{flex:1}.tr .tx b{font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}
+.tr.now .tp svg{box-shadow:0 0 0 4px var(--yel)!important}
+.tq{width:66px;height:66px;border-radius:50%;background:#f1f3f5;color:#adb5bd;display:grid;place-items:center;font:600 30px Fredoka,sans-serif}
+input[type=text]{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:6px 10px;width:100%}
+.wkc{background:linear-gradient(135deg,#fff,#fff3bf);border-color:#ffd43b;box-shadow:0 4px 0 #ffd43b}
+.cu{display:flex;gap:4px;flex:none}.cu svg,.shelf svg{display:block}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 8px}
+.shelf>div{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:5px solid #d9a441;padding-bottom:6px}.shelf small{font-size:12px;font-weight:700;line-height:1.25}

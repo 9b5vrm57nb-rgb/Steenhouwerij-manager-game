@@ -47,6 +47,8 @@ js/app.js           Installeren als app en nieuwe versies
 privacy.html        Privacyverklaring en contact
 sw.js               Service worker: spelen zonder internet
 manifest.webmanifest, icons/, fonts/  Voor de app
+js/family.js        Stamboom, opvolgers en moeilijkheid
+js/weekly.js        Weekopdracht en bekerkast
 js/versions.js      Scherm Versies: wijzigingen per versie
 js/backup.js        Reservekopie maken en terugzetten
 js/native.js        Enkel voor de echte app: cloud, trillen, meldingen, terugknop

@@ -131,8 +131,8 @@ function rivalDay(){
  const r=S.rival;r.rep=clamp(r.rep+R(-0.3,0.6)+(r.rep<25+S.lvl*5?0.2:-0.3),5,95);
  if(r.cd>0)r.cd--;
  if(sopt('marketing')&&r.cd<=0&&r.rep>S.rep-15&&S.cash>campCost()*3){spend('other',campCost(),'Reclamecampagne (marketeer)');r.rep=clamp(r.rep-8,5,95);r.cd=14;addRep(2);log(`${S.staff.marketing.name} lanceerde een reclamecampagne tegen ${r.name}.`,'ok')}
- if(S.offers.length&&Math.random()<Math.min(0.25,0.06*r.rep/Math.max(S.rep,10))*(has('marketing')?0.5:1)){const o=pick(S.offers);S.offers=S.offers.filter(x=>x!==o);r.stolen++;log(`${r.name} kaapte de aanvraag "${o.n}" van ${o.client} weg!`,'warn');toast(`${r.name} kaapte een aanvraag weg!`)}
- if(!S.boost.prijsoorlog&&r.rep>S.rep-10&&Math.random()<0.012){S.boost.prijsoorlog=7;log(`Prijsoorlog! ${r.name} verlaagt zijn prijzen: nieuwe aanvragen betalen 7 dagen 15% minder.`,'bad')}
+ if(S.offers.length&&Math.random()<Math.min(0.25,0.06*r.rep/Math.max(S.rep,10))*dif().riv*(has('marketing')?0.5:1)){const o=pick(S.offers);S.offers=S.offers.filter(x=>x!==o);r.stolen++;log(`${r.name} kaapte de aanvraag "${o.n}" van ${o.client} weg!`,'warn');toast(`${r.name} kaapte een aanvraag weg!`)}
+ if(!S.boost.prijsoorlog&&r.rep>S.rep-10&&Math.random()<0.012*dif().riv){S.boost.prijsoorlog=7;log(`Prijsoorlog! ${r.name} verlaagt zijn prijzen: nieuwe aanvragen betalen 7 dagen 15% minder.`,'bad')}
 }
 const TUT=[
  ['Ga naar Aanvragen (in de balk onderaan of het menu ☰) en tik op Offerte maken.',()=>S.jobs.length>0||S.stats.done>0],
@@ -161,7 +161,7 @@ function stdPay(cl,mat,m2,hours){
  let pay=m2*MATS[mat].p*1.25+hours*CL[cl].r;
  if(cl==='part'&&S.up.showroom)pay*=1.1;
  if(cl!=='part'&&S.up.export)pay*=1.15;
- return pay*(1-squeeze())*(0.9+S.rep/600)*(1+Math.min(0.5,S.legacy.pts*0.01));
+ return pay*(tal('zaken')?1.06:1)*(1-squeeze())*(0.9+S.rep/600)*(1+Math.min(0.5,S.legacy.pts*0.01));
 }
 function genOffer(easy,force){
  const mo=dateOf(S.day).m;

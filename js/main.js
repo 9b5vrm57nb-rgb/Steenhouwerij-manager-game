@@ -27,6 +27,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='ofBuy'){S.office.buy=e.target.value==='1';e.target.blur();render(true)}
  if(e.target.id==='qSell'){S.quarry.sell=e.target.value==='1';e.target.blur();render(true)}
  if(e.target.id==='qMat'){S.quarry.mat=e.target.value;e.target.blur();render(true)}
+ if(e.target.id==='famN'){S.fam=e.target.value.trim().slice(0,24)||S.fam;e.target.blur();render(true)}
  if(e.target.id==='oSort'){S.osort=e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lAmt'){S.bank.amt=+e.target.value;e.target.blur();render(true)}
  if(e.target.id==='lWk'){S.bank.wk=+e.target.value;e.target.blur();render(true)}
@@ -54,7 +55,7 @@ function loop(){
 /* Oude saves aanvullen met velden die er later bij kwamen. */
 function migrate(){
  S.gid??=newId();S.cloudSkips??=[];S.rem??=false;S.vib??=true;S.verSeen??='';S.backupAt??=0;S.story??=newStory();S.rescue??=false;S.evLast??=[];S.osort??='nieuw';S.okan??=false;S.project??=null;S.projOffer??=null;S.projNext??=0;S.gallery??=[];for(const k in MATS){S.stock[k]??=0;S.prices[k]??=1}
- if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();migrateNames();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
+ if(!S.bank)S.bank={amt:20000,wk:52};S.xp??=0;S.lvl??=1;S.ready??=[];S.missions??=[];S.cnt??={};S.streak??=0;S.clients??={};S.inv??={};S.daily??={last:'',streak:0};S.crate??=false;S.staff??={};S.office??={hired:false,name:'',lvl:1,xp:0,wage:260,mk:0.1,max:5,buy:true,on:true,st:{offers:0,won:0,lost:0,val:0}};S.quarry??={owned:false,mat:'arduin',sell:true,veins:[]};migrateQuarry();migrateNames();S.rival??={name:'Steenhouwerij Van Rompaey',rep:Math.max(25,S.rep-5),cd:0,stolen:0};S.ev??=null;S.evDone??={};S.sound??=true;S.tut??=99;S.legacy??={pts:0,gen:1};migrateFamily();S.cups??=[];wk();[...S.workers,...S.cands].forEach(w=>{if(w.trait===undefined)w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):''});syncEvent();if(!S.wage2){S.wage2=1;[...S.workers,...S.cands].forEach(w=>{if(w.wage<fair(w)*0.85)w.wage=Math.round(fair(w))})}fillMissions();
 }
 /* Oude spellen: bestaande namen van steden en bedrijven vervangen door verzonnen namen, met behoud van de band. */
 function migrateNames(){
@@ -71,7 +72,7 @@ function start(d,fromDB){
  window.claude?.hot?.snapshot?.(()=>S);
  render(true);
  if(S.over)showBankrupt();
- if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒︎</div><p style="text-align:center">Je erft een kleine werkplaats met twee vakmensen, drie machines en ${eur(30000)}.</p><p style="text-align:center">Neem een <b>aanvraag</b> aan, laat je team eraan werken en tik op <b>Innen</b> als ze klaar is.</p><p class="mut" style="text-align:center">De rondleiding wijst je de weg.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}])}
+ if(S.intro){S.intro=false;showModal('Welkom, steenhouwer!',`<div class="big">⚒︎</div><p style="text-align:center">Je erft een kleine werkplaats met twee vakmensen, drie machines en ${eur(30000)}.</p><p style="text-align:center">Neem een <b>aanvraag</b> aan, laat je team eraan werken en tik op <b>Innen</b> als ze klaar is.</p><p class="mut" style="text-align:center">De rondleiding wijst je de weg.</p>`,[{l:'Aan de slag',p:1,f:()=>{S.tab='orders'}}]);if(!S.diffSet)askDiff(setDiff)}
  S.offers=S.offers.filter(feasible);if(S.offers.length<3)freshOffers(3);
  offlineCheck();
  if(dailyReady()&&!S.over)showDaily();

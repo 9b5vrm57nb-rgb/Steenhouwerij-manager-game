@@ -59,7 +59,7 @@ function rescueOffer(){
 /* Aangeroepen aan het einde van de dag. Onder −€ 40.000 helpt geen enkele bank meer. */
 function bustCheck(){
  if(S.over||S.cash>=BUST)return;
- if(S.rescue||S.cash<BUST_HARD){S.over=true;return showBankrupt()}
+ if(S.rescue||!dif().res||S.cash<BUST_HARD){S.over=true;return showBankrupt()}
  const l=rescueOffer();
  showModal('Laatste kans',`<p>Je kas staat op <b>${eur(S.cash)}</b>. De bank wil je zaak sluiten, maar biedt je <b>één keer</b> een noodkrediet aan.</p><p>● Je krijgt <b>${eur(l.amt)}</b><br>● ${eur(l.pay)} per week terugbetalen, ${l.wk} weken lang (${pct(l.rate)} rente)<br>● Je verliest 8 reputatie<br>● Geen andere leningen tot alles is afbetaald</p><p class="mut">Zak je daarna opnieuw onder ${eur(BUST)}, dan is het echt voorbij.</p>`,[
   {l:'Noodkrediet nemen',p:1,f:()=>{if(S.rescue)return;S.rescue=true;S.loans.push({amt:l.amt,pay:l.pay,left:l.wk,wk:l.wk,rate:l.rate,nood:1});S.cash+=l.amt;S.led.unshift({d:S.day,t:'Noodkrediet',a:l.amt});addRep(-8);log(`De bank redt je met een noodkrediet van ${eur(l.amt)}. Verspil het niet!`,'warn')}},

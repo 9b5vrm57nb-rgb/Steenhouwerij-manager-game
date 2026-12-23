@@ -6,6 +6,10 @@
  * v = nummer, d = datum, n = titel, l = wijzigingen: [soort, tekst] met soort 'n' (nieuw), 'b' (beter) of 'f' (fout opgelost).
  */
 const VERSIONS=[
+ {v:'2.6',d:'23 december 2026',n:'De familie',l:[
+  ['n','Stamboom: geef je zaak door aan een van drie opvolgers, elk met een eigen talent. Je ziet alle generaties met hun portret.'],
+  ['n','Kies hoe moeilijk je het wilt: Rustig, Gewoon of Meester. Dat doe je bij een nieuw spel of een nieuwe generatie.'],
+  ['n','Weekopdracht: elke maandag een nieuwe uitdaging, voor een bronzen, zilveren of gouden beker in je bekerkast.']]},
  {v:'2.5',d:'23 december 2026',n:'Magazijnier en ploegbaas',l:[
   ['n','De magazijnier, vanaf niveau 5: 60 m² extra opslag en 4% minder steenverlies.'],
   ['n','De ploegbaas, vanaf niveau 7: betere moraal, en helpers op grote opdrachten werken 10% sneller mee.']]},

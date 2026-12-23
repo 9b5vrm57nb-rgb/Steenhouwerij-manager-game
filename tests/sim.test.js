@@ -699,6 +699,74 @@ test('machines: upgraden tot niveau 5, met een niveau als voorwaarde', () => {
   assert.ok(!/undefined|NaN/.test(g.run('V.machines()+V.doelen()+scene()')));
 });
 
+test('moeilijkheid kiezen: enkel bij de start, met eerlijk startgeld', () => {
+  const g = loadGame();
+  g.run("setDiff('meester')"); assert.strictEqual(g.S.cash, 25000);
+  g.run("setDiff('rustig')"); assert.strictEqual(g.S.cash, 40000);
+  g.run("setDiff('gewoon')"); assert.strictEqual(g.S.cash, 30000, 'wisselen levert niets op');
+  g.run("setDiff('bestaatniet')"); assert.strictEqual(g.S.diff, 'gewoon');
+  g.run("S.day=3;setDiff('rustig')"); assert.strictEqual(g.S.diff, 'gewoon', 'ligt vast');
+  const op = (d) => g.run(`(S.diff='${d}',S.lvl=9,[squeeze(),rentCost()])`);
+  assert.deepStrictEqual([...op('rustig')], [0, 650]);
+  assert.deepStrictEqual([...op('gewoon')], [0.06, 950]);
+  assert.deepStrictEqual([...op('meester')], [0.12, 1250]);
+  g.run("showModal=()=>{};S.cash=-16000;bustCheck()");
+  assert.strictEqual(g.S.over, true, 'geen noodkrediet op Meester');
+});
+
+test('stamboom: opvolger kiezen, talent werkt, alles blijft bewaard', () => {
+  const g = loadGame();
+  g.run("var LAST=null;showModal=(t,h,b,c)=>{LAST={t,h,btns:b,c}};S.fam='Beitel';S.lvl=9;act('gen',{})");
+  assert.strictEqual(g.run('LAST'), null, 'pas vanaf niveau 10');
+  g.run("S.lvl=14;S.stats.rev=600000;S.day=400;S.cups=[{w:'2026-12-21',k:'marmer',t:2}];S.gallery=[{key:'plein',client:'x',day:3,st:3,tot:1}];act('gen',{})");
+  assert.strictEqual(g.run('LAST.t'), 'Wie neemt over?');
+  const namen = g.run('S.heirs.map(h=>h.name+h.tal).join()');
+  g.run("act('gen',{})"); assert.strictEqual(g.run('S.heirs.map(h=>h.name+h.tal).join()'), namen, 'niet opnieuw loten');
+  assert.strictEqual(g.run('new Set(S.heirs.map(h=>h.tal)).size'), 3);
+  const oud = g.S.boss.name, nieuw = g.S.heirs[0];
+  g.run("LAST.btns[0].f()"); assert.strictEqual(g.run('LAST.t'), 'Hoe moeilijk wil je het?');
+  g.run("LAST.btns[2].f()");
+  assert.strictEqual(g.S.legacy.gen, 2); assert.strictEqual(g.S.legacy.pts, 17);
+  assert.strictEqual(g.S.diff, 'meester'); assert.strictEqual(g.S.cash, 30000 + 17000 - 5000);
+  assert.strictEqual(g.S.boss.name, nieuw.name); assert.strictEqual(g.S.tree[0].name, oud); assert.strictEqual(g.S.tree[0].lvl, 14);
+  assert.ok(g.S.cups.length === 1 && g.S.gallery.length === 1 && g.S.fam === 'Beitel' && g.S.heirs === null);
+  assert.ok(!/undefined|NaN/.test(g.run('V.stamboom()+V.doelen()+V.overzicht()')));
+  g.run('restart()');
+  assert.strictEqual(g.S.tree.length, 1); assert.strictEqual(g.S.boss.name, nieuw.name); assert.strictEqual(g.S.legacy.gen, 2);
+  assert.ok(g.run(`readBackup(${JSON.stringify(g.run('backupText()'))})`));
+  // elk talent doet iets
+  const w = (k, e) => { const h = loadGame(); h.run("S.boss.tal=''"); const a = h.run(e); h.run(`S.boss.tal='${k}'`); return [a, h.run(e)]; };
+  let x = w('zaken', "stdPay('part','arduin',5,20)"); assert.ok(Math.abs(x[1] / x[0] - 1.06) < 1e-9);
+  x = w('neus', "matPrice('arduin','groeve')"); assert.ok(Math.abs(x[1] / x[0] - 0.88) < 1e-9);
+  x = w('techniek', "machPrice('zaag')+mupCost(S.machines[0])"); assert.ok(Math.abs(x[1] / x[0] - 0.8) < 1e-9);
+  x = w('leer', '(S.xp=0,gainXP(20),S.xp)'); assert.deepStrictEqual([...x], [20, 23]);
+  // oud spel in generatie 4: lege plaatsen, geen fout
+  g.run("for(const k of ['diff','diffSet','fam','boss','tree','heirs','wk','cups'])delete S[k];S.legacy.gen=4;migrate();V.stamboom()");
+  assert.strictEqual(g.S.tree.length, 3); assert.strictEqual(g.S.diff, 'gewoon');
+});
+
+test('weekopdracht: elke week een andere, met eerlijke bekers', () => {
+  const g = loadGame();
+  g.run('showModal=()=>{}');
+  const soort = [];
+  for (let i = 0; i < 9; i++) soort.push(g.run(`weekGoal(new Date(2026,11,21+${i * 7})).k`));
+  assert.strictEqual(new Set(soort).size, 9, 'negen weken, negen uitdagingen');
+  assert.strictEqual(g.run('weekKey(new Date(2026,11,27,23,59))'), g.run('weekKey(new Date(2026,11,21,0,1))'), 'zondag hoort bij maandag');
+  assert.notStrictEqual(g.run('weekKey(new Date(2026,11,28))'), g.run('weekKey(new Date(2026,11,27))'));
+  assert.deepStrictEqual([...g.run('[weekLeft(new Date(2026,11,21)),weekLeft(new Date(2026,11,27))]')], [7, 1]);
+  const dag = (k) => `new Date(2026,11,${21 + 7 * soort.indexOf(k)})`;
+  const lever = (k, n, o = '') => g.run(`for(let i=0;i<${n};i++)weekJob(Object.assign({mat:'graniet',cl:'inst',client:'k'+i,deadline:S.day},{${o}}),1,0,${dag(k)})`);
+  lever('marmer', 5); assert.strictEqual(g.S.wk.n, 0, 'graniet telt niet');
+  lever('marmer', 7, "mat:'marmer'"); assert.strictEqual(g.S.wk.got, 2); assert.strictEqual(g.S.cups.length, 1); assert.strictEqual(g.S.cups[0].t, 2);
+  lever('stipt', 6); g.run(`weekJob({mat:'arduin',cl:'inst',client:'z',deadline:0},1,2,${dag('stipt')})`);
+  assert.deepStrictEqual([g.S.wk.n, g.S.wk.b, g.S.wk.got], [0, 6, 1], 'te laat: opnieuw tellen, beker blijft');
+  lever('klanten', 4); lever('klanten', 4); assert.strictEqual(g.S.wk.n, 4, 'zelfde klant telt één keer');
+  g.run(`weekHand(84,${dag('zelf')});weekHand(85,${dag('zelf')})`); assert.strictEqual(g.S.wk.n, 1);
+  const cash = g.S.cash; lever('part', 14, "cl:'part'"); assert.strictEqual(g.S.wk.got, 3); assert.ok(g.S.cash > cash);
+  const c = g.S.cash; lever('part', 5, "cl:'part'"); assert.strictEqual(g.S.cash, c, 'goud maar één keer');
+  assert.ok(!/undefined|NaN/.test(g.run('cupShelf()+weekCard()')));
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

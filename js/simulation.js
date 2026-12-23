@@ -18,7 +18,7 @@ function workOne(j,w,m,pace){
  if(S.boost.turbo)rate*=1.5;
  if(m){rate*=(1+0.25*(m.lvl-1))*(MT[m.type].sp||1)*(m.cond<30?0.8:1);if(s==='zagen'&&S.up.kraan)rate*=1.1}
  let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
- q=clamp(q+(S.boost.kwaliteit?15:0),5,100);
+ q=clamp(q+(S.boost.kwaliteit?15:0)+(tal('vak')?8:0),5,100);
  j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.team.push(w.id);if(m)j.mids.push(m.id);
  w.hrs++;
  learnHour(w,o.sk,rate);
@@ -86,6 +86,7 @@ function finish(j){
  const auto=sopt('boekhouder');
  if(auto){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
  if(j.proj)phaseDone(j,st,late);
+ weekJob(j,st,late);
  log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! ${auto?`${eur(pay)} is geïnd.`:'Tik op Innen.'}`);sound('done');
 }
 function endDay(){
@@ -97,7 +98,7 @@ function endDay(){
   w.health=clamp(w.health+(w.off>0?1.5:we?0.3:0),0,100);
   if(w.off>0){w.off--;if(w.off<=0){if(w.why==='Meesterproef')endProof(w);w.why=''}}
   else if(w.health<60&&Math.random()<0.04*(has('preventie')?0.5:1)){w.off=RI(2,5);w.why='Ziek (luchtwegen)';log(`${w.name} is ziek: stof eist zijn tol (gezondheid ${Math.round(w.health)}%).`,'warn')}
-  const target=55+(w.loyal?10:0)+(has('preventie')?5:0)+(has('ploegbaas')?6*ef('ploegbaas'):0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
+  const target=55+(w.loyal?10:0)+(has('preventie')?5:0)+(has('ploegbaas')?6*ef('ploegbaas'):0)+(tal('mensen')?10:0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
   w.morale=clamp(w.morale+(target-w.morale)*0.1,0,100);
  }
  if(!we&&S.office.hired)spend('wage',S.office.wage);

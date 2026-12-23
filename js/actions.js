@@ -15,7 +15,7 @@ function bigSpend(a,ds){
   case 'hire':{const c=S.cands.find(x=>x.id===n);return c&&[300,c.wage]}
   case 'ofHire':return[1500,260];
   case 'stHire':{const o=OFFICE[ds.k];return[o.hire,o.wage]}
-  case 'mbuy':return S.machines.length<slots()&&unl('mach',ds.t)?[MT[ds.t].p,0]:null;
+  case 'mbuy':return S.machines.length<slots()&&unl('mach',ds.t)?[machPrice(ds.t),0]:null;
   case 'mup':{const m=S.machines.find(x=>x.id===n);return m&&m.lvl<MACH_MAX&&S.lvl>=mupNeed(m)?[mupCost(m),0]:null}
   case 'ubuy':return unl('up',ds.k)?[UPS[ds.k].p*((S.up[ds.k]||0)+1),0]:null;
   case 'qBuy':return[quarryCost(),0];
@@ -61,7 +61,7 @@ function act(a,ds){
   case 'repair':{const m=S.machines.find(x=>x.id===n);const c=repairCost(m);if(S.cash<c)return toast('Niet genoeg geld');spend('maint',c,'Herstelling '+MT[m.type].n);m.broken=false;cnt('maint');m.cond=Math.max(m.cond,60);toast('Machine hersteld');break}
   case 'mup':{const m=S.machines.find(x=>x.id===n);const c=mupCost(m);if(m.lvl>=MACH_MAX||S.lvl<mupNeed(m))break;if(S.cash<c)return toast('Niet genoeg geld');spend('invest',c,`Upgrade ${MT[m.type].n} naar niveau ${m.lvl+1}`);m.lvl++;m.cond=100;break}
   case 'msell':{const m=S.machines.find(x=>x.id===n);const v=Math.round(MT[m.type].p*0.4*m.cond/100*(1+0.3*(m.lvl-1)));showModal('Machine verkopen?',`<p>${MT[m.type].n} verkopen voor ${eur(v)}?</p>`,[{l:'Verkopen',p:1,f:()=>{S.machines=S.machines.filter(x=>x!==m);earn(v,'Verkoop '+MT[m.type].n);S.week.rev-=v;S.stats.rev-=v;render()}},{l:'Nee'}]);break}
-  case 'mbuy':{const t=ds.t;if(!unl('mach',t))return toast('Vanaf niveau '+needLvl('mach',t));if(S.machines.length>=slots())return toast('Geen plaats meer: breid je werkplaats uit');if(S.cash<MT[t].p)return toast('Niet genoeg geld');spend('invest',MT[t].p,'Aankoop '+MT[t].n);addMachine(t);gainXP(25);freshOffers(2);log(`Nieuwe machine: ${MT[t].n}.`,'ok');break}
+  case 'mbuy':{const t=ds.t;if(!unl('mach',t))return toast('Vanaf niveau '+needLvl('mach',t));if(S.machines.length>=slots())return toast('Geen plaats meer: breid je werkplaats uit');const c=machPrice(t);if(S.cash<c)return toast('Niet genoeg geld');spend('invest',c,'Aankoop '+MT[t].n);addMachine(t);gainXP(25);freshOffers(2);log(`Nieuwe machine: ${MT[t].n}.`,'ok');break}
   case 'hire':{const c=S.cands.find(x=>x.id===n);if(S.cash<300)return toast('Niet genoeg geld');spend('other',300,'Rekrutering '+c.name);S.workers.push(c);S.cands=S.cands.filter(x=>x!==c);freshOffers(1);log(`${c.name} komt je team versterken als ${c.role}.`,'ok');break}
   case 'fire':{const w=S.workers.find(x=>x.id===n);const c=w.wage*10;showModal('Ontslaan?',`<p>${esc(w.name)} ontslaan kost een opzegvergoeding van ${eur(c)} en verlaagt de moraal van de rest van het team.</p>`,[{l:'Ontslaan',p:1,f:()=>{spend('wage',c,'Opzegvergoeding '+w.name);S.workers=S.workers.filter(x=>x!==w);S.workers.forEach(x=>x.morale=clamp(x.morale-8,0,100));render()}},{l:'Nee'}]);break}
   case 'train':{const w=S.workers.find(x=>x.id===n);const k=ds.k;if(w.off>0)return toast(w.name+' is niet beschikbaar');if(w.sk[k]>=5)return;const c=600+w.sk[k]*400;if(S.cash<c)return toast('Niet genoeg geld');spend('other',c,`Opleiding ${SKN[k]} voor ${w.name}`);w.sk[k]++;w.off=3;w.why='Op opleiding';w.morale=clamp(w.morale+10,0,100);log(`${w.name} volgt een opleiding ${SKN[k]} (3 dagen).`,'');break}
@@ -86,7 +86,7 @@ function act(a,ds){
   case 'vib':S.vib=S.vib===false;toast(S.vib?'Trillen aan':'Trillen uit');buzz(40);break;
   case 'snd':S.sound=!S.sound;toast(S.sound?'Geluid aan':'Geluid uit');break;
   case 'tutSkip':S.tut=99;break;
-  case 'gen':{const pts=legacyGain();showModal('Volgende generatie',`<p style="text-align:center">Je geeft de zaak door aan de volgende generatie. Je begint opnieuw met een kleine werkplaats, maar je krijgt <b>${pts} erfgoedpunten</b> extra.</p><p class="mut" style="text-align:center">Elk punt: +1% op alle prijzen (max. 50%) en ${eur(1000)} extra startkapitaal. Totaal na de overdracht: ${S.legacy.pts+pts} punten.</p>`,[{l:'Zaak doorgeven',p:1,f:()=>{const lg={pts:S.legacy.pts+pts,gen:S.legacy.gen+1};const keep={daily:S.daily,inv:S.inv,sound:S.sound,backupAt:S.backupAt,gallery:S.gallery.map(g=>({...g,gen:g.gen||S.legacy.gen}))};newGame(lg);Object.assign(S,keep);S.tut=99;confetti();render()}},{l:'Nog niet'}]);break}
+  case 'gen':askHeir();return;
   case 'sellStock':{const k=ds.k,q=Math.min(10,S.stock[k]);if(q<=0)break;const v=Math.round(q*MATS[k].p*S.prices[k]*0.7);S.stock[k]=r1(S.stock[k]-q);earn(v,`${num(q)} m² ${MATS[k].s} verkocht`);toast(`${num(q)} m² ${MATS[k].s} verkocht voor ${eur(v)}`);break}
   case 'stHire':{const k=ds.k,o=OFFICE[k];if(S.lvl<o.lvl||(o.need&&!has(o.need)))break;if(S.cash<o.hire)return toast('Niet genoeg geld');spend('other',o.hire,'Rekrutering '+o.n.toLowerCase());S.staff[k]={hired:true,name:pick(FN)+' '+pick(LN),lvl:1,wk:0,wage:o.wage,auto:true};log(`${S.staff[k].name} begint als ${o.n.toLowerCase()}.`,'ok');fxText(o.n+'!',o.c);break}
   case 'stFire':{const k=ds.k,s=S.staff[k];
@@ -99,7 +99,7 @@ function act(a,ds){
   case 'ubuy':{if(!unl('up',ds.k))return toast('Vanaf niveau '+needLvl('up',ds.k));const k=ds.k,u=UPS[k],lv=S.up[k]||0,c=u.p*(lv+1);if(lv>=(u.max||1))break;if(S.cash<c)return toast('Niet genoeg geld');spend('invest',c,u.n);S.up[k]=lv+1;freshOffers(1);log(`Geïnvesteerd: ${u.n}.`,'ok');break}
   case 'loan':{const amt=S.bank.amt,wk=S.bank.wk,o=loanOffer(amt,wk);if(!o.ok)return toast(o.why);showModal('Lening aangaan?',`<p>Je leent <b>${eur(amt)}</b> over <b>${wk} weken</b> aan <b>${pct(o.rate)}</b> rente per jaar.</p><p>Je betaalt elke maandag ${eur(o.pay)} terug, in totaal ${eur(o.pay*wk)} (waarvan ${eur(o.pay*wk-amt)} rente).</p>`,[{l:'Lening tekenen',p:1,f:()=>{S.loans.push({amt,pay:o.pay,left:wk,wk,rate:o.rate});S.cash+=amt;S.led.unshift({d:S.day,t:'Lening ontvangen',a:amt});log(`Lening van ${eur(amt)} ontvangen. Aflossing ${eur(o.pay)} per week gedurende ${wk} weken.`,'ok')}},{l:'Annuleren'}]);break}
   case 'payoff':{const i=+ds.i,l=S.loans[i];if(!l)break;const c=payoffCost(l);if(S.cash<c)return toast('Niet genoeg geld om af te lossen');spend('loan',c,'Lening vervroegd afgelost');S.loans.splice(i,1);log(`Lening vervroegd afgelost voor ${eur(c)}.`,'ok');break}
-  case 'new':menu(false);showModal('Nieuw spel?',`<p>Je huidige steenhouwerij gaat verloren.</p>${legacyNote()}`,[{l:'Opnieuw beginnen',p:1,f:()=>{restart();render()}},{l:'Annuleren'}]);break;
+  case 'new':menu(false);showModal('Nieuw spel?',`<p>Je huidige steenhouwerij gaat verloren.</p>${legacyNote()}`,[{l:'Opnieuw beginnen',p:1,f:startOver},{l:'Annuleren'}]);break;
   case 'save':{const ok=save();menu(false);toast(ok?'Spel bewaard in deze browser':'Bewaren lukt niet in deze browser. Maak een reservekopie!');break}
   case 'bkSave':downloadBackup();break;
   case 'bkCopy':copyBackup();return;
