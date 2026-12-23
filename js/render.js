@@ -162,7 +162,7 @@ V.klanten=()=>{
 /* Werken er meerdere mensen aan, of zou dat kunnen? */
 function crewLine(j){
  const mx=crewMax(j),n=(j.team||[]).length;if(mx<2||!n)return'';
- if(n>1)return`<div class="wl ok">👷 ${n} mensen werken samen: ongeveer ×${num(CREW_PACE.slice(0,n).reduce((a,b)=>a+b))} zo snel</div>`;
+ if(n>1)return`<div class="wl ok">👷 ${n} mensen werken samen: ongeveer ×${num(CREW_PACE.slice(0,n).reduce((a,_,i)=>a+crewPace(i),0))} zo snel</div>`;
  const o=OPS[j.steps[j.si]];
  return`<div class="wl mut">Grote klus: tot ${mx} mensen kunnen samenwerken. Extra nodig: een vrije vakman met ${SKN[o.sk].toLowerCase()} ${Math.max(CREW_SK,o.min||0)}+${o.mach?' en een vrije machine':''}.</div>`;
 }

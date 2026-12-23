@@ -659,6 +659,32 @@ test('technieker: onderhoud onder 50%, herstellen als het stuk is', () => {
   g.run('V.machines();V.personeel()');
 });
 
+test('magazijnier: meer opslag en minder verlies, en ontslag laat niets vastlopen', () => {
+  const g = loadGame();
+  g.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.lvl=5;S.cash=60000");
+  const [c, w] = g.run('[cap(),waste()]');
+  g.run("act('stHire',{k:'magazijnier',sure:1})");
+  assert.strictEqual(g.run('cap()'), c + 60);
+  assert.ok(Math.abs(w - g.run('waste()') - 0.04) < 1e-9);
+  g.run('S.staff.magazijnier.lvl=3;S.up.software=1');
+  assert.ok(g.run('waste()') > 1.01);
+  g.run("S.up.software=0;S.jobs=[{n:'Gevel',client:'x',mat:'arduin',m2:75,mt:0,extra:0,steps:['zagen'],need:[1],si:0,prog:0,pay:1,status:'',deadline:99}];act('stFire',{k:'magazijnier'})");
+  assert.strictEqual(g.run('LAST.t'), 'Nu even niet');
+  assert.ok(g.run("has('magazijnier')"));
+  g.run("S.jobs[0].mt=1;act('stFire',{k:'magazijnier'});LAST.btns[0].f()");
+  assert.strictEqual(g.run('cap()'), c);
+});
+
+test('ploegbaas: betere moraal en vlottere helpers', () => {
+  const g = loadGame();
+  assert.deepStrictEqual([...g.run('[0,1,2].map(crewPace)')], [1, 0.8, 0.7]);
+  g.run("S.staff.ploegbaas={hired:true,name:'An',lvl:1,wk:0,wage:310,auto:true}");
+  assert.deepStrictEqual([...g.run('[0,1,2].map(crewPace)')].map((x) => Math.round(x * 100)), [100, 90, 80]);
+  const moraal = (baas) => { const h = loadGame(); h.run(`S.workers=S.workers.slice(0,1);S.workers[0].trait='';S.workers[0].wage=fair(S.workers[0]);S.workers[0].morale=55;S.staff.ploegbaas={hired:${baas},name:'An',lvl:1,wk:0,wage:310};S.day=1;endDay()`); return h.S.workers[0].morale; };
+  assert.ok(Math.abs(moraal(true) - moraal(false) - 0.6) < 1e-6);
+  g.run('V.personeel();V.productie()');
+});
+
 test('machines: upgraden tot niveau 5, met een niveau als voorwaarde', () => {
   const g = loadGame();
   const up = () => g.run("act('mup',{id:String(S.machines[0].id),sure:1});S.machines[0].lvl");

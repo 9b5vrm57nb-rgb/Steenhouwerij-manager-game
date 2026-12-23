@@ -4,6 +4,8 @@
  */
 /* Samen werken: vanaf een stap van 16 uur werk mag er iemand bij, vanaf 40 uur nog iemand. */
 const CREW_PACE=[1,0.8,0.7],CREW_SK=2;
+/* Tempo van de eerste (0), tweede (1) en derde (2) man; een ploegbaas laat de helpers vlotter meewerken. */
+const crewPace=n=>CREW_PACE[n]+(n&&has('ploegbaas')?0.1*ef('ploegbaas'):0);
 const crewMax=j=>j.need[j.si]>=40?3:j.need[j.si]>=16?2:1;
 const nameList=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
 /* Beste vrije machine voor een bewerking. */
@@ -60,7 +62,7 @@ function workHour(){
    const m=o.mach?freeMach(o,usedM):null,w=freeWorker(o,usedW,Math.max(CREW_SK,o.min||0));
    if(!w||(o.mach&&!m))break;
    usedW.add(w.id);if(m)usedM.add(m.id);
-   workOne(j,w,m,CREW_PACE[n]);
+   workOne(j,w,m,crewPace(n));
   }
   if(j.team.length>1)j.status=`${o.n}: ${nameList(j.team.map(id=>S.workers.find(w=>w.id===id).name.split(' ')[0]))}${first?' op '+MT[first.type].n:''}`;
  }
@@ -95,7 +97,7 @@ function endDay(){
   w.health=clamp(w.health+(w.off>0?1.5:we?0.3:0),0,100);
   if(w.off>0){w.off--;if(w.off<=0){if(w.why==='Meesterproef')endProof(w);w.why=''}}
   else if(w.health<60&&Math.random()<0.04*(has('preventie')?0.5:1)){w.off=RI(2,5);w.why='Ziek (luchtwegen)';log(`${w.name} is ziek: stof eist zijn tol (gezondheid ${Math.round(w.health)}%).`,'warn')}
-  const target=55+(w.loyal?10:0)+(has('preventie')?5:0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
+  const target=55+(w.loyal?10:0)+(has('preventie')?5:0)+(has('ploegbaas')?6*ef('ploegbaas'):0)+(S.workers.some(x=>x.trait==='gezellig'&&x!==w)?5:0)+(S.up.pbm?8:0)+(S.up.afzuiging?5:0)-w.fat/3+clamp((w.wage-fair(w))/8,-15,15)-(100-w.health)/5;
   w.morale=clamp(w.morale+(target-w.morale)*0.1,0,100);
  }
  if(!we&&S.office.hired)spend('wage',S.office.wage);

@@ -50,7 +50,9 @@ Aanvraag → offerte (prijs kiezen) → steen inkopen → bewerkingen op machine
 - **Klanten**: Nieuw → Bekend (25) → Vaste klant (50) → Partner (75).
 - **Machines**: niveau 1–5, elk niveau +25% snelheid en +4 kwaliteit; upgrade kost 40% van de prijs × huidig niveau. Niveau 4 vanaf spelerniveau 12, niveau 5 vanaf 16.
 - **Technieker** (vanaf niveau 4): 3 rondes per werkdag, onderhoud onder 50% conditie (als er € 2.000 overblijft) en herstellen, 20% goedkoper (tot 28% met ervaring).
-- **Kantoor**: verkoper, boekhouder, marketeer, aankoper, technieker, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
+- **Magazijnier** (vanaf niveau 5): +60 m² opslag en 4 procentpunt minder zaagverlies (tot 5,6 met ervaring). Kan niet ontslagen worden zolang een wachtende opdracht zijn opslag nodig heeft.
+- **Ploegbaas** (vanaf niveau 7): moraaldoel +6 (tot +8,4) en tempo van helpers +0,1 (tot +0,14).
+- **Kantoor**: verkoper, boekhouder, marketeer, aankoper, technieker, magazijnier, ploegbaas, werkvoorbereider, preventieadviseur, sales manager. Ervaring: +1 niveau per 6 weken (max 3, +20% effect per niveau).
 - **Vakmensen**: vaardigheden 0–5, karakter (Snel, Perfectionist, Leergierig, IJzersterk, Zorgvuldig, Gezellig), moraal, vermoeidheid, gezondheid.
 - **Veiligheid**: kwartsstof schaadt de gezondheid; afzuiging, natbewerking en PBM beschermen; maandelijkse inspectie. Herstel: +0,3 per weekenddag, +1,5 per dag afwezig (verlof, ziekte, opleiding).
 - **Missies**: 3 tegelijk, 1 per dag vervangen.

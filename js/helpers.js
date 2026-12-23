@@ -38,10 +38,11 @@ const fixedDay=()=>wageDay()+(rentCost()+insurance()+S.loans.reduce((a,l)=>a+l.p
 const SAFE=8;
 /* Hoeveel werkdagen kun je je vaste kosten nog betalen zonder nieuwe inkomsten? */
 const runway=(cost,wage)=>Math.floor(Math.max(0,S.cash+S.ready.reduce((a,r)=>a+r.pay,0)-(cost||0))/Math.max(1,fixedDay()+(wage||0)));
-const cap=()=>60+100*(S.up.opslag||0)+(S.up.vestiging?200:0)+(S.story.end==='over'?100:0);
+const STORE_CAP=60;/* extra m² opslag met een magazijnier */
+const cap=()=>60+100*(S.up.opslag||0)+(S.up.vestiging?200:0)+(S.story.end==='over'?100:0)+(has('magazijnier')?STORE_CAP:0);
 const slots=()=>4+3*(S.up.hal||0)+(S.up.vestiging?6:0)+(S.story.end==='over'?3:0);
 const stockTot=()=>Object.values(S.stock).reduce((a,b)=>a+b,0)+S.incoming.reduce((a,b)=>a+b.m2,0);
-const waste=()=>S.up.software?1.07:1.15;
+const waste=()=>(S.up.software?1.07:1.15)-(has('magazijnier')?0.04*ef('magazijnier'):0);
 const matPrice=(m,sup)=>MATS[m].p*S.prices[m]*SUP[sup].m*(has('aankoper')?1-0.1*ef('aankoper'):1);
 const OFFICE={
  boekhouder:{n:'Boekhouder',lvl:2,hire:1500,wage:240,c:'#339af0',d:'Stuurt facturen meteen uit, zodat klanten dezelfde dag betalen. Verzekeringen 15% goedkoper.',opt:'Automatisch innen'},
@@ -49,6 +50,8 @@ const OFFICE={
  aankoper:{n:'Aankoper',lvl:4,hire:2000,wage:250,c:'#12b886',d:'Onderhandelt met leveranciers: alle steen 10% goedkoper. Bestelt zelf de steen die je opdrachten nodig hebben.'},
  planner:{n:'Werkvoorbereider',lvl:5,hire:2500,wage:270,c:'#f59f00',d:'Plant de productie op deadline, zet overuren aan als een opdracht te laat dreigt te komen en maakt het team 5% efficiënter.',opt:'Automatisch plannen'},
  technieker:{n:'Technieker',lvl:4,hire:2500,wage:250,c:'#5c7cfa',d:'Geeft machines onderhoud zodra hun conditie onder 50% zakt en herstelt ze als ze stuk zijn. Doet dat 20% goedkoper dan een externe firma. Upgraden doe je zelf.',opt:'Automatisch onderhoud'},
+ magazijnier:{n:'Magazijnier',lvl:5,hire:1500,wage:170,c:'#20c997',d:'Stapelt slimmer en bewaart bruikbare reststukken: 60 m² extra opslag en 4% minder steenverlies bij het zagen.'},
+ ploegbaas:{n:'Ploegbaas',lvl:7,hire:2000,wage:230,c:'#e8590c',d:'Houdt de sfeer goed en verdeelt het werk: 6 punten meer moraal voor iedereen, en helpers op een grote opdracht werken 10% sneller mee.'},
  preventie:{n:'Preventieadviseur',lvl:5,hire:2000,wage:250,c:'#e03131',d:'Halveert ongevallen en ziekte, geeft oververmoeide vakmensen een rustdag en +5 moraal voor iedereen.'},
  sales:{n:'Sales manager',lvl:6,hire:4000,wage:340,c:'#7048e8',d:'Coacht je verkoper: +10% kans op een getekende offerte, 3 offertes per ronde en vaste klanten groeien 50% sneller.',need:'verkoper'}
 };
