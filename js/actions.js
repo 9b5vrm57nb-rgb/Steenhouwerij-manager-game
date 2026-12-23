@@ -34,7 +34,7 @@ function act(a,ds){
  const n=+ds.id;
  if(warnTight(a,ds))return;
  switch(a){
-  case 'tab':S.tab=ds.t;if(ds.t==='productie')S.seenProd=1;if(ds.t==='versies')S.verSeen=VERSION;menu(false);window.scrollTo(0,0);break;
+  case 'tab':S.tab=ds.t;seeTab(ds.t);stWeek=-1;if(ds.t==='productie')S.seenProd=1;if(ds.t==='versies')S.verSeen=VERSION;menu(false);window.scrollTo(0,0);break;
   case 'menu':menu(true);return;
   case 'accept':{const o=S.offers.find(x=>x.id===n);if(o)negotiate(o);break}
   case 'decline':{const o=S.offers.find(x=>x.id===n);if(o&&S.clients[o.client])S.clients[o.client].rel=clamp(S.clients[o.client].rel-1,0,100);S.offers=S.offers.filter(x=>x.id!==n);break}
@@ -84,6 +84,9 @@ function act(a,ds){
   case 'evClaim':{const e=S.ev&&EVENTS.find(x=>x.id===S.ev.id);if(!e||evProg()<e.goal)break;const c=dc(e.cash);earn(c,'Beloning '+e.n);addItem(e.item);S.evDone[e.id+S.ev.y]=1;S.ev=null;confetti();sound('lvl');coins();log(`${e.n} voltooid: ${eur(c)} en de bonus ${ITEMS[e.item].n}!`,'ok');break}
   case 'rem':toggleReminder();return;
   case 'vib':S.vib=S.vib===false;toast(S.vib?'Trillen aan':'Trillen uit');buzz(40);break;
+  case 'stSort':stSort=ds.k==='rev'?'rev':'ph';break;
+  case 'stWeek':stWeek=+ds.i;break;
+  case 'ovMore':ovMore=!ovMore;break;
   case 'snd':showSound();return;
   case 'sndAll':toggleSound();return;
   case 'tutSkip':S.tut=99;break;

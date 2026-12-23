@@ -56,7 +56,7 @@ function weekCard(full){
  const now=new Date(),s=wk(now),g=weekGoal(now),next=g.g[Math.min(s.got,2)],left=weekLeft(now);
  return`<div class="card wkc" style="margin-top:12px"><div class="row sp"><h3 style="margin:0">Weekopdracht: ${g.n}</h3><span class="mut">nog ${left} ${left===1?'dag':'dagen'}</span></div>
   <p class="mut" style="margin:4px 0">${g.d}</p>
-  <div class="row" style="flex-wrap:nowrap;gap:10px"><div style="flex:1">${pbar(s.n/next*100,s.got===3?'g':'p')}<b>${s.n} / ${next}</b> <span class="mut">${s.got===3?'· goud behaald!':`· voor ${CUPS[s.got+1].n.toLowerCase()}`}</span></div><div class="cu">${[1,2,3].map(t=>`<span style="opacity:${s.got>=t?1:0.28}" title="${CUPS[t].n}: ${g.g[t-1]}">${cup(t,full?34:26)}</span>`).join('')}</div></div></div>`;
+  <div class="row" style="flex-wrap:nowrap;gap:10px"><div style="flex:1">${pbar(s.n/next*100,s.got===3?'g':'p')}<b>${s.got===3?num(s.b):`${s.n} / ${next}`}</b> <span class="mut">${s.got===3?'· goud behaald!':`· voor ${CUPS[s.got+1].n.toLowerCase()}`}</span></div><div class="cu">${[1,2,3].map(t=>`<span style="opacity:${s.got>=t?1:0.28}" title="${CUPS[t].n}: ${g.g[t-1]}">${cup(t,full?34:26)}</span>`).join('')}</div></div></div>`;
 }
 function cupShelf(){
  const l=S.cups.filter(c=>CUPS[c.t]),n=t=>l.filter(c=>c.t===t).length;

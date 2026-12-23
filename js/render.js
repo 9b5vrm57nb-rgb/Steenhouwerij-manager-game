@@ -4,6 +4,9 @@
  */
 /* Aandachtsbolletje per scherm, voor het menu en de knoppenbalk ('' = niets). */
 function tabBadge(k){
+ const b=tabCount(k);return b===''&&S.tabNew.includes(k)?'nieuw':b;
+}
+function tabCount(k){
  switch(k){
   case 'overzicht':return S.ready.length||'';
   case 'orders':return S.offers.length||'';
@@ -13,7 +16,6 @@ function tabBadge(k){
   case 'projecten':return S.projOffer&&!S.project?1:'';
   case 'personeel':return S.workers.filter(w=>proofState(w)==='klaar').length||'';
   case 'machines':return S.machines.some(m=>m.broken)?'!':'';
-  case 'groeve':return S.lvl>=QLVL&&!S.quarry.owned?'nieuw':'';
   case 'bonussen':return (dailyReady()?1:0)+(S.crate?1:0)||'';
   case 'doelen':return S.missions.filter(m=>mprog(m)>=m.goal).length||'';
  }
@@ -30,7 +32,7 @@ function bottomBar(){
  }
  const set=(k,on,b)=>{const el=$('#bb_'+k);el.classList.toggle('on',on);if(k!=='meer')el.setAttribute('aria-current',on?'page':'false');const d=$('#bd_'+k);if(d.textContent!==String(b))d.textContent=b};
  BAR.forEach(k=>set(k,S.tab===k,tabBadge(k)));
- set('meer',!BAR.includes(S.tab),TABS.some(([k])=>!BAR.includes(k)&&k!=='groeve'&&tabBadge(k)!=='')?'!':'');
+ set('meer',!BAR.includes(S.tab),TABS.some(([k])=>!BAR.includes(k)&&tabOpen(k)&&tabBadge(k)!=='')?'!':'');
 }
 function header(){
  $('#hCash').textContent=eur(S.cash);$('#hCash').className=S.cash<0?'bad':'';
@@ -38,12 +40,11 @@ function header(){
  $('#hRep').textContent=stars(S.rep);$('#hRep').title=Math.round(S.rep)+' / 100';
  $('#hLvl').textContent='Niveau '+S.lvl;$('#hTeam').textContent=num(S.xp)+' / '+num(xpNeed(S.lvl))+' XP';$('#hXp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';
  for(const s of [0,1,2,4])$('#sp'+s).classList.toggle('on',s===0?S.paused:!S.paused&&S.speed===s);
- const groups=[['overzicht','orders','productie','klanten','rivaal','projecten'],['voorraad','machines','personeel','werkplaats','groeve'],['financien','bank'],['doelen','stamboom','bonussen','uitleg','reserve','versies']];
  const lbl=Object.fromEntries(TABS);
- const nav=groups.map(g=>g.filter(k=>k!=='reserve'||!isNative()).map(k=>{const b=tabBadge(k);return`<button data-a="tab" data-t="${k}" class="${S.tab===k?'on':''}" style="--c:${TC[k]}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${lbl[k]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`}).join('')).join('<hr>');
+ const nav=menuHTML();
  $('#hTitle').textContent=S.tab==='reserve'&&isNative()?'Spel overzetten':lbl[S.tab];$('#sndBtn').textContent=S.sound===false?'Geluid: uit':'Geluid: aan';$('#vibBtn').textContent=S.vib===false?'Trillen: uit':'Trillen: aan';$('#vibBtn').hidden=!canBuzz();$('#appBtn').hidden=$('#svBtn').hidden=isNative();/* de app bewaart vanzelf */$('#mvBtn').hidden=$('#remBtn').hidden=!isNative();$('#remBtn').textContent=S.rem?'Meldingen: aan':'Meldingen: uit';tutCheck();
  $('#dSub').textContent=`${S.stats.done} opdrachten afgewerkt · ${Math.round(S.rep)} reputatie`;
- $('#burger').classList.toggle('dot',TABS.some(([k])=>k!=='groeve'&&tabBadge(k)!==''));bottomBar();
+ $('#burger').classList.toggle('dot',TABS.some(([k])=>tabOpen(k)&&tabBadge(k)!==''));bottomBar();
  if(nav!==lastNav){$('#tabs').innerHTML=nav;lastNav=nav}
 }
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${clamp(v,0,100)}%"></i></div>`;
@@ -86,6 +87,7 @@ const V={};
 function missionsCard(){
  return`<div class="card" style="margin-top:12px"><div class="row sp"><h3>Missies</h3>${S.streak>1?`<span class="streak">Reeks ${S.streak} · +${Math.min(10,S.streak)}%</span>`:''}</div>${S.missions.map(m=>{const p=mprog(m),done=p>=m.goal;return`<div class="mis"><div class="ic" style="background:${m.col}">${done?'✓':Math.round(p/m.goal*100)+'%'}</div><div class="tx"><b>${esc(m.t)}</b><br><small>${m.money?eur(Math.max(0,p))+' / '+eur(m.goal):p+' / '+m.goal} · ${eur(m.cash)} + ${m.xp} XP${m.item?' + '+ITEMS[m.item].n:''}</small>${pbar(p/m.goal*100,done?'g':'p')}</div>${done?`<button class="y glow" data-a="claim" data-id="${m.id}">Claim</button>`:`<button data-a="mskip" data-id="${m.id}" aria-label="Missie vervangen" title="Vervangen">↻</button>`}</div>`}).join('')}</div>`;
 }
+let ovMore=false;/* kasverloop en logboek opengeklapt? */
 V.overzicht=()=>{
  const lw=S.weeks[S.weeks.length-1];
  const alerts=[];
@@ -105,25 +107,27 @@ V.overzicht=()=>{
  const ce=S.ev&&EVENTS.find(x=>x.id===S.ev.id);
  const evCard=ce?`<div class="card evc" style="margin-top:12px;background:${ce.c}"><div class="row sp"><h3>${ce.n}</h3><span class="chip" style="background:#fff;color:#2b2140">nog ${evDaysLeft(ce)} dagen</span></div><p style="margin:4px 0">${ce.desc}</p><div class="row sp"><b>${ce.key?'Lever kerstcadeaus':'Werk opdrachten af'}: ${evProg()}/${ce.goal}</b>${evProg()>=ce.goal?'<button class="y glow" data-a="evClaim">Beloning claimen</button>':`<span>Beloning: ${eur(dc(ce.cash))} + ${ITEMS[ce.item].n}</span>`}</div>${pbar(evProg()/ce.goal*100,'g')}</div>`:'';
  const bonusCard=(dailyReady()||S.crate||act.length)?`<div class="card" style="margin-top:12px"><div class="row sp"><h3>Bonussen</h3><div class="row">${dailyReady()?'<button class="p glow" data-a="dailyShow">Dagbeloning</button>':''}${S.crate?'<button class="y glow" data-a="crate">Pakket openen</button>':''}</div></div>${act.length?`<div class="row" style="margin-top:6px">${act.map(bchip).join('')}</div>`:''}</div>`:'';
+ const alertCard=`<div class="card" style="margin-top:12px"><div class="row sp"><h3 style="margin:0">${alerts.length?'Aandachtspunten':'<span class="ok">✓ Alles loopt vlot</span>'}</h3><div class="row">${tabOpen('bank')&&S.cash<0?'<button data-a="tab" data-t="bank">Bank</button>':''}<button data-a="ot">${S.overtime?'Overuren aan':'Overuren uit'}</button></div></div>${alerts.length?`<div style="margin-top:6px">${alerts.slice(0,ovMore?20:4).map(([c,t])=>`<div class="${c}" style="padding:3px 0">● ${esc(t)}</div>`).join('')}${!ovMore&&alerts.length>4?`<div class="mut">en nog ${alerts.length-4} …</div>`:''}</div>`:''}</div>`;
  return`${scene()}
+ ${readyCard}
+ ${alertCard}
  ${evCard}
  ${projMini()}
  ${tenderMini()}
  ${bonusCard}
- ${readyCard}
  ${missionsCard()}
- ${weekCard()}
+ ${S.lvl>=2?weekCard():''}
  <div class="tiles">
   ${tile('orders',S.offers.length,'nieuwe aanvragen')}
   ${tile('productie',S.jobs.length,lateN?lateN+' te laat':'in productie',lateN)}
   ${tile('voorraad',Math.round(Object.values(S.stock).reduce((a,b)=>a+b,0))+' m²',`steen · max ${cap()}`)}
   ${tile('financien',lw?eur(lw.rev-lw.cost):'–',lw?'resultaat vorige week':'eerste week loopt',lw&&lw.rev-lw.cost<0)}
  </div>
- <div class="card" style="margin-top:12px"><div class="row sp" style="margin-bottom:6px"><h3>Aandachtspunten</h3><div class="row"><button data-a="tab" data-t="bank">Bank</button><button data-a="ot">${S.overtime?'Overuren aan':'Overuren uit'}</button></div></div>${alerts.length?alerts.slice(0,10).map(([c,t])=>`<div class="${c}" style="padding:3px 0">● ${esc(t)}</div>`).join(''):'<div class="ok">Alles loopt vlot.</div>'}</div>
- <div class="grid" style="margin-top:12px">
+ <button style="width:100%;margin-top:12px" data-a="ovMore" aria-expanded="${ovMore}">${ovMore?'Minder tonen ▲':'Kasverloop en logboek ▼'}</button>
+ ${ovMore?`<div class="grid" style="margin-top:12px">
   <div class="card"><h3>Kasverloop</h3><canvas id="c1"></canvas></div>
   <div class="card"><h3>Logboek</h3><div class="log">${S.log.slice(0,25).map(l=>`<div class="${l.k}"><span class="mut">${dateStr(l.d,1)}</span> ${esc(l.t)}</div>`).join('')}</div></div>
- </div>`;
+ </div>`:''}`;
 };
 /* Volgorde van de aanvragen. */
 const SORTS={
@@ -270,10 +274,7 @@ V.bonussen=()=>{
 V.doelen=()=>`<div class="sec"><h2>Missies</h2><span class="mut">Niveau ${S.lvl} · ${num(S.xp)} / ${num(xpNeed(S.lvl))} XP</span></div>${missionsCard()}${weekCard(true)}${cupShelf()}<div class="sec"><h2>Ontgrendelingen</h2></div><div class="card">${UNL.filter(u=>u.l>1).map(u=>`<div style="padding:8px 0;border-bottom:2px dashed var(--line)"><b class="${S.lvl>=u.l?'ok':''}">${S.lvl>=u.l?'✓':'🔒'} Niveau ${u.l}</b><div class="mut">${unlockList(u).join(' · ')}</div></div>`).join('')}</div><div class="sec"><h2>Doelen</h2><span class="mut">${Object.keys(S.ach).length}/${ACH.length} behaald</span></div>
  <div class="card">${ACH.map(a=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="${S.ach[a.id]!==undefined?'ok':''}">${S.ach[a.id]!==undefined?'✓':'○'} ${a.n}</span><span class="mut">${a.r?'+'+eur(a.r):'eindoel'}</span></div>`).join('')}</div>
  <div class="sec"><h2>Volgende generatie</h2></div>
- <div class="card row sp"><span>Generatie ${S.legacy.gen} · ${S.legacy.pts} erfgoedpunten</span><button class="p" data-a="tab" data-t="stamboom">Naar de stamboom</button></div>
- <div class="sec"><h2>Statistieken</h2></div>
- <div class="card"><table><tbody><tr><td>Opdrachten afgewerkt</td><td class="n">${S.stats.done}</td></tr><tr><td>Totale omzet</td><td class="n">${eur(S.stats.rev)}</td></tr><tr><td>Te laat geleverd</td><td class="n">${S.stats.late}</td></tr><tr><td>Gebroken platen</td><td class="n">${S.stats.broken}</td></tr><tr><td>Restauraties</td><td class="n">${S.stats.resto}</td></tr><tr><td>Dagen gespeeld</td><td class="n">${S.day}</td></tr></tbody></table>
- <div class="row" style="margin-top:10px"><button data-a="save">Bewaren</button><button data-a="new">Nieuw spel</button></div></div>`;
+ <div class="card row sp"><span>Generatie ${S.legacy.gen} · ${S.legacy.pts} erfgoedpunten</span><button class="p" data-a="tab" data-t="stamboom">Naar de stamboom</button></div>`;
 V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <div class="card help">
  <p><b>Doel:</b> bouw je kleine atelier uit tot een meester-steenhouwerij met reputatie 90 en € 250.000 in kas.</p>
@@ -284,6 +285,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Zelf aan de slag:</b> moet een opdracht gefrijnd, gegraveerd of gepolijst worden, dan kun je dat bij Productie één keer zelf doen. Op hogere niveaus krijg je moeilijkere motieven, die meer XP geven. Goed gedaan geeft tot ${HAND_MAX} extra kwaliteit. Lukt het niet, dan verlies je niets.</p>
  <p><b>Concurrent:</b> bij aanbestedingen bied je tegen Van Rompaey op. De laagste prijs wint, maar een goede naam telt mee. Win er genoeg, dan kun je hem overnemen of vrede sluiten. Vakmensen die jij hebt opgeleid, laten zich niet wegkapen.</p>
  <p><b>Moeilijkheid:</b> de eerste drie niveaus zijn rustig. Daarna onderhandelen klanten scherper (tot 6% lagere prijzen vanaf niveau 9) en stijgt je huur met ${eur(RENT_STEP)} per week per niveau. Op Rustig vervalt dat, op Meester telt het dubbel. Je speelt nu <b>${dif().n}</b>; bij een nieuw spel of een nieuwe generatie kies je opnieuw. Een goede reputatie en vaste klanten maken dat weer goed.</p>
+ <p><b>Menu:</b> nieuwe schermen verschijnen vanzelf als je zaak groeit. Onderaan het menu zie je wat er binnenkort bij komt. Bij Statistieken zie je welk werk en welke steen je het meeste opbrengen.</p>
  <p><b>Weekopdracht:</b> elke maandag staat er een nieuwe uitdaging klaar, voor brons, zilver en goud. Je bekers komen in de bekerkast bij Missies & doelen.</p>
  <p><b>Stamboom:</b> vanaf niveau 10 kun je de zaak doorgeven. Je kiest uit drie opvolgers, elk met een eigen talent.</p>
  <p><b>Noodkrediet:</b> zak je onder −€ 15.000, dan redt de bank je één keer, tegen strenge voorwaarden.</p>

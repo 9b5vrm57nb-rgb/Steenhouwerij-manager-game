@@ -20,7 +20,7 @@ function workOne(j,w,m,pace){
  let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
  q=clamp(q+(S.boost.kwaliteit?15:0)+(tal('vak')?8:0),5,100);
  j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.team.push(w.id);if(m)j.mids.push(m.id);
- w.hrs++;
+ w.hrs++;statHour(w,q);
  learnHour(w,o.sk,rate);
  const dust=o.d*MATS[j.mat].q*(S.up.afzuiging?0.4:1)*(S.up.nat&&m?0.7:1);
  S.week.dust=(S.week.dust||0)+dust;
@@ -86,7 +86,7 @@ function finish(j){
  const auto=sopt('boekhouder');
  if(auto){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
  if(j.proj)phaseDone(j,st,late);
- weekJob(j,st,late);
+ weekJob(j,st,late);statJob(j,pay);
  log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! ${auto?`${eur(pay)} is geïnd.`:'Tik op Innen.'}`);sound('done');
 }
 function endDay(){
@@ -120,7 +120,7 @@ function endDay(){
  const mo=dateOf(S.day).m;
  if(S.frost>0)S.frost--;else if((mo>=11||mo<=1)&&Math.random()<0.15){S.frost=RI(1,3);log('Vorst: de komende dagen kan er niet geplaatst worden.','warn')}
  for(const k in S.boost){S.boost[k]--;if(S.boost[k]<=0)delete S.boost[k]}
- syncEvent();projectDay();
+ syncEvent();projectDay();checkTabs();
  if(S.day%7===0)weekly();
  if(dateOf(S.day).d===1)monthly();
  if(!weekend(S.day)&&Math.random()<0.09)randomEvent();

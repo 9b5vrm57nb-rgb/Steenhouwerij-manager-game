@@ -53,7 +53,7 @@ function askHeir(){
 function handOver(p,diff){
  const pts=legacyGain();if(S.lvl<10||pts<1)return;
  const o=S,lg={pts:o.legacy.pts+pts,gen:o.legacy.gen+1};
- const keep={daily:o.daily,inv:o.inv,sound:o.sound,vol:o.vol,vib:o.vib,rem:o.rem,backupAt:o.backupAt,verSeen:o.verSeen,osort:o.osort,fam:o.fam,wk:o.wk,cups:o.cups,
+ const keep={daily:o.daily,inv:o.inv,sound:o.sound,vol:o.vol,vib:o.vib,rem:o.rem,backupAt:o.backupAt,verSeen:o.verSeen,osort:o.osort,fam:o.fam,tabs:o.tabs,wk:o.wk,cups:o.cups,
   gallery:o.gallery.map(g=>({...g,gen:g.gen||o.legacy.gen})),
   tree:[...o.tree,{gen:o.legacy.gen,...o.boss,lvl:o.lvl,rev:Math.round(o.stats.rev),days:o.day,diff:o.diff}],boss:p,heirs:null};
  newGame(lg);Object.assign(S,keep);S.tut=99;S.intro=false;setDiff(diff);S.tab='overzicht';window.scrollTo(0,0);

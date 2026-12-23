@@ -782,6 +782,43 @@ test('geluid: werkplaats volgt het echte werk, en alles kan uit', () => {
   assert.strictEqual(g.S.sound, false);
 });
 
+test('menu: groeit mee, en verliest nooit een scherm', () => {
+  const g = loadGame();
+  const all = g.run('TABS.map(t=>t[0])');
+  assert.deepStrictEqual([...g.run('MENU.flat()')].sort(), [...all].sort(), 'elk scherm staat één keer in het menu');
+  for (const k of all) assert.ok(g.run(`!!ICO['${k}']&&!!TC['${k}']&&typeof V['${k}']==='function'`), k);
+  assert.strictEqual(g.S.tabs.length, 10, 'rustige start: ' + g.S.tabs);
+  assert.strictEqual(g.S.tabNew.length, 0);
+  assert.ok(g.run('menuHTML()').includes('Binnenkort'));
+  g.run('S.lvl=2;checkTabs()');
+  assert.ok(g.S.tabs.includes('bank') && g.run("tabBadge('bank')") === 'nieuw' && !g.S.tabs.includes('groeve'));
+  g.run("act('tab',{t:'bank'})"); assert.strictEqual(g.run("tabBadge('bank')"), '');
+  g.run('S.lvl=15;S.stats.done=9;S.story.ch=1;checkTabs()');
+  assert.strictEqual(g.S.tabs.length, all.length); assert.ok(!g.run('menuHTML()').includes('Binnenkort'));
+  g.run('restart()'); assert.strictEqual(g.S.tabs.length, all.length, 'wie het spel kent, houdt alles');
+  // oud spel op niveau 6
+  g.run("newGame();S.lvl=6;S.stats.done=40;S.story.ch=2;delete S.tabs;delete S.tabNew;delete S.st;migrate()");
+  assert.ok(g.S.tabs.includes('rivaal') && g.S.tabs.includes('stats') && !g.S.tabs.includes('projecten') && g.S.tabNew.length === 0);
+});
+
+test('statistieken: juiste cijfers per steen, werk en vakman', () => {
+  const g = loadGame();
+  g.run("S.st=newStats();S.prices.arduin=1;for(let i=0;i<3;i++)statJob({mat:'arduin',m2:2,tpl:'dorpel',need:[4,6]},1000);statJob({mat:'marmer',m2:1,tpl:'trap',need:[50]},700)");
+  const s = g.S.st.mat.arduin, steen = g.run("2*waste()*MATS.arduin.p");
+  assert.strictEqual(s.n, 3); assert.strictEqual(s.rev, 3000); assert.strictEqual(s.h, 30);
+  assert.ok(Math.abs(s.net - 3 * (1000 - steen)) <= 2);
+  g.run("statJob({mat:'arduin',m2:0,tpl:'dorpel',need:[1],adv:300},700);statJob({mat:'arduin',m2:0,tpl:'project',need:[1],proj:1},800)");
+  assert.strictEqual(g.S.st.tpl.dorpel.rev, 4000, 'voorschot telt mee'); assert.strictEqual(g.S.st.tpl.project.rev, 1000, 'voorschot van een project ook');
+  g.run("statHour(S.workers[0],80);statHour(S.workers[0],60)"); assert.strictEqual(g.S.workers[0].tq / g.S.workers[0].th, 70);
+  g.run('S.weeks=[{d:7,rev:900,cost:400},{d:14,rev:100,cost:800}];S.stats.done=5');
+  for (const k of ['ph', 'rev']) { g.run(`act('stSort',{k:'${k}'})`); const h = g.run('V.stats()'); assert.ok(!/undefined|NaN|Infinity/.test(h)); assert.ok(h.includes('Dorpels')); }
+  assert.ok(g.run('V.stats()').includes('Verlies'));
+  g.run("act('stWeek',{i:'0'})"); assert.ok(g.run('V.stats()').includes('Winst'));
+  const h = loadGame(); assert.ok(!/undefined|NaN/.test(h.run('V.stats()')), 'leeg begin');
+  h.run("S.lvl=5;S.rep=50;act('ofHire',{});for(let i=0;i<900;i++){modalQ.length=0;tick();S.ready.slice().forEach(r=>collect(r,true))}");
+  const som = Object.values(h.S.st.mat).reduce((a, x) => a + x.n, 0); assert.strictEqual(som, h.S.stats.done); assert.ok(!/undefined|NaN/.test(h.run('V.stats()')));
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

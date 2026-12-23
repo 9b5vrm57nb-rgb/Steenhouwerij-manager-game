@@ -235,6 +235,7 @@ function gainXP(x){
  S.xp+=Math.round(x*dif().xp*(tal('leer')?1.15:1));
  while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const r=300*S.lvl;earn(r,'Bonus niveau '+S.lvl);const li=randItem();addItem(li);addRep(2);log(`Niveau ${S.lvl} bereikt! Bonus ${eur(r)}.`,'ok');
   confetti();sound('lvl');showModal(`Niveau ${S.lvl}!`,`<div class="big">${S.lvl}</div><p style="text-align:center">Je steenhouwerij groeit! Je krijgt <b>${eur(r)}</b>, <b>+2 reputatie</b> en de bonus <b>${ITEMS[li].n}</b>.</p>${(()=>{const u=UNL.find(x=>x.l===S.lvl);return u?`<div class="card" style="margin-top:10px;background:#f3f0ff;border-color:#d0bfff;box-shadow:0 4px 0 #d0bfff"><b>Nieuw vrijgespeeld:</b>${unlockList(u).map(x=>`<div>✦ ${x}</div>`).join('')}</div>`:'<p class="mut" style="text-align:center">Missies worden groter en leveren meer op.</p>'})()}`,[{l:'Joepie!',p:1}])}
+ checkTabs();
 }
 function collect(r,silent){
  earn(r.pay,`${r.n} – ${r.client}`);cnt('earn',r.pay);gainXP(r.xp);S.ready=S.ready.filter(x=>x!==r);

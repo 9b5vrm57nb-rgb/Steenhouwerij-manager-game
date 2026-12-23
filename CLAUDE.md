@@ -12,6 +12,7 @@ Steenhouwerij Manager: een managementspel in de browser. Puur HTML/CSS/JavaScrip
 - `js/*.js` zijn klassieke scripts die één globale scope delen. De laadvolgorde staat in `index.html` en in `tests/harness.js` (`ORDER`). Voeg je een bestand toe, zet het dan op **beide** plaatsen én in `FILES` van `sw.js` (voor spelen zonder internet); een test controleert dat.
 - Alle spelstaat zit in het globale object `S`. Het wordt als JSON bewaard in localStorage (`steenhouwerij_v1`).
 - **Nieuwe velden in `S`**: zet een standaardwaarde in `newGame()` (js/save.js) **én** een migratie voor oude saves in `migrate()` (js/main.js), bv. `S.nieuwVeld??=...`. Oude saves mogen nooit breken.
+- Nieuw scherm? Zet het in `TABS`, `ICO` en `TC` (js/data.js) én in `MENU` (js/menu.js); met `TAB_OPEN` bepaal je vanaf wanneer het zichtbaar is.
 - Interface: elk scherm is een functie `V.<tab>()` in js/render.js die een HTML-string teruggeeft. Knoppen gebruiken `data-a="actie"` en worden afgehandeld in `act()` (js/actions.js).
 - Waarden van buitenaf (namen enz.) altijd door `esc()` voor ze in HTML komen.
 - Effecten van personeel/bonussen: gebruik `has('rol')`, `sopt('rol')`, `S.boost.<naam>`.

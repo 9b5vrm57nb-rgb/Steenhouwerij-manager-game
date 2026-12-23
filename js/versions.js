@@ -6,6 +6,10 @@
  * v = nummer, d = datum, n = titel, l = wijzigingen: [soort, tekst] met soort 'n' (nieuw), 'b' (beter) of 'f' (fout opgelost).
  */
 const VERSIONS=[
+ {v:'2.8',d:'24 december 2026',n:'Overzichtelijker',l:[
+  ['b','Het menu groeit mee met je zaak: schermen verschijnen pas als je ze nodig hebt, en je ziet wat er binnenkort bij komt.'],
+  ['n','Statistieken: zie welke steen, welk werk, welke klant en welke vakman het beste scoort.'],
+  ['b','Korter Overzicht: geld en aandachtspunten eerst, kasverloop en logboek klap je open.']]},
  {v:'2.7',d:'23 december 2026',n:'De werkplaats leeft',l:[
   ['n','Je hoort de zaag, de beitel en de machines terwijl je team werkt.'],
   ['n','Rustige muziek, met voor elk seizoen een eigen klank.'],
