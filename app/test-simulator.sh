@@ -13,8 +13,9 @@ xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl install "$UDID" "$APP"
 start() { # $1 = naam van het logboek
   xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$ID" > "$1.log" 2>&1 &
-  for _ in $(seq 1 60); do grep -q "ZELFTEST" "$1.log" && return 0; sleep 2; done
-  echo "::error::Geen ZELFTEST gekregen"; tail -60 "$1.log"; return 1
+  # ruim wachten: de Macs van GitHub zijn soms heel traag
+  for _ in $(seq 1 180); do grep -q "ZELFTEST" "$1.log" && return 0; sleep 2; done
+  echo "::error::Geen ZELFTEST gekregen"; tail -60 "$1.log"; xcrun simctl io "$UDID" screenshot scherm-fout.png || true; return 1
 }
 start eerste; sleep 3; xcrun simctl io "$UDID" screenshot scherm1.png
 xcrun simctl terminate "$UDID" "$ID"; sleep 2
