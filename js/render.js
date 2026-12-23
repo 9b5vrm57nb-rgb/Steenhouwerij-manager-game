@@ -97,6 +97,7 @@ V.overzicht=()=>{
  S.jobs.filter(j=>j.status.startsWith('Wacht op materiaal')||j.status.startsWith('Geen machine')||j.status.startsWith('Vereist')||j.status.startsWith('Wacht op vakman')).forEach(j=>alerts.push(['warn',`${j.n}: ${j.status}`]));
  S.workers.filter(w=>proofState(w)==='klaar').forEach(w=>alerts.push(['ok',`${w.name} is klaar voor de meesterproef (bij Personeel)`]));
  S.workers.filter(w=>w.morale<30).forEach(w=>alerts.push(['warn',`${w.name} is ontevreden (moraal ${Math.round(w.morale)})`]));
+ S.workers.filter(w=>+w.age===PENSION-1&&(w.bd-S.day%365+365)%365<=60).forEach(w=>alerts.push(['warn',`${w.name} gaat binnenkort met pensioen: zoek een opvolger`]));
  S.workers.filter(w=>w.health<60).forEach(w=>alerts.push(['bad',`${w.name}: gezondheid ${Math.round(w.health)}% door stof`]));
  const rw=runway();if(S.cash>=0&&rw<SAFE)alerts.push([rw<4?'bad':'warn',`Krap bij kas: je kunt je lonen en vaste kosten nog ${rw} ${rw===1?'werkdag':'werkdagen'} betalen zonder nieuwe inkomsten`]);
  if(S.cash<0)alerts.push(['bad',(S.rescue?'Je kas staat in het rood. Zak je onder −€ 15.000, dan is het voorbij: je noodkrediet is al gebruikt.':'Je kas staat in het rood. Onder −€ 15.000 grijpt de bank in. Een lening kan helpen.')]);
@@ -167,7 +168,7 @@ V.klanten=()=>{
 /* Werken er meerdere mensen aan, of zou dat kunnen? */
 function crewLine(j){
  const mx=crewMax(j),n=(j.team||[]).length;if(mx<2||!n)return'';
- if(n>1)return`<div class="wl ok">👷 ${n} mensen werken samen: ongeveer ×${num(CREW_PACE.slice(0,n).reduce((a,_,i)=>a+crewPace(i),0))} zo snel</div>`;
+ if(n>1)return`<div class="wl ok">👷 ${n} mensen werken samen: ongeveer ×${num(CREW_PACE.slice(0,n).reduce((a,_,i)=>a+crewPace(i),0))} zo snel</div>${crewBond(j)}`;
  const o=OPS[j.steps[j.si]];
  return`<div class="wl mut">Grote klus: tot ${mx} mensen kunnen samenwerken. Extra nodig: een vrije vakman met ${SKN[o.sk].toLowerCase()} ${Math.max(CREW_SK,o.min||0)}+${o.mach?' en een vrije machine':''}.</div>`;
 }
@@ -291,6 +292,7 @@ V.uitleg=()=>`<div class="sec"><h2>Hoe speel je?</h2></div>
  <p><b>Noodkrediet:</b> zak je onder −€ 15.000, dan redt de bank je één keer, tegen strenge voorwaarden.</p>
  <p><b>Privacy:</b> je spel blijft op je eigen toestel en we verzamelen niets. <a href="privacy.html">Lees de privacyverklaring</a>.</p>
  ${isNative()?'<p><b>Bewaren:</b> je spel wordt vanzelf bewaard op je toestel, en '+cloudTxt()+'.</p>':'<p><b>Als app:</b> via Meer → Als app zet je het spel op je startscherm. Dan speel je ook zonder internet.</p>'}
+ <p><b>Je mensen:</b> iedereen heeft een verjaardag, een droom en soms een vriend of een ruzie. Help iemand een droom waarmaken, en die blijft je trouw. Vrienden werken vlotter samen. Wie 65 wordt, gaat met pensioen, met een plaats op de erewand.</p>
  <p><b>Leerlingen:</b> een leerling kost weinig loon. Koppel die bij Personeel aan een meester (vaardigheid 4 of meer) en het vak wordt 2,5 keer zo snel geleerd. Bij vaardigheid 3 volgt de meesterproef. Wie slaagt, blijft je trouw.</p>
  <p><b>Materiaal:</b> bij het zagen gaat ${Math.round((waste()-1)*100)}% verloren. Platen kunnen breken, vooral marmer en zandsteen. Een bovenloopkraan en ervaren zagers helpen.</p>
  <p><b>Grote projecten:</b> vanaf niveau 10 vraagt een stad of kerk je voor een groot gebouw. Je werkt in fases, krijgt een voorschot en wordt per fase betaald. Is alles op tijd klaar, dan krijg je een bonus van 25%.</p>

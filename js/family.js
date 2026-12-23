@@ -53,7 +53,7 @@ function askHeir(){
 function handOver(p,diff){
  const pts=legacyGain();if(S.lvl<10||pts<1)return;
  const o=S,lg={pts:o.legacy.pts+pts,gen:o.legacy.gen+1};
- const keep={daily:o.daily,inv:o.inv,sound:o.sound,vol:o.vol,vib:o.vib,rem:o.rem,backupAt:o.backupAt,verSeen:o.verSeen,osort:o.osort,fam:o.fam,tabs:o.tabs,wk:o.wk,cups:o.cups,
+ const keep={daily:o.daily,inv:o.inv,sound:o.sound,vol:o.vol,vib:o.vib,rem:o.rem,backupAt:o.backupAt,verSeen:o.verSeen,osort:o.osort,fam:o.fam,tabs:o.tabs,wall:o.wall,wk:o.wk,cups:o.cups,
   gallery:o.gallery.map(g=>({...g,gen:g.gen||o.legacy.gen})),
   tree:[...o.tree,{gen:o.legacy.gen,...o.boss,lvl:o.lvl,rev:Math.round(o.stats.rev),days:o.day,diff:o.diff}],boss:p,heirs:null};
  newGame(lg);Object.assign(S,keep);S.tut=99;S.intro=false;setDiff(diff);S.tab='overzicht';window.scrollTo(0,0);
@@ -70,10 +70,12 @@ function migrateFamily(){
 }
 
 /* ---- Portretten ---- */
+/* Voornamen in het spel die we zonder baard tekenen. */
+const NO_BEARD=['Lotte','Els','Lisa','Marie','Hanne','Nora','Ines','Fatima','Emma','Fien','Sofie','Lien'];
 function portrait(p,size){
  const s=Math.abs(+p.s||0),at=(a,d)=>a[Math.floor(s/d)%a.length];
- const skin=at(['#ffd8a8','#f4c08e','#d99a66','#a86b3c','#ffe3c2'],1),hair=at(['#5c3b1e','#2b2140','#c77d2e','#e8b04a','#8d8d97','#b5452c'],5),bg=(talOf(p)||{c:'#adb5bd'}).c,shirt=at(['#3b5bdb','#2b8a3e','#c92a2a','#495057','#e67700'],7);
- const style=Math.floor(s/11)%4,beard=Math.floor(s/13)%4===0,glas=Math.floor(s/17)%4===0,hat=Math.floor(s/19)%3===0;
+ const skin=at(['#ffd8a8','#f4c08e','#d99a66','#a86b3c','#ffe3c2'],1),hair=p.grey?'#adb5bd':at(['#5c3b1e','#2b2140','#c77d2e','#e8b04a','#8d8d97','#b5452c'],5),bg=(talOf(p)||{c:p.c||'#adb5bd'}).c,shirt=at(['#3b5bdb','#2b8a3e','#c92a2a','#495057','#e67700'],7);
+ const style=Math.floor(s/11)%4,beard=Math.floor(s/13)%4===0&&!NO_BEARD.includes(String(p.name||'').split(' ')[0]),glas=Math.floor(s/17)%4===0,hat=Math.floor(s/19)%3===0;
  const H=['<path d="M27 46c-2-22 48-26 47 0-5-9-12-13-23-13s-19 4-24 13z"/>','<path d="M25 66c-5-44 56-46 51 0l-5 1c2-18-2-28-10-30-10 4-22 3-28 0-5 6-6 16-3 29z"/>','<path d="M27 45c0-9 5-15 10-17 3 3 4-3 8-3 3 4 5-2 9-1 3 3 6 0 9 3 6 4 10 11 10 18-6-7-13-9-23-9s-17 2-23 9z"/>','<path d="M27 48c-3-25 50-28 47 0-4-6-8-9-12-9-9 0-14-3-17-6-4 6-13 8-18 15z"/><circle cx="50" cy="20" r="8"/>'][style];
  return`<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #0003;background:${bg}" aria-hidden="true"><path d="M14 104c0-22 16-30 36-30s36 8 36 30z" fill="${shirt}"/><path d="M42 66h16v12a8 6 0 01-16 0z" fill="${skin}" stroke="#0001"/><ellipse cx="50" cy="51" rx="22" ry="25" fill="${skin}"/><g fill="${hair}">${H}${beard?'<path d="M29 56c1 26 41 26 42 0-3 6-9 7-13 5-5-2-11-2-16 0-4 2-10 1-13-5z"/>':''}</g>${hat?'<path d="M22 38c2-28 54-28 56 0z" fill="#fcc419"/><path d="M18 38h64v5H18z" fill="#e67700"/>':''}<circle cx="42" cy="51" r="2.7" fill="#2b2140"/><circle cx="58" cy="51" r="2.7" fill="#2b2140"/>${glas?'<g fill="none" stroke="#2b2140" stroke-width="2"><circle cx="42" cy="51" r="7"/><circle cx="58" cy="51" r="7"/><path d="M49 51h2"/></g>':''}<path d="M43 ${beard?66:63}q7 6 14 0" fill="none" stroke="${beard?'#fff':'#a33'}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 }

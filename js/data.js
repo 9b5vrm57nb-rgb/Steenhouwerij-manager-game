@@ -120,6 +120,8 @@ const ACH=[
  {id:'beker',n:'Eerste beker met de weekopdracht',c:()=>S.cups.length>=1,r:1500},
  {id:'goud',n:'Gouden beker met de weekopdracht',c:()=>S.cups.some(c=>c.t===3),r:5000},
  {id:'gen3',n:'Drie generaties in dezelfde zaak',c:()=>S.legacy.gen>=3,r:10000},
+ {id:'droom',n:'De droom van een medewerker waargemaakt',c:()=>(S.cnt.droom||0)>=1,r:2000},
+ {id:'droom5',n:'Vijf dromen waargemaakt',c:()=>(S.cnt.droom||0)>=5,r:12000},
  {id:'project',n:'Eerste groot project voltooid',c:()=>S.gallery.length>=1,r:10000},
  {id:'stad',n:'Alle vier de grote gebouwen gemaakt',c:()=>Object.keys(PROJ).every(k=>S.gallery.some(g=>g.key===k)),r:50000},
  {id:'meester',n:'Meester-steenhouwerij: reputatie 90 en € 250.000 in kas',c:()=>S.rep>=90&&S.cash>=250000,r:0}

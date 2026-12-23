@@ -6,7 +6,7 @@
  * Voeg je een bestand toe aan index.html, zet het dan ook hier (een test controleert dat).
  */
 const FILES=['./','privacy.html','manifest.webmanifest','css/style.css',
- 'js/data.js','js/helpers.js','js/creation.js','js/save.js','js/simulation.js','js/actions.js','js/modal.js','js/render.js','js/staff.js','js/projects.js','js/minigame.js','js/apprentice.js','js/quarry.js','js/season.js','js/rival.js','js/events.js','js/family.js','js/weekly.js','js/audio.js','js/menu.js','js/stats.js','js/versions.js','js/backup.js','js/app.js','js/native.js','js/main.js',
+ 'js/data.js','js/helpers.js','js/creation.js','js/save.js','js/simulation.js','js/actions.js','js/modal.js','js/render.js','js/staff.js','js/projects.js','js/minigame.js','js/apprentice.js','js/quarry.js','js/season.js','js/rival.js','js/events.js','js/family.js','js/weekly.js','js/audio.js','js/menu.js','js/stats.js','js/people.js','js/versions.js','js/backup.js','js/app.js','js/native.js','js/main.js',
  'fonts/fredoka-500.woff2','fonts/fredoka-600.woff2','fonts/fredoka-700.woff2','fonts/nunito-500.woff2','fonts/nunito-700.woff2','fonts/nunito-800.woff2',
  'icons/icon-192.png','icons/icon-512.png','icons/icon-maskable.png','icons/apple-touch-icon.png'];
 const PRE='steenhouwerij-',META=PRE+'meta',PTR=new URL('__versie',self.registration.scope).href;

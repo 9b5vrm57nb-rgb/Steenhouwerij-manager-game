@@ -819,6 +819,65 @@ test('statistieken: juiste cijfers per steen, werk en vakman', () => {
   const som = Object.values(h.S.st.mat).reduce((a, x) => a + x.n, 0); assert.strictEqual(som, h.S.stats.done); assert.ok(!/undefined|NaN/.test(h.run('V.stats()')));
 });
 
+test('mensen: dromen, verjaardag en pensioen', () => {
+  const g = loadGame();
+  g.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.cash=50000;S.lvl=9;var W=S.workers[0],X=S.workers[1]");
+  // elke droom kan uitkomen, en maakt trouw
+  const doel = { meester: 'W.sk.zagen=5', jaar: 'W.since=S.day-366', loon: 'W.dn=60', sfeer: 'W.dn=40', leer: "dreamHit(W,'leer')", kunst: "peopleJob({by:[W.id],tpl:'resto'})", groot: 'peopleJob({by:[W.id],proj:1})' };
+  assert.deepStrictEqual(Object.keys(doel).sort(), [...g.run('Object.keys(DREAMS)')].sort());
+  for (const k in doel) {
+    g.run(`W.sk.zagen=2;W.sk.polijsten=2;W.since=S.day;W.bd=364;X.bd=364;X.dream='';W.dreams=[];W.loyal=0;W.dream='${k}';W.dn=0;LAST=null;S.ppl.next=9999;S.ppl.d=S.day`);
+    assert.ok(g.run('dreamPct(W)') < 1, k + ' nog niet');
+    g.run(doel[k] + ';peopleDay()');
+    assert.strictEqual(g.run('LAST&&LAST.t'), 'Een droom komt uit', k);
+    assert.ok(g.run('W.loyal===1&&W.dreams.length===1&&!W.dream'));
+  }
+  // verjaardag in het weekend wordt maandag gevierd
+  g.run("S.day=70;W.since=0;W.bd=69;W.age=40;S.ppl.d=67;LAST=null;peopleDay()");
+  assert.strictEqual(g.run('LAST.t'), 'Hiep hiep hoera!'); assert.strictEqual(g.run('W.age'), 41);
+  g.run('LAST=null;peopleDay()'); assert.strictEqual(g.run('W.age'), 41, 'maar één keer');
+  g.run("S.staff.ploegbaas={hired:true,name:'An',lvl:1,wk:0,wage:230};S.day=69+365;S.ppl.d=S.day-1;S.ppl.next=9999;W.dream='';X.dream='';LAST=null;peopleDay()");
+  assert.ok(g.run('W.age===42&&LAST===null'), 'ploegbaas regelt de taart');
+  // pensioen
+  g.run("S.day=W.bd+730;S.ppl.d=S.day-1;W.age=64;W.sk.kappen=5;W.sk.zagen=1;X.sk.kappen=2;peopleDay()");
+  assert.strictEqual(g.run('LAST.t'), 'Een leven lang steen');
+  g.run('var N=S.workers.length;LAST.btns[0].f()');
+  assert.ok(g.run('S.workers.length===N-1&&S.wall.length===1&&X.sk.kappen===3'));
+  assert.ok(!/undefined|NaN/.test(g.run('V.personeel()+V.overzicht()'))); assert.ok(g.run('V.personeel()').includes('Erewand'));
+  g.run('restart()'); assert.strictEqual(g.S.wall.length, 1, 'erewand blijft');
+});
+
+test('mensen: elk verhaal en elke keuze werkt', () => {
+  const n = loadGame().run('TALES.length');
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) for (let r = 0; r < 3; r++) {
+    const g = loadGame();
+    g.run("var LAST=null;showModal=(t,h,b)=>{LAST={t,h,btns:b}};S.day=100;S.cash=30000;S.workers.push(mkWorker('Zager',{zagen:3}));S.workers.forEach(w=>{w.since=0;w.age=30;w.off=0})");
+    g.run(`setBond(S.workers[0],S.workers[1],${i % 2 ? 1 : -1});S.ppl.last=TALES.map(x=>x.k).filter((x,j)=>j!==${i});tell()`);
+    if (!g.run('LAST')) { g.run('S.bond=[];tell()'); }
+    if (!g.run('LAST')) { g.run('setBond(S.workers[0],S.workers[1],-1);tell()'); }
+    assert.ok(g.run('LAST'), 'verhaal ' + i);
+    assert.ok(!/undefined|NaN|null/.test(g.run('LAST.t+LAST.h+LAST.btns.map(b=>b.l).join()')), g.run('LAST.h'));
+    g.run(`(b=>b&&b.f&&b.f())(LAST.btns[${k}])`);
+    assert.ok(g.S.cash > 28000);
+    g.run('S.day=130;for(const w of S.workers)w.off=0;peopleDay();openP="w"+S.workers[0].id;V.personeel()');
+    if (g.run('TALES[' + i + "].k") === 'voorschot') assert.ok(g.S.cash > 29900, 'voorschot komt terug');
+  }
+});
+
+test('mensen: vrienden vlotter, ruzie trager, en wie weg is laat niets achter', () => {
+  const g = loadGame();
+  g.run('var [A,B]=S.workers;setBond(A,B,1)');
+  assert.ok(Math.abs(g.run('bondPace({team:[A.id]},B)') - 1.08) < 1e-9);
+  g.run('setBond(B,A,-1)'); assert.strictEqual(g.S.bond.length, 1);
+  assert.ok(Math.abs(g.run('bondPace({team:[A.id]},B)') - 0.88) < 1e-9);
+  assert.ok(g.run('crewBond({team:[A.id,B.id]})').includes('ruzie'));
+  g.run('S.workers=[A];bondDay()'); assert.strictEqual(g.S.bond.length, 0);
+  // oud spel zonder gezichten
+  g.run("for(const w of [...S.workers,...S.cands])for(const k of ['s','age','bd','since','dream','dn','diary','dreams'])delete w[k];for(const k of ['ppl','bond','wall'])delete S[k];S.day=50;migrate();openP='w'+S.workers[0].id");
+  assert.ok(g.run('V.personeel()').includes('al een hele tijd bij jou'));
+  assert.ok(!/undefined|NaN/.test(g.run('V.personeel()')));
+});
+
 test('oude save zonder de nieuwe velden blijft werken', () => {
   const g = loadGame();
   g.run("for(const k of ['story','rescue','evLast','osort','okan'])delete S[k];migrate();for(const [t] of TABS)V[t]();for(let i=0;i<200;i++){modalQ.length=0;tick()}");

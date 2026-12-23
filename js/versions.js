@@ -6,6 +6,12 @@
  * v = nummer, d = datum, n = titel, l = wijzigingen: [soort, tekst] met soort 'n' (nieuw), 'b' (beter) of 'f' (fout opgelost).
  */
 const VERSIONS=[
+ {v:'2.9',d:'24 december 2026',n:'Mensen van vlees en bloed',l:[
+  ['n','Iedereen in je team heeft nu een gezicht, een leeftijd en een verjaardag.'],
+  ['n','Elke vakman heeft een droom. Help die uitkomen, en je krijgt er een trouwe medewerker bij.'],
+  ['n','Vriendschappen en ruzies: vrienden werken vlotter samen, met ruzie gaat het trager.'],
+  ['n','Kleine verhalen uit het leven: een geboorte, een goed idee, een voorschot of een familielid dat werk zoekt.'],
+  ['n','Wie 65 wordt, gaat met pensioen, geeft de knepen van het vak door en komt op de erewand.']]},
  {v:'2.8',d:'24 december 2026',n:'Overzichtelijker',l:[
   ['b','Het menu groeit mee met je zaak: schermen verschijnen pas als je ze nodig hebt, en je ziet wat er binnenkort bij komt.'],
   ['n','Statistieken: zie welke steen, welk werk, welke klant en welke vakman het beste scoort.'],

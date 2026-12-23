@@ -1,6 +1,6 @@
 {
   "name": "steenhouwerij-manager",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Managementspel in de browser: run je eigen steenhouwerij.",
   "private": true,
   "scripts": {

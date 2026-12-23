@@ -52,6 +52,7 @@ js/weekly.js        Weekopdracht en bekerkast
 js/audio.js         Geluid: effecten, werkplaats en muziek
 js/menu.js          Menu dat meegroeit met je zaak
 js/stats.js         Scherm Statistieken
+js/people.js        Verhalen van je personeel: dromen, vrienden, pensioen
 js/versions.js      Scherm Versies: wijzigingen per versie
 js/backup.js        Reservekopie maken en terugzetten
 js/native.js        Enkel voor de echte app: cloud, trillen, meldingen, terugknop

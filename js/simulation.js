@@ -19,7 +19,7 @@ function workOne(j,w,m,pace){
  if(m){rate*=(1+0.25*(m.lvl-1))*(MT[m.type].sp||1)*(m.cond<30?0.8:1);if(s==='zagen'&&S.up.kraan)rate*=1.1}
  let q=45+(w.trait==='perfect'?10:w.trait==='snel'?-5:0)+sk*9+(m?m.lvl*4+(m.cond-60)*0.15:5)-Math.max(0,w.fat-60)*0.3+R(-8,8);
  q=clamp(q+(S.boost.kwaliteit?15:0)+(tal('vak')?8:0),5,100);
- j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.team.push(w.id);if(m)j.mids.push(m.id);
+ j.prog+=rate;j.qa+=q*rate;j.qw+=rate;j.team.push(w.id);if(!(j.by??=[]).includes(w.id))j.by.push(w.id);if(m)j.mids.push(m.id);
  w.hrs++;statHour(w,q);
  learnHour(w,o.sk,rate);
  const dust=o.d*MATS[j.mat].q*(S.up.afzuiging?0.4:1)*(S.up.nat&&m?0.7:1);
@@ -62,7 +62,7 @@ function workHour(){
    const m=o.mach?freeMach(o,usedM):null,w=freeWorker(o,usedW,Math.max(CREW_SK,o.min||0));
    if(!w||(o.mach&&!m))break;
    usedW.add(w.id);if(m)usedM.add(m.id);
-   workOne(j,w,m,crewPace(n));
+   workOne(j,w,m,crewPace(n)*bondPace(j,w));
   }
   if(j.team.length>1)j.status=`${o.n}: ${nameList(j.team.map(id=>S.workers.find(w=>w.id===id).name.split(' ')[0]))}${first?' op '+MT[first.type].n:''}`;
  }
@@ -87,6 +87,7 @@ function finish(j){
  if(auto){collect(S.ready[S.ready.length-1],true);log(`${S.staff.boekhouder.name} (boekhouder) inde ${eur(pay)} van ${j.client}.`,'ok')}
  if(j.proj)phaseDone(j,st,late);
  weekJob(j,st,late);statJob(j,pay);
+ peopleJob(j);
  log(msg,late||q<45?'warn':'ok');toast(`${STAR(st)} ${j.n} is klaar! ${auto?`${eur(pay)} is geïnd.`:'Tik op Innen.'}`);sound('done');
 }
 function endDay(){
@@ -107,7 +108,7 @@ function endDay(){
  if(has('preventie')&&!weekend(S.day+1))for(const w of S.workers)if(w.off<=0&&w.fat>85){w.off=1;w.why='Rustdag (preventie)';w.fat=Math.max(0,w.fat-30)}
  for(const w of [...S.workers]){if(w.morale<(w.loyal?5:15)&&Math.random()<(w.loyal?0.03:0.1)){S.workers=S.workers.filter(x=>x!==w);log(`${w.name} heeft ontslag genomen (lage moraal).`,'bad')}}
  for(const r of S.ready.filter(r=>S.day-r.d>=2)){collect(r,true);log(`${r.n}: de klant heeft zelf betaald (${eur(r.pay)}).`,'')}
- if(!we){quarryDay();rivalDay();storyDay()}
+ if(!we){quarryDay();rivalDay();storyDay();peopleDay()}
  S.day++;S.hour=0;
  const arr=S.incoming.filter(i=>i.arr<=S.day);for(const i of arr){S.stock[i.mat]=r1(S.stock[i.mat]+i.m2);log(`Levering: ${num(i.m2)} m² ${MATS[i.mat].s} is binnen.`,'')}
  S.incoming=S.incoming.filter(i=>i.arr>S.day);

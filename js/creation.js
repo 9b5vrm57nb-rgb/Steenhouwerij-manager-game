@@ -5,7 +5,7 @@
 function mkWorker(role,sk,name){
  const w={id:id(),name:name||pick(FN)+' '+pick(LN),role,sk:Object.assign({zagen:0,polijsten:0,kappen:0,cnc:0,graveren:0,plaatsen:0},sk),xp:{},morale:70,fat:0,health:100,off:0,why:'',hrs:0};
  w.trait=Math.random()<0.65?pick(Object.keys(TRAITS)):'';
- w.wage=Math.round(fair(w)*R(0.92,1.08));return w;
+ w.wage=Math.round(fair(w)*R(0.92,1.08));return initPerson(w);
 }
 function genCands(){
  S.cands=[];const n=RI(3,5);
